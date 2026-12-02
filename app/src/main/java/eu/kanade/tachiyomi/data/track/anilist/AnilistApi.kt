@@ -19,12 +19,12 @@ import mihon.graphql.anilist.AniListDeleteMangaMutation
 import mihon.graphql.anilist.AniListGetAnimeListQuery
 import mihon.graphql.anilist.AniListGetCurrentUserQuery
 import mihon.graphql.anilist.AniListGetLibMangaQuery
-import mihon.graphql.anilist.AniListGetMangaListQuery
 import mihon.graphql.anilist.AniListGetMangaDetailsQuery
+import mihon.graphql.anilist.AniListGetMangaListQuery
 import mihon.graphql.anilist.AniListSearchMangaQuery
 import mihon.graphql.anilist.AniListUpdateAnimeProgressMutation
-import mihon.graphql.anilist.AniListUpdateMangaStatusMutation
 import mihon.graphql.anilist.AniListUpdateMangaMutation
+import mihon.graphql.anilist.AniListUpdateMangaStatusMutation
 import mihon.graphql.anilist.type.FuzzyDateInput
 import okhttp3.OkHttpClient
 import tachiyomi.core.common.util.system.logcat
