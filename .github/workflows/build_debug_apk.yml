@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - two-way-tracker-sync
+      - nemo-features
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
