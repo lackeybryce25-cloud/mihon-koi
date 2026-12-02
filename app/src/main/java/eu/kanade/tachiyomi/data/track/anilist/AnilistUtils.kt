@@ -8,12 +8,14 @@ import eu.kanade.tachiyomi.util.lang.htmlDecode
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
+import mihon.graphql.anilist.AniListGetAnimeListQuery
 import mihon.graphql.anilist.AniListGetCurrentUserQuery
 import mihon.graphql.anilist.AniListGetLibMangaQuery
 import mihon.graphql.anilist.AniListGetMangaDetailsQuery
 import mihon.graphql.anilist.AniListSearchMangaQuery
 import mihon.graphql.anilist.fragment.MangaFragment
 import mihon.graphql.anilist.fragment.MangaListEntryFragment
+import mihon.graphql.anilist.type.ExternalLinkType
 import mihon.graphql.anilist.type.MediaListStatus
 import mihon.graphql.anilist.type.ScoreFormat
 import tachiyomi.domain.track.model.Track as DomainTrack
@@ -152,6 +154,44 @@ private fun MangaFragment.toTrackSearch(trackId: Long): TrackSearch {
             ?.mapNotNull { it?.node?.name?.userPreferred }
             ?: emptyList()
     }
+}
+
+internal fun AniListGetAnimeListQuery.Entry.toAnimeEntry(): AnilistAnimeEntry {
+    val anime = requireNotNull(media) { "Missing Media data from AniList" }
+
+    val links = anime.externalLinks.orEmpty().filterNotNull()
+        .filter { it.type == ExternalLinkType.STREAMING && it.isDisabled != true && it.url != null }
+        .map { AnilistAnimeEntry.StreamingLink(site = it.site, url = it.url!!) }
+
+    return AnilistAnimeEntry(
+        libraryId = id.toLong(),
+        mediaId = anime.id.toLong(),
+        title = anime.title?.userPreferred ?: anime.title?.romaji ?: anime.title?.english ?: "(no title)",
+        status = status.toTrackStatus(),
+        progress = progress ?: 0,
+        episodes = anime.episodes,
+        streamingLinks = links,
+    )
+}
+
+internal fun MediaListStatus?.toTrackStatus(): Long = when (this) {
+    MediaListStatus.CURRENT -> Anilist.READING
+    MediaListStatus.COMPLETED -> Anilist.COMPLETED
+    MediaListStatus.PAUSED -> Anilist.ON_HOLD
+    MediaListStatus.DROPPED -> Anilist.DROPPED
+    MediaListStatus.PLANNING -> Anilist.PLAN_TO_READ
+    MediaListStatus.REPEATING -> Anilist.REREADING
+    else -> throw NotImplementedError("Unknown status: ${this?.rawValue}")
+}
+
+internal fun Long.toApiStatus(): MediaListStatus = when (this) {
+    Anilist.READING -> MediaListStatus.CURRENT
+    Anilist.COMPLETED -> MediaListStatus.COMPLETED
+    Anilist.ON_HOLD -> MediaListStatus.PAUSED
+    Anilist.DROPPED -> MediaListStatus.DROPPED
+    Anilist.PLAN_TO_READ -> MediaListStatus.PLANNING
+    Anilist.REREADING -> MediaListStatus.REPEATING
+    else -> throw NotImplementedError("Unknown status: $this")
 }
 
 internal fun Track.toApiStatus(): MediaListStatus = when (status) {

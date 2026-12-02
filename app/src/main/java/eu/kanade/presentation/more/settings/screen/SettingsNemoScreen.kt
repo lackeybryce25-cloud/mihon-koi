@@ -10,6 +10,7 @@ import eu.kanade.presentation.more.settings.Preference
 import kotlinx.serialization.Serializable
 import mihon.app.di.appGraph
 import mihon.core.navigation.AnilistLibrarySyncRoute
+import mihon.core.navigation.AnimeWatchlistRoute
 import mihon.core.navigation.LocalNavigator
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
@@ -44,6 +45,16 @@ data object SettingsNemoScreen : SearchableSettings {
                         preference = trackPreferences.twoWaySync,
                         title = stringResource(MR.strings.pref_two_way_track_sync),
                         subtitle = stringResource(MR.strings.pref_two_way_track_sync_summary),
+                    ),
+                ),
+            ),
+            Preference.PreferenceGroup(
+                title = stringResource(MR.strings.anime_watchlist),
+                preferenceItems = listOf(
+                    Preference.PreferenceItem.TextPreference(
+                        title = stringResource(MR.strings.anime_watchlist),
+                        subtitle = stringResource(MR.strings.anime_watchlist_summary),
+                        onClick = { navigator.push(AnimeWatchlistRoute) },
                     ),
                 ),
             ),

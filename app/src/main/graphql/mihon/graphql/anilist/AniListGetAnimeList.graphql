@@ -1,0 +1,36 @@
+query AniListGetAnimeList(
+  $user_id: Int!,
+  $chunk: Int!,
+) {
+  MediaListCollection(
+    userId: $user_id,
+    type: ANIME,
+    chunk: $chunk,
+    perChunk: 200,
+    forceSingleCompletedList: true,
+  ) {
+    hasNextChunk
+    lists {
+      entries {
+        id
+        status
+        progress
+        media {
+          id
+          episodes
+          title {
+            userPreferred
+            romaji
+            english
+          }
+          externalLinks {
+            site
+            url
+            type
+            isDisabled
+          }
+        }
+      }
+    }
+  }
+}

@@ -16,11 +16,13 @@ import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 import mihon.graphql.anilist.AniListAddMangaMutation
 import mihon.graphql.anilist.AniListDeleteMangaMutation
+import mihon.graphql.anilist.AniListGetAnimeListQuery
 import mihon.graphql.anilist.AniListGetCurrentUserQuery
 import mihon.graphql.anilist.AniListGetLibMangaQuery
 import mihon.graphql.anilist.AniListGetMangaListQuery
 import mihon.graphql.anilist.AniListGetMangaDetailsQuery
 import mihon.graphql.anilist.AniListSearchMangaQuery
+import mihon.graphql.anilist.AniListUpdateAnimeProgressMutation
 import mihon.graphql.anilist.AniListUpdateMangaMutation
 import mihon.graphql.anilist.type.FuzzyDateInput
 import okhttp3.OkHttpClient
@@ -183,6 +185,49 @@ class AnilistApi(
         } while (hasNextChunk)
 
         return entries.values.toList()
+    }
+
+    /** The user's whole anime list, which AniList serves in chunks. */
+    suspend fun getAnimeList(userId: Int): List<AnilistAnimeEntry> {
+        val entries = mutableMapOf<Int, AnilistAnimeEntry>()
+        var chunk = 1
+        var hasNextChunk: Boolean
+        do {
+            val page = graphQlClient
+                .query(AniListGetAnimeListQuery(user_id = userId, chunk = chunk))
+                .execute()
+                .dataOrElse(
+                    errorLog = "AniList: Failed to get anime list",
+                    default = { null },
+                ) { it.MediaListCollection }
+                ?: throw Exception("Failed to get AniList anime list")
+
+            // Custom lists repeat entries, so key them by entry id.
+            page.lists.orEmpty().filterNotNull()
+                .flatMap { it.entries.orEmpty().filterNotNull() }
+                .forEach { entries[it.id] = it.toAnimeEntry() }
+            hasNextChunk = page.hasNextChunk == true
+            chunk++
+        } while (hasNextChunk)
+
+        return entries.values.toList()
+    }
+
+    suspend fun updateAnimeProgress(libraryId: Long, progress: Int, status: Long) {
+        val _ = graphQlClient
+            .mutation(
+                AniListUpdateAnimeProgressMutation(
+                    library_id = libraryId.toInt(),
+                    progress = progress,
+                    status = status.toApiStatus(),
+                ),
+            )
+            .execute()
+            .dataOrElse(
+                errorLog = "AniList: Failed to update anime progress",
+                default = { null },
+            ) { it.SaveMediaListEntry?.id }
+            ?: throw Exception("Failed to update anime progress")
     }
 
     suspend fun getCurrentUser(): ALUser {

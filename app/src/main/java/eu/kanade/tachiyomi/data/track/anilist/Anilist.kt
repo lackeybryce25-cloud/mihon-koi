@@ -214,6 +214,22 @@ class Anilist(
         return api.search(query)
     }
 
+    suspend fun getAnimeList(): List<AnilistAnimeEntry> {
+        return api.getAnimeList(getUsername().toInt())
+    }
+
+    /** Counts one more episode watched, completing the entry on the last one. */
+    suspend fun markNextEpisodeWatched(entry: AnilistAnimeEntry): AnilistAnimeEntry {
+        val progress = entry.progress + 1
+        val status = when {
+            entry.episodes != null && progress >= entry.episodes -> COMPLETED
+            entry.status == PLAN_TO_READ || entry.status == ON_HOLD || entry.status == DROPPED -> READING
+            else -> entry.status
+        }
+        api.updateAnimeProgress(entry.libraryId, progress, status)
+        return entry.copy(progress = progress, status = status)
+    }
+
     suspend fun getMangaList(): List<AnilistListEntry> {
         return api.getMangaList(getUsername().toInt())
     }
