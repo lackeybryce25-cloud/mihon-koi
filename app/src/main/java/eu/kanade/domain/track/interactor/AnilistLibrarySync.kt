@@ -22,6 +22,7 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.category.interactor.CreateCategoryWithName
 import tachiyomi.domain.category.interactor.DeleteCategory
 import tachiyomi.domain.category.interactor.GetCategories
+import tachiyomi.domain.category.interactor.ReorderCategory
 import tachiyomi.domain.category.interactor.SetMangaCategories
 import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.domain.manga.interactor.GetLibraryManga
@@ -46,6 +47,7 @@ class AnilistLibrarySync(
     private val getCategories: GetCategories,
     private val createCategoryWithName: CreateCategoryWithName,
     private val deleteCategory: DeleteCategory,
+    private val reorderCategory: ReorderCategory,
     private val setMangaCategories: SetMangaCategories,
     private val networkToLocalManga: NetworkToLocalManga,
     private val updateManga: UpdateManga,
@@ -55,6 +57,8 @@ class AnilistLibrarySync(
 ) {
 
     private val anilist get() = trackerManager.aniList
+
+    private val managedNames = AnilistListStatus.entries.map { it.categoryName } + AnilistListStatus.REMOVED_CATEGORY
 
     suspend fun plan(onProgress: (done: Int, total: Int) -> Unit): List<LibrarySyncChange> {
         check(anilist.isLoggedIn) { "Not logged in to AniList" }
@@ -249,6 +253,7 @@ class AnilistLibrarySync(
 
         writeSyncedStatuses(synced)
         deleteRemovedCategoryIfEmpty()
+        orderCategories()
         return failed
     }
 
@@ -267,15 +272,23 @@ class AnilistLibrarySync(
         }
 
         val existing = getCategories.await()
-        needed.filter { name -> existing.none { it.name.equals(name, ignoreCase = true) } }
+        managedNames
+            .filter { name -> name in needed && existing.none { it.name.equals(name, ignoreCase = true) } }
             .forEach { val _ = createCategoryWithName.await(it) }
 
-        val managedNames = AnilistListStatus.entries.map { it.categoryName } + AnilistListStatus.REMOVED_CATEGORY
         return getCategories.await()
             .mapNotNull { category ->
                 managedNames.firstOrNull { it.equals(category.name, ignoreCase = true) }?.let { it to category.id }
             }
             .toMap()
+    }
+
+    /** Keeps the managed categories first, in the order of [managedNames], ahead of the user's own. */
+    private suspend fun orderCategories() {
+        val categories = getCategories.await()
+        managedNames
+            .mapNotNull { name -> categories.firstOrNull { it.name.equals(name, ignoreCase = true) } }
+            .forEachIndexed { index, category -> val _ = reorderCategory.await(category, index) }
     }
 
     private suspend fun deleteRemovedCategoryIfEmpty() {

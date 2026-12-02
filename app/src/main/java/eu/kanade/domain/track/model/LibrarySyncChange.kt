@@ -5,12 +5,12 @@ import eu.kanade.tachiyomi.data.track.anilist.AnilistListEntry
 import eu.kanade.tachiyomi.source.model.SManga
 import tachiyomi.domain.track.model.Track
 
-/** The AniList list statuses, each mirrored by a library category of the same name. */
+/** The AniList list statuses in the order their library categories are kept, each named like the status. */
 enum class AnilistListStatus(val trackStatus: Long, val categoryName: String) {
     READING(Anilist.READING, "Reading"),
     PLANNING(Anilist.PLAN_TO_READ, "Planning"),
-    COMPLETED(Anilist.COMPLETED, "Completed"),
     PAUSED(Anilist.ON_HOLD, "Paused"),
+    COMPLETED(Anilist.COMPLETED, "Completed"),
     DROPPED(Anilist.DROPPED, "Dropped"),
     REREADING(Anilist.REREADING, "Rereading"),
     ;
