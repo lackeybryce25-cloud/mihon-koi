@@ -35,6 +35,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Add a Nemo section to settings that holds the extra features of this fork
 - Add a manual AniList library sync (Settings → Nemo): preview and apply changes that mirror your AniList list statuses as library categories, set a default source for new titles, and send categories you moved back to AniList
 - Add an anime watchlist (Settings → Nemo) that lists your AniList anime with links to the sites AniList says stream them, and a button to count the next episode as watched
+- Add your own streaming sites (Settings → Nemo → Streaming sites) that the anime watchlist searches by title, and links you can save for a single anime; both are included in backups
 
 ### Changed
 - Use a new decoder for images Android can't decode itself, like AVIF, JPEG XL and HEIF, and support JPEG 2000 images ([@wwww-wwww](https://github.com/wwww-wwww)) ([#3786](https://github.com/mihonapp/mihon/pull/3786))

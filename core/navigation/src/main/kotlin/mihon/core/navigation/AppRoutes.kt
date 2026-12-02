@@ -145,6 +145,9 @@ data class RestoreBackupRoute(val uri: String) : NavKey
 data object SettingsSearchRoute : NavKey
 
 @Serializable
+data object StreamingSitesRoute : NavKey
+
+@Serializable
 data object WorkerInfoRoute : NavKey {
     const val TITLE = "Worker info"
 }

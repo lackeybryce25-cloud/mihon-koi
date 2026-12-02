@@ -10,15 +10,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -32,6 +38,10 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import eu.kanade.domain.nemo.NemoPreferences
+import eu.kanade.domain.nemo.SavedStreamingLink
+import eu.kanade.domain.nemo.StreamingSite
+import eu.kanade.domain.nemo.isWebAddress
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.tachiyomi.data.track.TrackerManager
@@ -44,14 +54,19 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import logcat.LogPriority
 import mihon.core.navigation.LocalNavigator
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Add
+import mihon.icons.materialsymbols.rounded.Delete
+import mihon.icons.materialsymbols.rounded.Edit
 import mihon.icons.materialsymbols.rounded.Refresh
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
@@ -66,6 +81,19 @@ fun AnimeWatchlistScreen() {
     val navigator = LocalNavigator.current
     val viewModel = metroViewModel<AnimeWatchlistViewModel>()
     val state by viewModel.state.collectAsState()
+    val sites by viewModel.sites.collectAsState()
+    val savedLinks by viewModel.savedLinks.collectAsState()
+    var editing by remember { mutableStateOf<AnilistAnimeEntry?>(null) }
+
+    editing?.let { entry ->
+        SavedLinksDialog(
+            title = entry.title,
+            links = savedLinks.filter { it.mediaId == entry.mediaId },
+            onAdd = { name, address -> viewModel.saveLink(SavedStreamingLink(entry.mediaId, name, address)) },
+            onRemove = viewModel::removeLink,
+            onDismissRequest = { editing = null },
+        )
+    }
 
     LaunchedEffect(Unit) {
         viewModel.events.collect { context.toast(it) }
@@ -110,7 +138,10 @@ fun AnimeWatchlistScreen() {
                 } else {
                     Watchlist(
                         entries = current.entries,
+                        sites = sites,
+                        savedLinks = savedLinks,
                         contentPadding = contentPadding,
+                        onEditLinks = { editing = it },
                         onOpen = { context.openInBrowser(it) },
                         onNextEpisode = viewModel::markNextEpisodeWatched,
                     )
@@ -123,7 +154,10 @@ fun AnimeWatchlistScreen() {
 @Composable
 private fun Watchlist(
     entries: List<AnilistAnimeEntry>,
+    sites: List<StreamingSite>,
+    savedLinks: List<SavedStreamingLink>,
     contentPadding: PaddingValues,
+    onEditLinks: (AnilistAnimeEntry) -> Unit,
     onOpen: (String) -> Unit,
     onNextEpisode: (AnilistAnimeEntry) -> Unit,
 ) {
@@ -143,7 +177,14 @@ private fun Watchlist(
                 )
             }
             items(inStatus, key = { it.libraryId }) { entry ->
-                AnimeRow(entry = entry, onOpen = onOpen, onNextEpisode = { onNextEpisode(entry) })
+                AnimeRow(
+                    entry = entry,
+                    sites = sites,
+                    savedLinks = savedLinks.filter { it.mediaId == entry.mediaId },
+                    onOpen = onOpen,
+                    onEditLinks = { onEditLinks(entry) },
+                    onNextEpisode = { onNextEpisode(entry) },
+                )
             }
         }
     }
@@ -153,7 +194,10 @@ private fun Watchlist(
 @Composable
 private fun AnimeRow(
     entry: AnilistAnimeEntry,
+    sites: List<StreamingSite>,
+    savedLinks: List<SavedStreamingLink>,
     onOpen: (String) -> Unit,
+    onEditLinks: () -> Unit,
     onNextEpisode: () -> Unit,
 ) {
     Column(
@@ -174,6 +218,12 @@ private fun AnimeRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            IconButton(onClick = onEditLinks) {
+                Icon(
+                    imageVector = MaterialSymbols.Rounded.Edit,
+                    contentDescription = stringResource(MR.strings.action_edit),
+                )
+            }
             if (entry.status != Anilist.COMPLETED) {
                 IconButton(onClick = onNextEpisode) {
                     Icon(
@@ -184,7 +234,7 @@ private fun AnimeRow(
             }
         }
 
-        if (entry.streamingLinks.isEmpty()) {
+        if (entry.streamingLinks.isEmpty() && savedLinks.isEmpty() && sites.isEmpty()) {
             Text(
                 text = stringResource(MR.strings.anime_watchlist_no_links),
                 style = MaterialTheme.typography.bodySmall,
@@ -198,9 +248,92 @@ private fun AnimeRow(
                         label = { Text(link.site) },
                     )
                 }
+                savedLinks.forEach { link ->
+                    AssistChip(
+                        onClick = { onOpen(link.address) },
+                        label = { Text(link.name) },
+                    )
+                }
+                sites.forEach { site ->
+                    AssistChip(
+                        onClick = { onOpen(site.searchFor(entry.title)) },
+                        label = { Text(stringResource(MR.strings.streaming_site_search, site.name)) },
+                    )
+                }
             }
         }
     }
+}
+
+@Composable
+private fun SavedLinksDialog(
+    title: String,
+    links: List<SavedStreamingLink>,
+    onAdd: (name: String, address: String) -> Unit,
+    onRemove: (SavedStreamingLink) -> Unit,
+    onDismissRequest: () -> Unit,
+) {
+    var name by remember { mutableStateOf("") }
+    var address by remember { mutableStateOf("") }
+    val valid = name.isNotBlank() && isWebAddress(address)
+
+    AlertDialog(
+        onDismissRequest = onDismissRequest,
+        title = { Text(text = stringResource(MR.strings.streaming_links_yours, title)) },
+        text = {
+            Column {
+                links.forEach { link ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(text = link.name, style = MaterialTheme.typography.bodyMedium)
+                            Text(
+                                text = link.address,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        IconButton(onClick = { onRemove(link) }) {
+                            Icon(
+                                imageVector = MaterialSymbols.Rounded.Delete,
+                                contentDescription = stringResource(MR.strings.action_delete),
+                            )
+                        }
+                    }
+                }
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text(stringResource(MR.strings.streaming_site_name)) },
+                    singleLine = true,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+                OutlinedTextField(
+                    value = address,
+                    onValueChange = { address = it },
+                    label = { Text(stringResource(MR.strings.streaming_link_address)) },
+                    singleLine = true,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = valid,
+                onClick = {
+                    onAdd(name.trim(), address.trim())
+                    name = ""
+                    address = ""
+                },
+            ) {
+                Text(text = stringResource(MR.strings.action_add))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismissRequest) {
+                Text(text = stringResource(MR.strings.action_close))
+            }
+        },
+    )
 }
 
 private val STATUS_ORDER: List<Pair<Long, StringResource>> = listOf(
@@ -217,6 +350,7 @@ private val STATUS_ORDER: List<Pair<Long, StringResource>> = listOf(
 @ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())
 class AnimeWatchlistViewModel(
     private val trackerManager: TrackerManager,
+    private val nemoPreferences: NemoPreferences,
 ) : ViewModel() {
 
     private val anilist get() = trackerManager.aniList
@@ -226,6 +360,14 @@ class AnimeWatchlistViewModel(
 
     val state: StateFlow<State>
         field = MutableStateFlow<State>(State.Loading)
+
+    val sites: StateFlow<List<StreamingSite>> = nemoPreferences.streamingSites.changes()
+        .map { decodeSites(it) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, decodeSites(nemoPreferences.streamingSites.get()))
+
+    val savedLinks: StateFlow<List<SavedStreamingLink>> = nemoPreferences.savedStreamingLinks.changes()
+        .map { decodeSavedLinks(it) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, decodeSavedLinks(nemoPreferences.savedStreamingLinks.get()))
 
     init {
         load()
@@ -248,6 +390,22 @@ class AnimeWatchlistViewModel(
                 state.value = State.Error(e.message.orEmpty())
             }
         }
+    }
+
+    fun saveLink(link: SavedStreamingLink) {
+        nemoPreferences.savedStreamingLinks.set(nemoPreferences.savedStreamingLinks.get() + link.encode())
+    }
+
+    fun removeLink(link: SavedStreamingLink) {
+        nemoPreferences.savedStreamingLinks.set(nemoPreferences.savedStreamingLinks.get() - link.encode())
+    }
+
+    private fun decodeSites(stored: Set<String>): List<StreamingSite> {
+        return stored.mapNotNull(StreamingSite::decode).sortedBy { it.name.lowercase() }
+    }
+
+    private fun decodeSavedLinks(stored: Set<String>): List<SavedStreamingLink> {
+        return stored.mapNotNull(SavedStreamingLink::decode).sortedBy { it.name.lowercase() }
     }
 
     fun markNextEpisodeWatched(entry: AnilistAnimeEntry) {
