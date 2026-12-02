@@ -1,3 +1,22 @@
+# Nemohon
+
+A personal fork of [Mihon](https://github.com/mihonapp/mihon) with a few extra features, built for one person's phone and tablet.
+
+**This fork is heavily vibe coded.** Almost all of the changes were written by an AI assistant (Claude) from plain-language instructions, with little hand review and no code review from anyone else. It can break, behave oddly or change your AniList list and library, so back up before you use it. It is not affiliated with Mihon, so please don't report problems from this fork to the Mihon project.
+
+The extra features are on the `nemo-features` branch, and every build is a debug APK from the Actions tab:
+
+* Two-way tracker sync: chapters are marked read when a tracker such as AniList shows more progress than the app.
+* A Nemo section in settings that holds the features below.
+* A manual AniList library sync with a preview. Your AniList statuses become library categories, new titles come from a default source you pick, and moving a title to another category can send its status back to AniList.
+* An anime watchlist from your AniList anime list, with links to the sites that stream each show and a button to count the next episode as watched.
+* Your own streaming sites, searched by title, and links you can save for single anime.
+* The first page of a chapter shows in the middle of the screen in dual page view.
+
+Everything below is the original Mihon readme.
+
+---
+
 <div align="center">
 
 <a href="https://mihon.app">
