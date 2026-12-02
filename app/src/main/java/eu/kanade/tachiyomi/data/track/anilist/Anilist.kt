@@ -214,6 +214,10 @@ class Anilist(
         return api.search(query)
     }
 
+    suspend fun getMangaList(): List<AnilistListEntry> {
+        return api.getMangaList(getUsername().toInt())
+    }
+
     override suspend fun refresh(track: Track): Track {
         val remoteTrack = api.findLibManga(track, getUsername().toInt()) ?: throw Exception("Could not find manga")
         track.copyPersonalFrom(remoteTrack)

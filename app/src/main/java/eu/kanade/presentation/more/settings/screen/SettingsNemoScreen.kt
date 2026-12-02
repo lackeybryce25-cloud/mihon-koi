@@ -2,11 +2,15 @@ package eu.kanade.presentation.more.settings.screen
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import eu.kanade.presentation.more.settings.Preference
 import kotlinx.serialization.Serializable
 import mihon.app.di.appGraph
+import mihon.core.navigation.AnilistLibrarySyncRoute
+import mihon.core.navigation.LocalNavigator
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -20,7 +24,17 @@ data object SettingsNemoScreen : SearchableSettings {
     @Composable
     override fun getPreferences(): List<Preference> {
         val context = LocalContext.current
+        val navigator = LocalNavigator.current
         val trackPreferences = remember { context.appGraph.trackPreferences }
+        val sourceManager = remember { context.appGraph.sourceManager }
+
+        val onlineSources by produceState(initialValue = emptyList()) { value = sourceManager.getOnlineSources() }
+        val sourceEntries = buildMap {
+            put(NO_SOURCE, stringResource(MR.strings.none))
+            onlineSources
+                .sortedBy { it.name.lowercase() }
+                .forEach { put(it.id, "${it.name} (${it.lang})") }
+        }
 
         return listOf(
             Preference.PreferenceGroup(
@@ -33,6 +47,23 @@ data object SettingsNemoScreen : SearchableSettings {
                     ),
                 ),
             ),
+            Preference.PreferenceGroup(
+                title = stringResource(MR.strings.pref_anilist_library_sync),
+                preferenceItems = listOf(
+                    Preference.PreferenceItem.ListPreference(
+                        preference = trackPreferences.anilistDefaultSource,
+                        entries = sourceEntries,
+                        title = stringResource(MR.strings.pref_anilist_default_source),
+                    ),
+                    Preference.PreferenceItem.TextPreference(
+                        title = stringResource(MR.strings.pref_anilist_library_sync),
+                        subtitle = stringResource(MR.strings.pref_anilist_library_sync_summary),
+                        onClick = { navigator.push(AnilistLibrarySyncRoute) },
+                    ),
+                ),
+            ),
         )
     }
+
+    private const val NO_SOURCE = -1L
 }

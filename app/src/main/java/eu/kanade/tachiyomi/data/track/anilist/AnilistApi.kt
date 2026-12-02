@@ -18,6 +18,7 @@ import mihon.graphql.anilist.AniListAddMangaMutation
 import mihon.graphql.anilist.AniListDeleteMangaMutation
 import mihon.graphql.anilist.AniListGetCurrentUserQuery
 import mihon.graphql.anilist.AniListGetLibMangaQuery
+import mihon.graphql.anilist.AniListGetMangaListQuery
 import mihon.graphql.anilist.AniListGetMangaDetailsQuery
 import mihon.graphql.anilist.AniListSearchMangaQuery
 import mihon.graphql.anilist.AniListUpdateMangaMutation
@@ -156,6 +157,32 @@ class AnilistApi(
                     ?.firstOrNull()
                     ?.toTrack(trackerId)
             }
+    }
+
+    /** The user's whole manga list, which AniList serves in chunks. */
+    suspend fun getMangaList(userId: Int): List<AnilistListEntry> {
+        val entries = mutableMapOf<Int, AnilistListEntry>()
+        var chunk = 1
+        var hasNextChunk: Boolean
+        do {
+            val page = graphQlClient
+                .query(AniListGetMangaListQuery(user_id = userId, chunk = chunk))
+                .execute()
+                .dataOrElse(
+                    errorLog = "AniList: Failed to get manga list",
+                    default = { null },
+                ) { it.MediaListCollection }
+                ?: throw Exception("Failed to get AniList manga list")
+
+            // Custom lists repeat entries, so key them by entry id.
+            page.lists.orEmpty().filterNotNull()
+                .flatMap { it.entries.orEmpty().filterNotNull() }
+                .forEach { entries[it.mangaListEntryFragment.id] = it.mangaListEntryFragment.toListEntry(trackerId) }
+            hasNextChunk = page.hasNextChunk == true
+            chunk++
+        } while (hasNextChunk)
+
+        return entries.values.toList()
     }
 
     suspend fun getCurrentUser(): ALUser {

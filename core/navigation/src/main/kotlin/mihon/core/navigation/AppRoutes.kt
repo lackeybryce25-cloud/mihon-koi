@@ -110,6 +110,9 @@ data object SupportUsRoute : NavKey
 data object AboutRoute : NavKey
 
 @Serializable
+data object AnilistLibrarySyncRoute : NavKey
+
+@Serializable
 data object AppLanguageRoute : NavKey
 
 @Serializable

@@ -56,6 +56,14 @@ class TrackPreferences(
 
     val twoWaySync: Preference<Boolean> = preferenceStore.getBoolean("pref_two_way_track_sync", true)
 
+    val anilistDefaultSource: Preference<Long> = preferenceStore.getLong("pref_anilist_default_source", -1L)
+
+    /** "mangaId:status" for each manga the AniList library sync last put in line with AniList. */
+    val anilistSyncedStatuses: Preference<Set<String>> = preferenceStore.getStringSet(
+        "pref_anilist_synced_statuses",
+        emptySet(),
+    )
+
     val autoUpdateTrackOnMarkRead: Preference<AutoTrackState> = preferenceStore.getEnum(
         "pref_auto_update_manga_on_mark_read",
         AutoTrackState.ALWAYS,

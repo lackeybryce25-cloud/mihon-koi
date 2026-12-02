@@ -1,0 +1,19 @@
+query AniListGetMangaList(
+  $user_id: Int!,
+  $chunk: Int!,
+) {
+  MediaListCollection(
+    userId: $user_id,
+    type: MANGA,
+    chunk: $chunk,
+    perChunk: 200,
+    forceSingleCompletedList: true,
+  ) {
+    hasNextChunk
+    lists {
+      entries {
+        ...MangaListEntryFragment
+      }
+    }
+  }
+}

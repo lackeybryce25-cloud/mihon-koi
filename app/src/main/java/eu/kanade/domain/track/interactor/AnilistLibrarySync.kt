@@ -1,0 +1,296 @@
+package eu.kanade.domain.track.interactor
+
+import dev.zacsweers.metro.Inject
+import eu.kanade.domain.manga.interactor.UpdateManga
+import eu.kanade.domain.track.model.AnilistListStatus
+import eu.kanade.domain.track.model.LibrarySyncChange
+import eu.kanade.domain.track.model.TitleMatcher
+import eu.kanade.domain.track.model.toDbTrack
+import eu.kanade.domain.track.model.toDomainTrack
+import eu.kanade.domain.track.service.TrackPreferences
+import eu.kanade.tachiyomi.data.track.TrackerManager
+import eu.kanade.tachiyomi.data.track.anilist.AnilistListEntry
+import eu.kanade.tachiyomi.source.Source
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import logcat.LogPriority
+import mihon.domain.manga.model.toDomainManga
+import tachiyomi.core.common.util.system.logcat
+import tachiyomi.domain.category.interactor.CreateCategoryWithName
+import tachiyomi.domain.category.interactor.DeleteCategory
+import tachiyomi.domain.category.interactor.GetCategories
+import tachiyomi.domain.category.interactor.SetMangaCategories
+import tachiyomi.domain.library.model.LibraryManga
+import tachiyomi.domain.manga.interactor.GetLibraryManga
+import tachiyomi.domain.manga.interactor.NetworkToLocalManga
+import tachiyomi.domain.source.service.SourceManager
+import tachiyomi.domain.track.interactor.GetTracksPerManga
+import tachiyomi.domain.track.interactor.UpsertTrack
+import kotlin.time.Duration.Companion.milliseconds
+import tachiyomi.domain.track.model.Track as DomainTrack
+
+/**
+ * Brings the library in line with the user's AniList manga list, one category per list status.
+ *
+ * [plan] only reads; nothing changes until [apply] is given the changes the user approved.
+ */
+@Inject
+class AnilistLibrarySync(
+    private val trackerManager: TrackerManager,
+    private val sourceManager: SourceManager,
+    private val getLibraryManga: GetLibraryManga,
+    private val getTracksPerManga: GetTracksPerManga,
+    private val getCategories: GetCategories,
+    private val createCategoryWithName: CreateCategoryWithName,
+    private val deleteCategory: DeleteCategory,
+    private val setMangaCategories: SetMangaCategories,
+    private val networkToLocalManga: NetworkToLocalManga,
+    private val updateManga: UpdateManga,
+    private val upsertTrack: UpsertTrack,
+    private val syncChapterProgressWithTrack: SyncChapterProgressWithTrack,
+    private val trackPreferences: TrackPreferences,
+) {
+
+    private val anilist get() = trackerManager.aniList
+
+    suspend fun plan(onProgress: (done: Int, total: Int) -> Unit): List<LibrarySyncChange> {
+        check(anilist.isLoggedIn) { "Not logged in to AniList" }
+
+        val entries = anilist.getMangaList()
+        val library = getLibraryManga.await()
+        val tracksByManga = getTracksPerManga.await()
+        val allCategories = getCategories.await()
+        val synced = readSyncedStatuses()
+
+        val statusCategoryIds = AnilistListStatus.entries.associateWith { status ->
+            allCategories.firstOrNull { it.name.equals(status.categoryName, ignoreCase = true) }?.id
+        }
+        val removedCategoryId = allCategories
+            .firstOrNull { it.name.equals(AnilistListStatus.REMOVED_CATEGORY, ignoreCase = true) }
+            ?.id
+
+        fun LibraryManga.statusOnDevice(): AnilistListStatus? {
+            return AnilistListStatus.entries.firstOrNull { status ->
+                statusCategoryIds[status]?.let { it in categories } == true
+            }
+        }
+
+        val tracked = library.mapNotNull { libraryManga ->
+            val track = tracksByManga[libraryManga.id]?.firstOrNull { it.trackerId == anilist.id }
+            track?.let { libraryManga to it }
+        }
+        val entryByMediaId = entries.associateBy { it.track.remote_id }
+        val trackedMediaIds = tracked.map { (_, track) -> track.remoteId }.toSet()
+
+        val changes = mutableListOf<LibrarySyncChange>()
+
+        tracked.forEach { (libraryManga, track) ->
+            val entry = entryByMediaId[track.remoteId]
+            if (entry == null) {
+                // An empty list is more likely a failed read than a user who emptied it.
+                val alreadyRemoved = removedCategoryId != null && removedCategoryId in libraryManga.categories
+                if (entries.isNotEmpty() && !alreadyRemoved) {
+                    changes += LibrarySyncChange.Remove(libraryManga.id, libraryManga.manga.title)
+                }
+                return@forEach
+            }
+
+            val remote = AnilistListStatus.fromTrackStatus(entry.track.status) ?: return@forEach
+            val local = libraryManga.statusOnDevice()
+            val lastSynced = synced[libraryManga.id]?.let(AnilistListStatus::fromTrackStatus)
+
+            when {
+                local == remote -> Unit
+                // Only the app moved it since the last sync.
+                local != null && lastSynced != null && remote == lastSynced ->
+                    changes += LibrarySyncChange.Push(libraryManga.id, track, lastSynced, local)
+                // AniList changed, or both did, and AniList wins.
+                else -> changes += LibrarySyncChange.Move(libraryManga.id, track, entry, local, remote)
+            }
+        }
+
+        val untracked = entries.filter { it.track.remote_id !in trackedMediaIds }
+        val libraryWithoutAnilist = library.filter { libraryManga ->
+            tracksByManga[libraryManga.id].orEmpty().none { it.trackerId == anilist.id }
+        }
+        val source = trackPreferences.anilistDefaultSource.get().takeIf { it != -1L }
+            ?.let { sourceManager.get(it) }
+
+        untracked.forEachIndexed { index, entry ->
+            onProgress(index, untracked.size)
+
+            val inLibrary = libraryWithoutAnilist
+                .map { it to TitleMatcher.score(entry.titles, it.manga.title) }
+                .filter { (_, score) -> score >= TitleMatcher.CONFIDENT }
+                .maxByOrNull { (_, score) -> score }
+            if (inLibrary != null) {
+                changes += LibrarySyncChange.Link(entry, inLibrary.first.id, inLibrary.first.manga.title)
+                return@forEachIndexed
+            }
+
+            if (source == null) {
+                changes += LibrarySyncChange.Unmatched(entry, LibrarySyncChange.Unmatched.Reason.NoSource)
+                return@forEachIndexed
+            }
+
+            changes += findInSource(source, entry)
+            delay(SEARCH_DELAY)
+        }
+        onProgress(untracked.size, untracked.size)
+
+        return changes
+    }
+
+    private suspend fun findInSource(source: Source, entry: AnilistListEntry): LibrarySyncChange {
+        val results = try {
+            source.getSearchManga(1, entry.titles.first(), source.getFilterList()).mangas
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            logcat(LogPriority.WARN, e) { "Could not search ${source.name} for ${entry.track.title}" }
+            return LibrarySyncChange.Unmatched(entry, LibrarySyncChange.Unmatched.Reason.SearchFailed)
+        }
+
+        val best = results
+            .map { it to TitleMatcher.score(entry.titles, it.title) }
+            .maxByOrNull { (_, score) -> score }
+
+        return if (best == null || best.second < TitleMatcher.POSSIBLE) {
+            LibrarySyncChange.Unmatched(entry, LibrarySyncChange.Unmatched.Reason.NotFound)
+        } else {
+            LibrarySyncChange.Add(entry, source.id, best.first, best.second)
+        }
+    }
+
+    /** Applies [changes] and returns how many failed. */
+    suspend fun apply(changes: List<LibrarySyncChange>, onProgress: (done: Int, total: Int) -> Unit): Int {
+        val categoryIds = ensureCategories(changes)
+        val managedIds = categoryIds.values.toSet()
+        val categoriesByManga = getLibraryManga.await().associate { it.id to it.categories }
+        val synced = readSyncedStatuses().toMutableMap()
+
+        /** Keeps the user's own categories and swaps only the ones this sync manages. */
+        fun categoriesFor(mangaId: Long, target: String): List<Long> {
+            val kept = categoriesByManga[mangaId].orEmpty().filter { it !in managedIds && it != 0L }
+            return kept + categoryIds.getValue(target)
+        }
+
+        var failed = 0
+        changes.forEachIndexed { index, change ->
+            onProgress(index, changes.size)
+            try {
+                when (change) {
+                    is LibrarySyncChange.Add -> {
+                        val local = networkToLocalManga(change.manga.toDomainManga(change.sourceId))
+                        updateManga.awaitUpdateFavorite(local.id, true)
+                        val status = AnilistListStatus.fromTrackStatus(change.entry.track.status)!!
+                        setMangaCategories.await(local.id, categoriesFor(local.id, status.categoryName))
+                        upsertTrack.await(change.entry.trackFor(local.id))
+                        synced[local.id] = status.trackStatus
+                    }
+                    is LibrarySyncChange.Link -> {
+                        val status = AnilistListStatus.fromTrackStatus(change.entry.track.status)!!
+                        setMangaCategories.await(change.mangaId, categoriesFor(change.mangaId, status.categoryName))
+                        val track = change.entry.trackFor(change.mangaId)
+                        upsertTrack.await(track)
+                        syncChapterProgressWithTrack.await(change.mangaId, track, anilist)
+                        synced[change.mangaId] = status.trackStatus
+                    }
+                    is LibrarySyncChange.Move -> {
+                        setMangaCategories.await(change.mangaId, categoriesFor(change.mangaId, change.to.categoryName))
+                        val track = change.track.copy(
+                            status = change.entry.track.status,
+                            lastChapterRead = change.entry.track.last_chapter_read,
+                            score = change.entry.track.score,
+                            totalChapters = change.entry.track.total_chapters,
+                        )
+                        upsertTrack.await(track)
+                        syncChapterProgressWithTrack.await(change.mangaId, track, anilist)
+                        synced[change.mangaId] = change.to.trackStatus
+                    }
+                    is LibrarySyncChange.Push -> {
+                        val track = change.track.copy(status = change.to.trackStatus)
+                        val _ = anilist.update(track.toDbTrack(), false)
+                        upsertTrack.await(track)
+                        synced[change.mangaId] = change.to.trackStatus
+                    }
+                    is LibrarySyncChange.Remove -> {
+                        setMangaCategories.await(
+                            change.mangaId,
+                            categoriesFor(change.mangaId, AnilistListStatus.REMOVED_CATEGORY),
+                        )
+                        synced.remove(change.mangaId)
+                    }
+                    is LibrarySyncChange.Unmatched -> Unit
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                failed++
+                logcat(LogPriority.ERROR, e) { "AniList library sync failed for ${change.title}" }
+            }
+        }
+        onProgress(changes.size, changes.size)
+
+        writeSyncedStatuses(synced)
+        deleteRemovedCategoryIfEmpty()
+        return failed
+    }
+
+    /** Creates the categories the changes need, and returns every managed category's id by name. */
+    private suspend fun ensureCategories(changes: List<LibrarySyncChange>): Map<String, Long> {
+        val needed = buildSet {
+            changes.forEach { change ->
+                when (change) {
+                    is LibrarySyncChange.Add -> AnilistListStatus.fromTrackStatus(change.entry.track.status)
+                    is LibrarySyncChange.Link -> AnilistListStatus.fromTrackStatus(change.entry.track.status)
+                    is LibrarySyncChange.Move -> change.to
+                    else -> null
+                }?.let { add(it.categoryName) }
+            }
+            if (changes.any { it is LibrarySyncChange.Remove }) add(AnilistListStatus.REMOVED_CATEGORY)
+        }
+
+        val existing = getCategories.await()
+        needed.filter { name -> existing.none { it.name.equals(name, ignoreCase = true) } }
+            .forEach { val _ = createCategoryWithName.await(it) }
+
+        val managedNames = AnilistListStatus.entries.map { it.categoryName } + AnilistListStatus.REMOVED_CATEGORY
+        return getCategories.await()
+            .mapNotNull { category ->
+                managedNames.firstOrNull { it.equals(category.name, ignoreCase = true) }?.let { it to category.id }
+            }
+            .toMap()
+    }
+
+    private suspend fun deleteRemovedCategoryIfEmpty() {
+        val removed = getCategories.await()
+            .firstOrNull { it.name.equals(AnilistListStatus.REMOVED_CATEGORY, ignoreCase = true) }
+            ?: return
+        if (getLibraryManga.await().none { removed.id in it.categories }) {
+            val _ = deleteCategory.await(removed.id)
+        }
+    }
+
+    private fun AnilistListEntry.trackFor(mangaId: Long): DomainTrack {
+        track.manga_id = mangaId
+        return track.toDomainTrack(idRequired = false)!!
+    }
+
+    private fun readSyncedStatuses(): Map<Long, Long> {
+        return trackPreferences.anilistSyncedStatuses.get()
+            .mapNotNull { entry ->
+                val (mangaId, status) = entry.split(':').takeIf { it.size == 2 } ?: return@mapNotNull null
+                (mangaId.toLongOrNull() ?: return@mapNotNull null) to (status.toLongOrNull() ?: return@mapNotNull null)
+            }
+            .toMap()
+    }
+
+    private fun writeSyncedStatuses(statuses: Map<Long, Long>) {
+        trackPreferences.anilistSyncedStatuses.set(statuses.map { (mangaId, status) -> "$mangaId:$status" }.toSet())
+    }
+
+    private companion object {
+        val SEARCH_DELAY = 400.milliseconds
+    }
+}

@@ -24,6 +24,7 @@ import eu.kanade.presentation.more.settings.screen.data.RestoreBackupScreen
 import eu.kanade.presentation.more.settings.screen.debug.BackupSchemaScreen
 import eu.kanade.presentation.more.settings.screen.debug.DebugInfoScreen
 import eu.kanade.presentation.more.settings.screen.debug.WorkerInfoScreen
+import eu.kanade.presentation.more.settings.screen.nemo.AnilistLibrarySyncScreen
 import eu.kanade.tachiyomi.ui.browse.extension.ExtensionFilterScreen
 import eu.kanade.tachiyomi.ui.browse.extension.details.ExtensionDetailsScreen
 import eu.kanade.tachiyomi.ui.browse.extension.details.SourcePreferencesScreen
@@ -151,6 +152,9 @@ fun EntryProviderScope<NavKey>.appEntries() {
 
     entry<AboutRoute> {
         AboutScreen()
+    }
+    entry<AnilistLibrarySyncRoute> {
+        AnilistLibrarySyncScreen()
     }
     entry<AppLanguageRoute> {
         AppLanguageScreen()

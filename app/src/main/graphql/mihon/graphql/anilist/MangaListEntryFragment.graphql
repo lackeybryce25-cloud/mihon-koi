@@ -1,0 +1,18 @@
+fragment MangaListEntryFragment on MediaList {
+  id
+  status
+  scoreRaw: score(format: POINT_100)
+  progress
+  private
+  media {
+    id
+    chapters
+    title {
+      userPreferred
+      romaji
+      english
+      native
+    }
+    synonyms
+  }
+}

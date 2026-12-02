@@ -13,6 +13,7 @@ import mihon.graphql.anilist.AniListGetLibMangaQuery
 import mihon.graphql.anilist.AniListGetMangaDetailsQuery
 import mihon.graphql.anilist.AniListSearchMangaQuery
 import mihon.graphql.anilist.fragment.MangaFragment
+import mihon.graphql.anilist.fragment.MangaListEntryFragment
 import mihon.graphql.anilist.type.MediaListStatus
 import mihon.graphql.anilist.type.ScoreFormat
 import tachiyomi.domain.track.model.Track as DomainTrack
@@ -67,6 +68,40 @@ internal fun AniListGetLibMangaQuery.MediaList.toTrack(trackId: Long): Track {
 
             private = mediaList.private ?: false
         }
+}
+
+internal fun MangaListEntryFragment.toListEntry(trackId: Long): AnilistListEntry {
+    val entry = this
+    val media = requireNotNull(entry.media) { "Missing Media data from AniList" }
+
+    val track = Track.create(trackId).apply {
+        remote_id = media.id.toLong()
+        library_id = entry.id.toLong()
+        title = media.title?.userPreferred ?: "(no title)"
+        total_chapters = media.chapters?.toLong() ?: 0
+        tracking_url = "https://anilist.co/manga/$remote_id"
+        status = when (entry.status) {
+            MediaListStatus.CURRENT -> Anilist.READING
+            MediaListStatus.COMPLETED -> Anilist.COMPLETED
+            MediaListStatus.PAUSED -> Anilist.ON_HOLD
+            MediaListStatus.DROPPED -> Anilist.DROPPED
+            MediaListStatus.PLANNING -> Anilist.PLAN_TO_READ
+            MediaListStatus.REPEATING -> Anilist.REREADING
+            else -> throw NotImplementedError("Unknown status: ${entry.status?.rawValue}")
+        }
+        score = entry.scoreRaw ?: 0.0
+        last_chapter_read = entry.progress?.toDouble() ?: 0.0
+        private = entry.private ?: false
+    }
+
+    val titles = listOfNotNull(
+        media.title?.userPreferred,
+        media.title?.english,
+        media.title?.romaji,
+        media.title?.native,
+    ) + media.synonyms.orEmpty().filterNotNull()
+
+    return AnilistListEntry(track, titles.distinct())
 }
 
 internal fun AniListSearchMangaQuery.Medium.toTrackSearch(trackId: Long): TrackSearch {
