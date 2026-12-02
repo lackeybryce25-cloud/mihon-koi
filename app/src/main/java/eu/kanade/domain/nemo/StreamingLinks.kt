@@ -2,23 +2,31 @@ package eu.kanade.domain.nemo
 
 import java.net.URLEncoder
 
-/** A site the user watches on, searched with the title of an anime. */
+/**
+ * A site the user watches on. An [address] holding [TITLE_PLACEHOLDER] is the site's own search address. Any other
+ * address falls back to a web search limited to that site, because sites rarely share one search format.
+ */
 data class StreamingSite(
     val name: String,
-    val searchAddress: String,
+    val address: String,
 ) {
 
     fun searchFor(title: String): String {
-        return searchAddress.replace(TITLE_PLACEHOLDER, URLEncoder.encode(title, "UTF-8"))
+        if (TITLE_PLACEHOLDER in address) {
+            return address.replace(TITLE_PLACEHOLDER, URLEncoder.encode(title, "UTF-8"))
+        }
+
+        val query = URLEncoder.encode("site:${hostOf(address)} $title", "UTF-8")
+        return "https://www.google.com/search?q=$query"
     }
 
-    fun encode(): String = "${name.singleLine()}$SEPARATOR$searchAddress"
+    fun encode(): String = "${name.singleLine()}$SEPARATOR$address"
 
     companion object {
         const val TITLE_PLACEHOLDER = "{title}"
 
-        fun isValidSearchAddress(address: String): Boolean {
-            return isWebAddress(address) && TITLE_PLACEHOLDER in address
+        fun isValidAddress(address: String): Boolean {
+            return isWebAddress(address) && hostOf(address).isNotEmpty()
         }
 
         fun decode(stored: String): StreamingSite? {
@@ -50,6 +58,11 @@ data class SavedStreamingLink(
 fun isWebAddress(address: String): Boolean {
     val isWeb = address.startsWith("https://") || address.startsWith("http://")
     return isWeb && address.none { it.isWhitespace() }
+}
+
+private fun hostOf(address: String): String {
+    val authority = address.substringAfter("://").substringBefore('/').substringBefore('?').substringBefore('#')
+    return authority.substringAfterLast('@').substringBefore(':').removePrefix("www.")
 }
 
 private const val SEPARATOR = "\t"

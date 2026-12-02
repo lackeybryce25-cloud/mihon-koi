@@ -95,7 +95,7 @@ fun StreamingSitesScreen() {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(text = site.name, style = MaterialTheme.typography.bodyLarge)
                         Text(
-                            text = site.searchAddress,
+                            text = site.address,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -119,7 +119,7 @@ private fun AddSiteDialog(
 ) {
     var name by remember { mutableStateOf("") }
     var address by remember { mutableStateOf("") }
-    val valid = name.isNotBlank() && StreamingSite.isValidSearchAddress(address)
+    val valid = name.isNotBlank() && StreamingSite.isValidAddress(address)
 
     AlertDialog(
         onDismissRequest = onDismissRequest,
@@ -135,8 +135,8 @@ private fun AddSiteDialog(
                 OutlinedTextField(
                     value = address,
                     onValueChange = { address = it },
-                    label = { Text(stringResource(MR.strings.streaming_site_search_address)) },
-                    supportingText = { Text(stringResource(MR.strings.streaming_site_search_address_hint)) },
+                    label = { Text(stringResource(MR.strings.streaming_site_address)) },
+                    supportingText = { Text(stringResource(MR.strings.streaming_site_address_hint)) },
                     singleLine = true,
                     modifier = Modifier.padding(top = 8.dp),
                 )

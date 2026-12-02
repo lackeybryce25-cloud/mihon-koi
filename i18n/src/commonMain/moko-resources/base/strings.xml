@@ -261,8 +261,8 @@
     <string name="streaming_sites_empty">No sites yet. Add the ones you watch on.</string>
     <string name="streaming_site_add">Add site</string>
     <string name="streaming_site_name">Site name</string>
-    <string name="streaming_site_search_address">Search address</string>
-    <string name="streaming_site_search_address_hint">Put {title} where the title goes, for example https://example.com/search?q={title}</string>
+    <string name="streaming_site_address">Site address</string>
+    <string name="streaming_site_address_hint">For example https://www.crunchyroll.com. The title is searched for on that site through a web search. If the site has its own search address, put {title} where the title goes instead, for example https://example.com/search?q={title}</string>
     <string name="streaming_site_search">Search %1$s</string>
     <string name="streaming_links_yours">Your links for %1$s</string>
     <string name="streaming_link_address">Page address</string>
