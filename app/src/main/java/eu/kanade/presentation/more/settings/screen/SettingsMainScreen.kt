@@ -41,6 +41,7 @@ import mihon.icons.materialsymbols.rounded.Download
 import mihon.icons.materialsymbols.rounded.Explore
 import mihon.icons.materialsymbols.rounded.Info
 import mihon.icons.materialsymbols.rounded.Palette
+import mihon.icons.materialsymbols.rounded.RocketLaunch
 import mihon.icons.materialsymbols.rounded.Search
 import mihon.icons.materialsymbols.rounded.Security
 import mihon.icons.materialsymbols.rounded.Storage
@@ -203,6 +204,12 @@ data object SettingsMainScreen : NavKey {
             subtitleRes = MR.strings.pref_tracking_summary,
             icon = MaterialSymbols.Rounded.Sync,
             screen = SettingsTrackingScreen,
+        ),
+        Item(
+            titleRes = MR.strings.pref_category_nemo,
+            subtitleRes = MR.strings.pref_nemo_summary,
+            icon = MaterialSymbols.Rounded.RocketLaunch,
+            screen = SettingsNemoScreen,
         ),
         Item(
             titleRes = MR.strings.browse,

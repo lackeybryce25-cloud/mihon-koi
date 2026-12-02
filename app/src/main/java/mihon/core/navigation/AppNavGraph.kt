@@ -9,6 +9,7 @@ import eu.kanade.presentation.more.settings.screen.SettingsDataScreen
 import eu.kanade.presentation.more.settings.screen.SettingsDownloadScreen
 import eu.kanade.presentation.more.settings.screen.SettingsLibraryScreen
 import eu.kanade.presentation.more.settings.screen.SettingsMainScreen
+import eu.kanade.presentation.more.settings.screen.SettingsNemoScreen
 import eu.kanade.presentation.more.settings.screen.SettingsReaderScreen
 import eu.kanade.presentation.more.settings.screen.SettingsSearchScreen
 import eu.kanade.presentation.more.settings.screen.SettingsSecurityScreen
@@ -208,5 +209,8 @@ fun EntryProviderScope<NavKey>.appEntries() {
     }
     entry<SettingsTrackingScreen> {
         SettingsTrackingScreen.Content()
+    }
+    entry<SettingsNemoScreen> {
+        SettingsNemoScreen.Content()
     }
 }
