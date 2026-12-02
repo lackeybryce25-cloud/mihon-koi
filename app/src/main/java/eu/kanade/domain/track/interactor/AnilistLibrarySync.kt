@@ -10,6 +10,7 @@ import eu.kanade.domain.track.service.TrackPreferences
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.data.track.anilist.AnilistListEntry
 import eu.kanade.tachiyomi.source.Source
+import eu.kanade.tachiyomi.source.model.SManga
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -126,8 +127,7 @@ class AnilistLibrarySync(
         val libraryWithoutAnilist = library.filter { libraryManga ->
             tracksByManga[libraryManga.id].orEmpty().none { it.trackerId == anilist.id }
         }
-        val source = trackPreferences.anilistDefaultSource.get().takeIf { it != -1L }
-            ?.let { sourceManager.get(it) }
+        val source = defaultSource()
 
         val searchPermits = Semaphore(SEARCH_CONCURRENCY)
         val resolved = AtomicInteger(0)
@@ -142,6 +142,23 @@ class AnilistLibrarySync(
         }
 
         return changes
+    }
+
+    /** Searches the default source for [query], for a title the automatic search could not match. */
+    suspend fun search(query: String): List<SManga> {
+        val source = defaultSource() ?: return emptyList()
+        return source.getSearchManga(1, query, source.getFilterList()).mangas
+    }
+
+    /** The change that adds [manga], which the user picked from a search, for [entry]. */
+    fun pick(entry: AnilistListEntry, manga: SManga): LibrarySyncChange.Add? {
+        val source = defaultSource() ?: return null
+        val score = TitleMatcher.score(entry.titles, manga.title)
+        return LibrarySyncChange.Add(entry, source.id, manga, score, picked = true)
+    }
+
+    private fun defaultSource(): Source? {
+        return trackPreferences.anilistDefaultSource.get().takeIf { it != -1L }?.let { sourceManager.get(it) }
     }
 
     /** Decides what to do with an AniList entry that no library manga tracks yet. */

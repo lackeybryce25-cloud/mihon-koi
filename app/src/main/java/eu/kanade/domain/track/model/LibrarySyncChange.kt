@@ -43,10 +43,12 @@ sealed interface LibrarySyncChange {
         val sourceId: Long,
         val manga: SManga,
         val score: Double,
+        /** Chosen by the user from a search, rather than matched by the app. */
+        val picked: Boolean = false,
     ) : LibrarySyncChange {
         override val key = "add:${entry.track.remote_id}"
         override val title get() = entry.track.title
-        override val selectedByDefault get() = score >= TitleMatcher.CONFIDENT
+        override val selectedByDefault get() = picked || score >= TitleMatcher.CONFIDENT
     }
 
     /** Tracks a manga that is already in the library without an AniList entry. */

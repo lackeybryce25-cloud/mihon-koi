@@ -8,17 +8,28 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -35,9 +46,11 @@ import eu.kanade.domain.track.model.LibrarySyncChange
 import eu.kanade.domain.track.model.TitleMatcher
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.tachiyomi.data.track.TrackerManager
+import eu.kanade.tachiyomi.source.model.SManga
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -57,6 +70,16 @@ fun AnilistLibrarySyncScreen() {
     val navigator = LocalNavigator.current
     val viewModel = metroViewModel<AnilistLibrarySyncViewModel>()
     val state by viewModel.state.collectAsState()
+    val manualSearch by viewModel.manualSearch.collectAsState()
+
+    manualSearch?.let {
+        ManualSearchDialog(
+            search = it,
+            onSearch = viewModel::search,
+            onPick = viewModel::pick,
+            onDismissRequest = viewModel::dismissSearch,
+        )
+    }
 
     Scaffold(
         topBar = { scrollBehavior ->
@@ -103,6 +126,7 @@ fun AnilistLibrarySyncScreen() {
                     state = current,
                     contentPadding = contentPadding,
                     onToggle = viewModel::toggle,
+                    onSearch = viewModel::startSearch,
                     onApply = viewModel::apply,
                 )
             }
@@ -128,6 +152,7 @@ private fun Preview(
     state: AnilistLibrarySyncViewModel.State.Preview,
     contentPadding: PaddingValues,
     onToggle: (String) -> Unit,
+    onSearch: (LibrarySyncChange.Unmatched) -> Unit,
     onApply: () -> Unit,
 ) {
     val groups = state.changes.groupBy { it.group() }
@@ -151,10 +176,19 @@ private fun Preview(
                 )
             }
             items(changes, key = { it.key }) { change ->
+                val searchable = change as? LibrarySyncChange.Unmatched
+                val canSearch = searchable != null && searchable.reason != LibrarySyncChange.Unmatched.Reason.NoSource
                 ChangeRow(
                     change = change,
                     checked = change.key in state.selected,
-                    onToggle = { onToggle(change.key) },
+                    clickable = change.applicable || canSearch,
+                    onClick = {
+                        if (change.applicable) {
+                            onToggle(change.key)
+                        } else if (searchable != null) {
+                            onSearch(searchable)
+                        }
+                    },
                 )
             }
         }
@@ -165,12 +199,13 @@ private fun Preview(
 private fun ChangeRow(
     change: LibrarySyncChange,
     checked: Boolean,
-    onToggle: () -> Unit,
+    clickable: Boolean,
+    onClick: () -> Unit,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(enabled = change.applicable, onClick = onToggle)
+            .clickable(enabled = clickable, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -185,14 +220,111 @@ private fun ChangeRow(
             }
         }
         if (change.applicable) {
-            Checkbox(checked = checked, onCheckedChange = { onToggle() })
+            Checkbox(checked = checked, onCheckedChange = { onClick() })
+        }
+    }
+}
+
+@Composable
+private fun ManualSearchDialog(
+    search: AnilistLibrarySyncViewModel.Search,
+    onSearch: (String) -> Unit,
+    onPick: (SManga) -> Unit,
+    onDismissRequest: () -> Unit,
+) {
+    var query by remember(search.change.key) { mutableStateOf(search.change.title) }
+
+    AlertDialog(
+        onDismissRequest = onDismissRequest,
+        title = { Text(text = search.change.title) },
+        text = {
+            Column {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    label = { Text(text = stringResource(MR.strings.action_search)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { onSearch(query) }),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                when (val results = search.results) {
+                    AnilistLibrarySyncViewModel.Search.Results.Idle -> Unit
+                    AnilistLibrarySyncViewModel.Search.Results.Loading -> {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            CircularProgressIndicator()
+                        }
+                    }
+                    AnilistLibrarySyncViewModel.Search.Results.Failed -> {
+                        Text(
+                            text = stringResource(MR.strings.anilist_sync_unmatched_search_failed),
+                            modifier = Modifier.padding(top = 16.dp),
+                        )
+                    }
+                    is AnilistLibrarySyncViewModel.Search.Results.Found -> {
+                        if (results.mangas.isEmpty()) {
+                            Text(
+                                text = stringResource(MR.strings.no_results_found),
+                                modifier = Modifier.padding(top = 16.dp),
+                            )
+                        } else {
+                            LazyColumn(modifier = Modifier.heightIn(max = 280.dp).padding(top = 8.dp)) {
+                                items(results.mangas) { manga ->
+                                    SearchResultRow(manga = manga, onClick = { onPick(manga) })
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = query.isNotBlank(), onClick = { onSearch(query) }) {
+                Text(text = stringResource(MR.strings.action_search))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismissRequest) {
+                Text(text = stringResource(MR.strings.action_cancel))
+            }
+        },
+    )
+}
+
+@Composable
+private fun SearchResultRow(
+    manga: SManga,
+    onClick: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 8.dp),
+    ) {
+        Text(text = manga.title, style = MaterialTheme.typography.bodyMedium)
+        manga.author?.takeIf { it.isNotBlank() }?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
 
 @Composable
 private fun LibrarySyncChange.detail(): String? = when (this) {
-    is LibrarySyncChange.Add -> stringResource(MR.strings.anilist_sync_match_row, manga.title, (score * 100).toInt())
+    is LibrarySyncChange.Add -> if (picked) {
+        stringResource(MR.strings.anilist_sync_picked_row, manga.title)
+    } else {
+        stringResource(MR.strings.anilist_sync_match_row, manga.title, (score * 100).toInt())
+    }
     is LibrarySyncChange.Link -> stringResource(MR.strings.anilist_sync_link_row, libraryTitle)
     is LibrarySyncChange.Move -> stringResource(
         MR.strings.anilist_sync_move_row,
@@ -221,7 +353,7 @@ private enum class PreviewGroup(val titleRes: StringResource) {
 }
 
 private fun LibrarySyncChange.group(): PreviewGroup = when (this) {
-    is LibrarySyncChange.Add -> if (score >= TitleMatcher.CONFIDENT) PreviewGroup.Add else PreviewGroup.Review
+    is LibrarySyncChange.Add -> if (picked || score >= TitleMatcher.CONFIDENT) PreviewGroup.Add else PreviewGroup.Review
     is LibrarySyncChange.Link -> PreviewGroup.Link
     is LibrarySyncChange.Move -> PreviewGroup.Move
     is LibrarySyncChange.Push -> PreviewGroup.Push
@@ -240,6 +372,11 @@ class AnilistLibrarySyncViewModel(
 
     val state: StateFlow<State>
         field = MutableStateFlow<State>(State.Working(0, 0, applying = false))
+
+    val manualSearch: StateFlow<Search?>
+        field = MutableStateFlow<Search?>(null)
+
+    private var searchJob: Job? = null
 
     init {
         if (!trackerManager.aniList.isLoggedIn) {
@@ -272,6 +409,52 @@ class AnilistLibrarySyncViewModel(
         current.copy(selected = selected)
     }
 
+    fun startSearch(change: LibrarySyncChange.Unmatched) {
+        searchJob?.cancel()
+        manualSearch.value = Search(change, Search.Results.Idle)
+    }
+
+    fun search(query: String) {
+        val current = manualSearch.value ?: return
+        searchJob?.cancel()
+        manualSearch.value = current.copy(results = Search.Results.Loading)
+        searchJob = viewModelScope.launch(Dispatchers.IO) {
+            val results = try {
+                Search.Results.Found(sync.search(query.trim()))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logcat(LogPriority.WARN, e) { "Could not search for ${current.change.title}" }
+                Search.Results.Failed
+            }
+            manualSearch.update { latest ->
+                if (latest == null || latest.change.key != current.change.key) {
+                    latest
+                } else {
+                    latest.copy(results = results)
+                }
+            }
+        }
+    }
+
+    fun pick(manga: SManga) {
+        val current = manualSearch.value ?: return
+        val added = sync.pick(current.change.entry, manga) ?: return
+        state.update { preview ->
+            if (preview !is State.Preview) return@update preview
+            preview.copy(
+                changes = preview.changes.map { if (it.key == current.change.key) added else it },
+                selected = preview.selected + added.key,
+            )
+        }
+        dismissSearch()
+    }
+
+    fun dismissSearch() {
+        searchJob?.cancel()
+        manualSearch.value = null
+    }
+
     fun apply() {
         val preview = state.value as? State.Preview ?: return
         val approved = preview.changes.filter { it.key in preview.selected }
@@ -280,6 +463,16 @@ class AnilistLibrarySyncViewModel(
         appScope.launch(Dispatchers.IO) {
             val failed = sync.apply(approved) { done, total -> state.value = State.Working(done, total, true) }
             state.value = State.Message.Done(applied = approved.size - failed, failed = failed)
+        }
+    }
+
+    data class Search(val change: LibrarySyncChange.Unmatched, val results: Results) {
+
+        sealed interface Results {
+            data object Idle : Results
+            data object Loading : Results
+            data object Failed : Results
+            data class Found(val mangas: List<SManga>) : Results
         }
     }
 

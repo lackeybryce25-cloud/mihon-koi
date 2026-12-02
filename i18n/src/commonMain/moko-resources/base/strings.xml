@@ -234,8 +234,9 @@
     <string name="anilist_sync_group_move">Move to match AniList</string>
     <string name="anilist_sync_group_push">Update AniList from your categories</string>
     <string name="anilist_sync_group_remove">No longer on AniList, move to Removed</string>
-    <string name="anilist_sync_group_unmatched">No match found</string>
+    <string name="anilist_sync_group_unmatched">No match found, tap one to search for it</string>
     <string name="anilist_sync_match_row">%1$s (%2$d%% match)</string>
+    <string name="anilist_sync_picked_row">Picked: %1$s</string>
     <string name="anilist_sync_link_row">In your library as %1$s</string>
     <string name="anilist_sync_move_row">%1$s to %2$s</string>
     <string name="anilist_sync_unmatched_no_source">Pick a default source in Settings, Nemo</string>
