@@ -11,7 +11,11 @@ import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.data.track.anilist.AnilistListEntry
 import eu.kanade.tachiyomi.source.Source
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import logcat.LogPriority
 import mihon.domain.manga.model.toDomainManga
 import tachiyomi.core.common.util.system.logcat
@@ -25,7 +29,7 @@ import tachiyomi.domain.manga.interactor.NetworkToLocalManga
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.track.interactor.GetTracksPerManga
 import tachiyomi.domain.track.interactor.UpsertTrack
-import kotlin.time.Duration.Companion.milliseconds
+import java.util.concurrent.atomic.AtomicInteger
 import tachiyomi.domain.track.model.Track as DomainTrack
 
 /**
@@ -116,29 +120,41 @@ class AnilistLibrarySync(
         val source = trackPreferences.anilistDefaultSource.get().takeIf { it != -1L }
             ?.let { sourceManager.get(it) }
 
-        untracked.forEachIndexed { index, entry ->
-            onProgress(index, untracked.size)
-
-            val inLibrary = libraryWithoutAnilist
-                .map { it to TitleMatcher.score(entry.titles, it.manga.title) }
-                .filter { (_, score) -> score >= TitleMatcher.CONFIDENT }
-                .maxByOrNull { (_, score) -> score }
-            if (inLibrary != null) {
-                changes += LibrarySyncChange.Link(entry, inLibrary.first.id, inLibrary.first.manga.title)
-                return@forEachIndexed
-            }
-
-            if (source == null) {
-                changes += LibrarySyncChange.Unmatched(entry, LibrarySyncChange.Unmatched.Reason.NoSource)
-                return@forEachIndexed
-            }
-
-            changes += findInSource(source, entry)
-            delay(SEARCH_DELAY)
+        val searchPermits = Semaphore(SEARCH_CONCURRENCY)
+        val resolved = AtomicInteger(0)
+        changes += coroutineScope {
+            untracked.map { entry ->
+                async {
+                    val change = resolveUntracked(entry, libraryWithoutAnilist, source, searchPermits)
+                    onProgress(resolved.incrementAndGet(), untracked.size)
+                    change
+                }
+            }.awaitAll()
         }
-        onProgress(untracked.size, untracked.size)
 
         return changes
+    }
+
+    /** Decides what to do with an AniList entry that no library manga tracks yet. */
+    private suspend fun resolveUntracked(
+        entry: AnilistListEntry,
+        libraryWithoutAnilist: List<LibraryManga>,
+        source: Source?,
+        searchPermits: Semaphore,
+    ): LibrarySyncChange {
+        val inLibrary = libraryWithoutAnilist
+            .map { it to TitleMatcher.score(entry.titles, it.manga.title) }
+            .filter { (_, score) -> score >= TitleMatcher.CONFIDENT }
+            .maxByOrNull { (_, score) -> score }
+        if (inLibrary != null) {
+            return LibrarySyncChange.Link(entry, inLibrary.first.id, inLibrary.first.manga.title)
+        }
+
+        if (source == null) {
+            return LibrarySyncChange.Unmatched(entry, LibrarySyncChange.Unmatched.Reason.NoSource)
+        }
+
+        return searchPermits.withPermit { findInSource(source, entry) }
     }
 
     private suspend fun findInSource(source: Source, entry: AnilistListEntry): LibrarySyncChange {
@@ -290,6 +306,7 @@ class AnilistLibrarySync(
     }
 
     private companion object {
-        val SEARCH_DELAY = 400.milliseconds
+        /** The source's own rate limit still applies, so this only keeps the waiting overlapped. */
+        const val SEARCH_CONCURRENCY = 5
     }
 }
