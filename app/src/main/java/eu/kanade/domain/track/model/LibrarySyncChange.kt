@@ -75,6 +75,7 @@ sealed interface LibrarySyncChange {
     data class Push(
         val mangaId: Long,
         val track: Track,
+        val libraryId: Long,
         val from: AnilistListStatus,
         val to: AnilistListStatus,
     ) : LibrarySyncChange {

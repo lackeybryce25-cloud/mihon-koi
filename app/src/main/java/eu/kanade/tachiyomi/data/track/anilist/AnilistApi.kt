@@ -23,6 +23,7 @@ import mihon.graphql.anilist.AniListGetMangaListQuery
 import mihon.graphql.anilist.AniListGetMangaDetailsQuery
 import mihon.graphql.anilist.AniListSearchMangaQuery
 import mihon.graphql.anilist.AniListUpdateAnimeProgressMutation
+import mihon.graphql.anilist.AniListUpdateMangaStatusMutation
 import mihon.graphql.anilist.AniListUpdateMangaMutation
 import mihon.graphql.anilist.type.FuzzyDateInput
 import okhttp3.OkHttpClient
@@ -102,6 +103,23 @@ class AnilistApi(
                 }
             }
             ?: throw Exception("Failed to update manga")
+    }
+
+    /** Changes only the status, so progress and score on AniList are left as they are. */
+    suspend fun updateMangaStatus(libraryId: Long, status: Long) {
+        val _ = graphQlClient
+            .mutation(
+                AniListUpdateMangaStatusMutation(
+                    library_id = libraryId.toInt(),
+                    status = status.toApiStatus(),
+                ),
+            )
+            .execute()
+            .dataOrElse(
+                errorLog = "AniList: Failed to update manga status",
+                default = { null },
+            ) { it.SaveMediaListEntry?.id }
+            ?: throw Exception("Failed to update manga status")
     }
 
     suspend fun deleteLibManga(track: DomainTrack) {

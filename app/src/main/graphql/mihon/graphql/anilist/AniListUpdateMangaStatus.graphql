@@ -1,0 +1,11 @@
+mutation AniListUpdateMangaStatus(
+  $library_id: Int!,
+  $status: MediaListStatus!,
+) {
+  SaveMediaListEntry(
+    id: $library_id,
+    status: $status,
+  ) {
+    id
+  }
+}

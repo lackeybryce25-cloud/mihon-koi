@@ -5,7 +5,6 @@ import eu.kanade.domain.manga.interactor.UpdateManga
 import eu.kanade.domain.track.model.AnilistListStatus
 import eu.kanade.domain.track.model.LibrarySyncChange
 import eu.kanade.domain.track.model.TitleMatcher
-import eu.kanade.domain.track.model.toDbTrack
 import eu.kanade.domain.track.model.toDomainTrack
 import eu.kanade.domain.track.service.TrackPreferences
 import eu.kanade.tachiyomi.data.track.TrackerManager
@@ -98,12 +97,13 @@ class AnilistLibrarySync(
             val remote = AnilistListStatus.fromTrackStatus(entry.track.status) ?: return@forEach
             val local = libraryManga.statusOnDevice()
             val lastSynced = synced[libraryManga.id]?.let(AnilistListStatus::fromTrackStatus)
+            val entryLibraryId = entry.track.library_id
 
             when {
                 local == remote -> Unit
                 // Only the app moved it since the last sync.
-                local != null && lastSynced != null && remote == lastSynced ->
-                    changes += LibrarySyncChange.Push(libraryManga.id, track, lastSynced, local)
+                local != null && lastSynced != null && remote == lastSynced && entryLibraryId != null ->
+                    changes += LibrarySyncChange.Push(libraryManga.id, track, entryLibraryId, lastSynced, local)
                 // AniList changed, or both did, and AniList wins.
                 else -> changes += LibrarySyncChange.Move(libraryManga.id, track, entry, local, remote)
             }
@@ -209,9 +209,8 @@ class AnilistLibrarySync(
                         synced[change.mangaId] = change.to.trackStatus
                     }
                     is LibrarySyncChange.Push -> {
-                        val track = change.track.copy(status = change.to.trackStatus)
-                        val _ = anilist.update(track.toDbTrack(), false)
-                        upsertTrack.await(track)
+                        anilist.updateMangaStatus(change.libraryId, change.to.trackStatus)
+                        upsertTrack.await(change.track.copy(status = change.to.trackStatus))
                         synced[change.mangaId] = change.to.trackStatus
                     }
                     is LibrarySyncChange.Remove -> {

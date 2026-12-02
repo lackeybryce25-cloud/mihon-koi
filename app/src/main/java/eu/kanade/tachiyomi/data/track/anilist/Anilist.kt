@@ -214,6 +214,10 @@ class Anilist(
         return api.search(query)
     }
 
+    suspend fun updateMangaStatus(libraryId: Long, status: Long) {
+        api.updateMangaStatus(libraryId, status)
+    }
+
     suspend fun getAnimeList(): List<AnilistAnimeEntry> {
         return api.getAnimeList(getUsername().toInt())
     }
