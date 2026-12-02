@@ -22,7 +22,7 @@ class TitleMatcherTest {
     }
 
     @Test
-    fun `a small difference stays confident`() {
+    fun `a title with an added suffix is still worth suggesting`() {
         TitleMatcher.score(listOf("Chainsaw Man"), "Chainsaw Man (Official)") shouldBeGreaterThanOrEqual
             TitleMatcher.POSSIBLE
     }

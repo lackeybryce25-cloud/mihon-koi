@@ -36,7 +36,8 @@ import tachiyomi.domain.track.model.Track as DomainTrack
 /**
  * Brings the library in line with the user's AniList manga list, one category per list status.
  *
- * [plan] only reads; nothing changes until [apply] is given the changes the user approved.
+ * [plan] changes nothing in the library or on AniList, it only notes which statuses already agree. The rest waits
+ * until [apply] is given the changes the user approved.
  */
 @Inject
 class AnilistLibrarySync(
@@ -90,6 +91,7 @@ class AnilistLibrarySync(
         val trackedMediaIds = tracked.map { (_, track) -> track.remoteId }.toSet()
 
         val changes = mutableListOf<LibrarySyncChange>()
+        val agreed = mutableMapOf<Long, Long>()
 
         tracked.forEach { (libraryManga, track) ->
             val entry = entryByMediaId[track.remoteId]
@@ -108,7 +110,8 @@ class AnilistLibrarySync(
             val entryLibraryId = entry.track.library_id
 
             when {
-                local == remote -> Unit
+                // Remembered, so a later move in the app or on AniList is known to be a change.
+                local == remote -> if (lastSynced != remote) agreed[libraryManga.id] = remote.trackStatus
                 // Only the app moved it since the last sync.
                 local != null && lastSynced != null && remote == lastSynced && entryLibraryId != null ->
                     changes += LibrarySyncChange.Push(libraryManga.id, track, entryLibraryId, lastSynced, local)
@@ -116,6 +119,8 @@ class AnilistLibrarySync(
                 else -> changes += LibrarySyncChange.Move(libraryManga.id, track, entry, local, remote)
             }
         }
+
+        if (agreed.isNotEmpty()) writeSyncedStatuses(synced + agreed)
 
         val untracked = entries.filter { it.track.remote_id !in trackedMediaIds }
         val libraryWithoutAnilist = library.filter { libraryManga ->
