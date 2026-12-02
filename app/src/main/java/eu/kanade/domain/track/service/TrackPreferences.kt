@@ -54,6 +54,8 @@ class TrackPreferences(
 
     val autoUpdateTrack: Preference<Boolean> = preferenceStore.getBoolean("pref_auto_update_manga_sync_key", true)
 
+    val twoWaySync: Preference<Boolean> = preferenceStore.getBoolean("pref_two_way_track_sync", true)
+
     val autoUpdateTrackOnMarkRead: Preference<AutoTrackState> = preferenceStore.getEnum(
         "pref_auto_update_manga_on_mark_read",
         AutoTrackState.ALWAYS,

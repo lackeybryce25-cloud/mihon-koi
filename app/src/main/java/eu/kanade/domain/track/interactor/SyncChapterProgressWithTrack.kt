@@ -3,6 +3,7 @@ package eu.kanade.domain.track.interactor
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.track.model.toDbTrack
 import eu.kanade.domain.track.model.toDomainTrack
+import eu.kanade.domain.track.service.TrackPreferences
 import eu.kanade.tachiyomi.data.track.EnhancedTracker
 import eu.kanade.tachiyomi.data.track.Tracker
 import logcat.LogPriority
@@ -19,6 +20,7 @@ class SyncChapterProgressWithTrack(
     private val updateChapter: UpdateChapter,
     private val upsertTrack: UpsertTrack,
     private val getChaptersByMangaId: GetChaptersByMangaId,
+    private val trackPreferences: TrackPreferences,
 ) {
 
     suspend fun await(
@@ -27,6 +29,9 @@ class SyncChapterProgressWithTrack(
         tracker: Tracker,
     ) {
         if (tracker !is EnhancedTracker) {
+            if (trackPreferences.twoWaySync.get()) {
+                markReadUpToTrackProgress(mangaId, remoteTrack)
+            }
             return
         }
 
@@ -48,6 +53,20 @@ class SyncChapterProgressWithTrack(
             val _ = tracker.update(updatedTrack)
             updateChapter.awaitAll(chapterUpdates)
             upsertTrack.await(updatedTrack.toDomainTrack(idRequired = false)!!)
+        } catch (e: Throwable) {
+            logcat(LogPriority.WARN, e)
+        }
+    }
+
+    /** Only marks chapters read, so reading done in the app but not yet pushed to the tracker isn't lost. */
+    private suspend fun markReadUpToTrackProgress(mangaId: Long, remoteTrack: Track) {
+        val chapterUpdates = getChaptersByMangaId.await(mangaId)
+            .filter { it.isRecognizedNumber && !it.read && it.chapterNumber <= remoteTrack.lastChapterRead }
+            .map { ChapterUpdate(it.id) { read = true } }
+        if (chapterUpdates.isEmpty()) return
+
+        try {
+            updateChapter.awaitAll(chapterUpdates)
         } catch (e: Throwable) {
             logcat(LogPriority.WARN, e)
         }

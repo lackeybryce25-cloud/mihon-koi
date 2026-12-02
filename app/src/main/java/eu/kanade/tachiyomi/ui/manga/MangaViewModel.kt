@@ -338,6 +338,10 @@ class MangaViewModel(
                 )
                 isRefreshingData.value = false
             }
+
+            if (trackPreferences.twoWaySync.get()) {
+                refreshTrackers()
+            }
         }
     }
 

@@ -132,6 +132,11 @@ data object SettingsTrackingScreen : SearchableSettings {
                 preference = trackPreferences.autoUpdateTrack,
                 title = stringResource(MR.strings.pref_auto_update_manga_sync),
             ),
+            Preference.PreferenceItem.SwitchPreference(
+                preference = trackPreferences.twoWaySync,
+                title = stringResource(MR.strings.pref_two_way_track_sync),
+                subtitle = stringResource(MR.strings.pref_two_way_track_sync_summary),
+            ),
             Preference.PreferenceItem.ListPreference(
                 preference = trackPreferences.autoUpdateTrackOnMarkRead,
                 entries = AutoTrackState.entries

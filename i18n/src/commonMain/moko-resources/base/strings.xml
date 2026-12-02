@@ -593,6 +593,8 @@
 
     <!-- Tracking section -->
     <string name="tracking_guide">Tracking guide</string>
+    <string name="pref_two_way_track_sync">Two-way tracker sync</string>
+    <string name="pref_two_way_track_sync_summary">Mark chapters as read in the app when a tracker reports more progress</string>
     <string name="pref_auto_update_manga_sync">Update progress after reading</string>
     <string name="pref_auto_update_manga_on_mark_read">Update progress when marked as read</string>
     <string name="services">Trackers</string>
