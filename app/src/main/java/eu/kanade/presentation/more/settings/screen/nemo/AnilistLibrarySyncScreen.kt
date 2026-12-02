@@ -439,15 +439,17 @@ class AnilistLibrarySyncViewModel(
 
     fun pick(manga: SManga) {
         val current = manualSearch.value ?: return
-        val added = sync.pick(current.change.entry, manga) ?: return
-        state.update { preview ->
-            if (preview !is State.Preview) return@update preview
-            preview.copy(
-                changes = preview.changes.map { if (it.key == current.change.key) added else it },
-                selected = preview.selected + added.key,
-            )
+        viewModelScope.launch(Dispatchers.IO) {
+            val added = sync.pick(current.change.entry, manga) ?: return@launch
+            state.update { preview ->
+                if (preview !is State.Preview) return@update preview
+                preview.copy(
+                    changes = preview.changes.map { if (it.key == current.change.key) added else it },
+                    selected = preview.selected + added.key,
+                )
+            }
+            dismissSearch()
         }
-        dismissSearch()
     }
 
     fun dismissSearch() {

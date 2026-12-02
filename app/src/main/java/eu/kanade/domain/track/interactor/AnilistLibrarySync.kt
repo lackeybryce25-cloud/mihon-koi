@@ -151,13 +151,13 @@ class AnilistLibrarySync(
     }
 
     /** The change that adds [manga], which the user picked from a search, for [entry]. */
-    fun pick(entry: AnilistListEntry, manga: SManga): LibrarySyncChange.Add? {
+    suspend fun pick(entry: AnilistListEntry, manga: SManga): LibrarySyncChange.Add? {
         val source = defaultSource() ?: return null
         val score = TitleMatcher.score(entry.titles, manga.title)
         return LibrarySyncChange.Add(entry, source.id, manga, score, picked = true)
     }
 
-    private fun defaultSource(): Source? {
+    private suspend fun defaultSource(): Source? {
         return trackPreferences.anilistDefaultSource.get().takeIf { it != -1L }?.let { sourceManager.get(it) }
     }
 
