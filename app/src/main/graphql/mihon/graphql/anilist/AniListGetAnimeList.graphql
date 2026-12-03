@@ -15,9 +15,22 @@ query AniListGetAnimeList(
         id
         status
         progress
+        score(format: POINT_100)
+        startedAt {
+          year
+          month
+          day
+        }
+        completedAt {
+          year
+          month
+          day
+        }
         media {
           id
           episodes
+          description
+          genres
           coverImage {
             large
           }

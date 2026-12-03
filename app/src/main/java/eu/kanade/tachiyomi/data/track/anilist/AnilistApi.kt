@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.data.track.model.TrackSearch
 import eu.kanade.tachiyomi.network.dataOrElse
 import eu.kanade.tachiyomi.network.interceptor.rateLimit
 import kotlinx.coroutines.Dispatchers
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
@@ -22,6 +23,7 @@ import mihon.graphql.anilist.AniListGetLibMangaQuery
 import mihon.graphql.anilist.AniListGetMangaDetailsQuery
 import mihon.graphql.anilist.AniListGetMangaListQuery
 import mihon.graphql.anilist.AniListSearchMangaQuery
+import mihon.graphql.anilist.AniListUpdateAnimeMutation
 import mihon.graphql.anilist.AniListUpdateAnimeProgressMutation
 import mihon.graphql.anilist.AniListUpdateMangaMutation
 import mihon.graphql.anilist.AniListUpdateMangaStatusMutation
@@ -248,6 +250,38 @@ class AnilistApi(
             ?: throw Exception("Failed to update anime progress")
     }
 
+    /** Saves everything the user can change on an anime, which replaces what AniList has. */
+    suspend fun updateAnimeEntry(entry: AnilistAnimeEntry) {
+        val _ = graphQlClient
+            .mutation(
+                AniListUpdateAnimeMutation(
+                    library_id = entry.libraryId.toInt(),
+                    progress = entry.progress,
+                    status = entry.status.toApiStatus(),
+                    score = entry.score,
+                    startedAt = createFuzzyDate(entry.startedAt),
+                    completedAt = createFuzzyDate(entry.completedAt),
+                ),
+            )
+            .execute()
+            .dataOrElse(
+                errorLog = "AniList: Failed to update anime",
+                default = { null },
+            ) { it.SaveMediaListEntry?.id }
+            ?: throw Exception("Failed to update anime")
+    }
+
+    suspend fun deleteAnimeEntry(libraryId: Long) {
+        val deleted = graphQlClient
+            .mutation(AniListDeleteMangaMutation(library_id = libraryId.toInt()))
+            .execute()
+            .dataOrElse(
+                errorLog = "AniList: Failed to delete anime",
+                default = { null },
+            ) { it.DeleteMediaListEntry?.deleted }
+        if (deleted != true) throw Exception("Failed to delete anime")
+    }
+
     suspend fun getCurrentUser(): ALUser {
         return graphQlClient
             .query(AniListGetCurrentUserQuery())
@@ -275,6 +309,17 @@ class AnilistApi(
                     ?.firstOrNull()
                     ?.toTrackSearch(trackerId)
             }
+    }
+
+    private fun createFuzzyDate(date: LocalDate?): FuzzyDateInput {
+        // all absent/null
+        if (date == null) return FuzzyDateInput()
+
+        return FuzzyDateInput(
+            year = Optional.present(date.year),
+            month = Optional.present(date.month.number),
+            day = Optional.present(date.day),
+        )
     }
 
     private fun createFuzzyDate(dateValue: Long): FuzzyDateInput {

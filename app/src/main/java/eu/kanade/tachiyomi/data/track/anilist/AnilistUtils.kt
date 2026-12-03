@@ -170,13 +170,28 @@ internal fun AniListGetAnimeListQuery.Entry.toAnimeEntry(): AnilistAnimeEntry {
         title = anime.title?.userPreferred ?: anime.title?.romaji ?: anime.title?.english ?: "(no title)",
         status = status.toTrackStatus(),
         progress = progress ?: 0,
+        score = score?.toInt() ?: 0,
+        startedAt = toLocalDateOrNull(startedAt?.year, startedAt?.month, startedAt?.day),
+        completedAt = toLocalDateOrNull(completedAt?.year, completedAt?.month, completedAt?.day),
         episodes = anime.episodes,
+        description = anime.description?.htmlDecode()?.trim(),
+        genres = anime.genres.orEmpty().filterNotNull(),
         coverUrl = anime.coverImage?.large,
         nextEpisode = anime.nextAiringEpisode?.let {
             AnilistAnimeEntry.NextEpisode(number = it.episode, airsAt = Instant.fromEpochSeconds(it.airingAt.toLong()))
         },
         streamingLinks = links,
     )
+}
+
+/** AniList dates can miss a part, and only complete ones are kept. */
+private fun toLocalDateOrNull(year: Int?, month: Int?, day: Int?): LocalDate? {
+    if (year == null || month == null || day == null) return null
+    return try {
+        LocalDate(year, month, day)
+    } catch (_: IllegalArgumentException) {
+        null
+    }
 }
 
 internal fun MediaListStatus?.toTrackStatus(): Long = when (this) {

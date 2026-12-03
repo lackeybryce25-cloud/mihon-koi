@@ -14,6 +14,7 @@ import eu.kanade.tachiyomi.data.track.anilist.dto.ALOAuth
 import eu.kanade.tachiyomi.data.track.model.TrackSearch
 import kotlinx.serialization.json.Json
 import tachiyomi.i18n.MR
+import kotlin.math.abs
 import tachiyomi.domain.track.model.Track as DomainTrack
 
 @Inject
@@ -232,6 +233,19 @@ class Anilist(
         }
         api.updateAnimeProgress(entry.libraryId, progress, status)
         return entry.copy(progress = progress, status = status)
+    }
+
+    suspend fun updateAnimeEntry(entry: AnilistAnimeEntry) {
+        api.updateAnimeEntry(entry)
+    }
+
+    suspend fun deleteAnimeEntry(entry: AnilistAnimeEntry) {
+        api.deleteAnimeEntry(entry.libraryId)
+    }
+
+    /** The place in [getScoreList] closest to a score out of 100. */
+    fun scoreIndexOf(score: Int): Int {
+        return getScoreList().indices.minByOrNull { abs(indexToScore(it) - score) } ?: 0
     }
 
     suspend fun getMangaList(): List<AnilistListEntry> {

@@ -1,0 +1,19 @@
+mutation AniListUpdateAnime(
+  $library_id: Int!,
+  $progress: Int!,
+  $status: MediaListStatus!,
+  $score: Int!,
+  $startedAt: FuzzyDateInput!,
+  $completedAt: FuzzyDateInput!,
+) {
+  SaveMediaListEntry(
+    id: $library_id,
+    progress: $progress,
+    status: $status,
+    scoreRaw: $score,
+    startedAt: $startedAt,
+    completedAt: $completedAt,
+  ) {
+    id
+  }
+}
