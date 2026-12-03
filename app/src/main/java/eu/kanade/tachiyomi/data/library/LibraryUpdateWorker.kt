@@ -20,6 +20,8 @@ import androidx.work.WorkQuery
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import dev.zacsweers.metro.Inject
+import eu.kanade.domain.nemo.NemoPreferences
+import eu.kanade.domain.track.model.AnilistListStatus
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.source.model.SManga
@@ -51,6 +53,7 @@ import mihon.domain.source.interactor.UpdateMangaFromRemote
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.preference.getAndSet
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.chapter.model.NoChaptersException
@@ -103,6 +106,10 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
     @Inject private lateinit var updateMangaFromRemote: UpdateMangaFromRemote
 
     @Inject private lateinit var notifier: LibraryUpdateNotifier
+
+    @Inject private lateinit var nemoPreferences: NemoPreferences
+
+    @Inject private lateinit var getCategories: GetCategories
 
     private var mangaToUpdate: List<LibraryManga> = mutableListOf()
 
@@ -160,6 +167,16 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
         )
     }
 
+    /** The categories of the AniList statuses the user isn't reading now, when updates should skip them. */
+    private suspend fun notBeingReadCategoryIds(): List<Long> {
+        if (!nemoPreferences.skipFinishedInUpdates.get()) return emptyList()
+
+        val names = AnilistListStatus.notBeingRead.map { it.categoryName }
+        return getCategories.await()
+            .filter { category -> names.any { it.equals(category.name, ignoreCase = true) } }
+            .map { it.id }
+    }
+
     /**
      * Adds list of manga to be updated.
      *
@@ -172,7 +189,8 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
             libraryManga.filter { categoryId in it.categories }
         } else {
             val includedCategories = libraryPreferences.updateCategories.get().map { it.toLong() }
-            val excludedCategories = libraryPreferences.updateCategoriesExclude.get().map { it.toLong() }
+            val excludedCategories = libraryPreferences.updateCategoriesExclude.get().map { it.toLong() } +
+                notBeingReadCategoryIds()
 
             libraryManga.filter {
                 val included = includedCategories.isEmpty() || it.categories.intersect(includedCategories).isNotEmpty()

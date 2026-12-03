@@ -76,6 +76,11 @@ data object SettingsNemoScreen : SearchableSettings {
                         title = stringResource(MR.strings.pref_anilist_default_source),
                     ),
                     Preference.PreferenceItem.SwitchPreference(
+                        preference = nemoPreferences.skipFinishedInUpdates,
+                        title = stringResource(MR.strings.pref_nemo_skip_finished_in_updates),
+                        subtitle = stringResource(MR.strings.pref_nemo_skip_finished_in_updates_summary),
+                    ),
+                    Preference.PreferenceItem.SwitchPreference(
                         preference = trackPreferences.anilistQuickSync,
                         title = stringResource(MR.strings.pref_anilist_quick_sync),
                         subtitle = stringResource(MR.strings.pref_anilist_quick_sync_summary),

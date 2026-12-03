@@ -15,6 +15,12 @@ class NemoPreferences(
     /** Anime features are still being built, so they stay out of the way until the user asks for them. */
     val showAnime: Preference<Boolean> = preferenceStore.getBoolean("pref_nemo_show_anime", false)
 
+    /** Whether library updates leave out the categories of AniList statuses with nothing left to wait for. */
+    val skipFinishedInUpdates: Preference<Boolean> = preferenceStore.getBoolean(
+        "pref_nemo_skip_finished_in_updates",
+        true,
+    )
+
     /** Sites the user added, as [StreamingSite.encode]. */
     val streamingSites: Preference<Set<String>> = preferenceStore.getStringSet("pref_nemo_streaming_sites", emptySet())
 

@@ -19,6 +19,9 @@ enum class AnilistListStatus(val trackStatus: Long, val categoryName: String) {
         /** Holds manga that are in the library but no longer on the AniList list. */
         const val REMOVED_CATEGORY = "Removed"
 
+        /** Statuses whose categories library updates can skip, as the user isn't reading those titles now. */
+        val notBeingRead = listOf(PLANNING, COMPLETED, DROPPED)
+
         fun fromTrackStatus(status: Long): AnilistListStatus? = entries.firstOrNull { it.trackStatus == status }
     }
 }
