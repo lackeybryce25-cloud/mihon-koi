@@ -1,11 +1,7 @@
 package eu.kanade.presentation.more.settings.screen.nemo
 
-import androidx.compose.foundation.border
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,13 +15,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Tab
@@ -42,7 +34,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -60,7 +51,6 @@ import eu.kanade.domain.nemo.ChipChoice
 import eu.kanade.domain.nemo.NemoPreferences
 import eu.kanade.domain.nemo.SavedStreamingLink
 import eu.kanade.domain.nemo.StreamingSite
-import eu.kanade.domain.nemo.isChipHidden
 import eu.kanade.domain.nemo.isWebAddress
 import eu.kanade.domain.nemo.withChipChoice
 import eu.kanade.presentation.components.AdaptiveSheet
@@ -126,24 +116,6 @@ fun AnimeWatchlistScreen(navigateUp: (() -> Unit)?) {
 
     val opened = (state as? AnimeWatchlistViewModel.State.Ready)?.entries
         ?.firstOrNull { it.libraryId == openedLibraryId }
-    opened?.let { entry ->
-        AnimeSheet(
-            entry = entry,
-            sites = sites,
-            savedLinks = savedLinks.filter { it.mediaId == entry.mediaId },
-            choices = chipChoices,
-            onOpen = { address ->
-                // Most sites can't be opened at a show, so the title is ready to paste into their search
-                context.copyToClipboard(entry.title, entry.title)
-                context.openInBrowser(address)
-            },
-            onChoice = viewModel::setChipChoice,
-            onEditLinks = { editing = entry },
-            onNextEpisode = { viewModel.markNextEpisodeWatched(entry) },
-            onDismissRequest = { openedLibraryId = null },
-        )
-    }
-
     editing?.let { entry ->
         SavedLinksDialog(
             title = entry.title,
@@ -166,6 +138,31 @@ fun AnimeWatchlistScreen(navigateUp: (() -> Unit)?) {
 
     LaunchedEffect(Unit) {
         viewModel.events.collect { context.toast(it) }
+    }
+
+    if (opened != null) {
+        AnimeDetailScreen(
+            entry = opened,
+            sites = sites,
+            savedLinks = savedLinks.filter { it.mediaId == opened.mediaId },
+            choices = chipChoices,
+            scoreFormat = viewModel.scoreFormat(),
+            onOpenSite = { address ->
+                // Most sites can't be opened at a show, so the title is ready to paste into their search
+                context.copyToClipboard(opened.title, opened.title)
+                context.openInBrowser(address)
+            },
+            onChoice = viewModel::setChipChoice,
+            onEditLinks = { editing = opened },
+            onNextEpisode = { viewModel.markNextEpisodeWatched(opened) },
+            onSave = viewModel::saveEntry,
+            onRemove = {
+                viewModel.removeEntry(opened)
+                openedLibraryId = null
+            },
+            onBack = { openedLibraryId = null },
+        )
+        return
     }
 
     Scaffold(
@@ -329,142 +326,6 @@ private fun AnimePage(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun AnimeSheet(
-    entry: AnilistAnimeEntry,
-    sites: List<StreamingSite>,
-    savedLinks: List<SavedStreamingLink>,
-    choices: List<ChipChoice>,
-    onOpen: (String) -> Unit,
-    onChoice: (ChipChoice) -> Unit,
-    onEditLinks: () -> Unit,
-    onNextEpisode: () -> Unit,
-    onDismissRequest: () -> Unit,
-) {
-    var hiding by remember { mutableStateOf<AnimeChip?>(null) }
-    val chips = entry.streamingLinks.map { AnimeChip(it.site, it.url, isSiteWide = false) } +
-        savedLinks.map { AnimeChip(it.name, it.address, isSiteWide = false) } +
-        sites.map { AnimeChip(it.name, it.address, isSiteWide = true) }
-    val (hiddenChips, shownChips) = chips.partition {
-        isChipHidden(entry.mediaId, it.address, it.isSiteWide, savedLinks, choices)
-    }
-
-    hiding?.let { chip ->
-        AlertDialog(
-            onDismissRequest = { hiding = null },
-            title = { Text(text = stringResource(MR.strings.anime_chip_hide_title, chip.label)) },
-            text = { Text(text = stringResource(MR.strings.anime_chip_hide_message)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        onChoice(ChipChoice(entry.mediaId, chip.address, hidden = true))
-                        hiding = null
-                    },
-                ) {
-                    Text(text = stringResource(MR.strings.anime_chip_hide))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { hiding = null }) {
-                    Text(text = stringResource(MR.strings.action_cancel))
-                }
-            },
-        )
-    }
-
-    AdaptiveSheet(onDismissRequest = onDismissRequest) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(text = entry.title, style = MaterialTheme.typography.titleMedium)
-            Text(
-                text = progressText(entry),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            entry.nextEpisode?.let { nextEpisode ->
-                Text(
-                    text = nextEpisodeText(nextEpisode),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
-
-            if (chips.isEmpty()) {
-                Text(
-                    text = stringResource(MR.strings.anime_watchlist_no_links),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                shownChips.forEach { chip ->
-                    LinkChip(
-                        label = chip.label,
-                        onClick = { onOpen(chip.address) },
-                        onLongClick = { hiding = chip },
-                    )
-                }
-            }
-
-            if (hiddenChips.isNotEmpty()) {
-                Text(
-                    text = stringResource(MR.strings.anime_chip_hidden_sites),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    hiddenChips.forEach { chip ->
-                        AssistChip(
-                            onClick = { onChoice(ChipChoice(entry.mediaId, chip.address, hidden = false)) },
-                            label = { Text(chip.label) },
-                        )
-                    }
-                }
-            }
-
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (entry.status != Anilist.COMPLETED) {
-                    Button(onClick = onNextEpisode) {
-                        Text(text = stringResource(MR.strings.anime_watchlist_next_episode))
-                    }
-                }
-                OutlinedButton(onClick = onEditLinks) {
-                    Text(text = stringResource(MR.strings.action_edit))
-                }
-            }
-        }
-    }
-}
-
-/** A link to open for one anime, either from AniList, saved for it or for a whole [isSiteWide] site. */
-private data class AnimeChip(
-    val label: String,
-    val address: String,
-    val isSiteWide: Boolean,
-)
-
-/** Looks like an assist chip but also reacts to a long press, which chips don't offer. */
-@Composable
-private fun LinkChip(
-    label: String,
-    onClick: () -> Unit,
-    onLongClick: () -> Unit,
-) {
-    val shape = AssistChipDefaults.shape
-    Text(
-        text = label,
-        style = MaterialTheme.typography.labelLarge,
-        modifier = Modifier
-            .clip(shape)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-    )
-}
-
 @Composable
 private fun DisplayOptionsSheet(
     displayMode: AnimeDisplayMode,
@@ -574,7 +435,7 @@ private val DISPLAY_MODES: List<Pair<AnimeDisplayMode, StringResource>> = listOf
     AnimeDisplayMode.List to MR.strings.action_display_list,
 )
 
-private val STATUS_ORDER: List<Pair<Long, StringResource>> = listOf(
+internal val STATUS_ORDER: List<Pair<Long, StringResource>> = listOf(
     Anilist.READING to MR.strings.anime_status_watching,
     Anilist.REREADING to MR.strings.anime_status_rewatching,
     Anilist.PLAN_TO_READ to MR.strings.anime_status_planning,
@@ -693,6 +554,56 @@ class AnimeWatchlistViewModel(
                 logcat(LogPriority.ERROR, e) { "Could not update ${entry.title} on AniList" }
                 eventChannel.send(MR.strings.anime_watchlist_update_failed)
             }
+        }
+    }
+
+    fun scoreFormat(): AnimeScoreFormat {
+        return AnimeScoreFormat(
+            labels = anilist.getScoreList(),
+            indexOf = anilist::scoreIndexOf,
+            scoreAt = { index -> anilist.indexToScore(index).toInt() },
+        )
+    }
+
+    /** Shows the change at once and puts the old entry back if AniList refuses it. */
+    fun saveEntry(updated: AnilistAnimeEntry) {
+        val previous = (state.value as? State.Ready)?.entries?.firstOrNull { it.libraryId == updated.libraryId }
+            ?: return
+        replaceEntry(updated)
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                anilist.updateAnimeEntry(updated)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logcat(LogPriority.ERROR, e) { "Could not save ${updated.title} on AniList" }
+                replaceEntry(previous)
+                eventChannel.send(MR.strings.anime_watchlist_update_failed)
+            }
+        }
+    }
+
+    fun removeEntry(entry: AnilistAnimeEntry) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                anilist.deleteAnimeEntry(entry)
+                state.update { current ->
+                    if (current !is State.Ready) return@update current
+                    current.copy(entries = current.entries.filter { it.libraryId != entry.libraryId })
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logcat(LogPriority.ERROR, e) { "Could not remove ${entry.title} from AniList" }
+                eventChannel.send(MR.strings.anime_watchlist_update_failed)
+            }
+        }
+    }
+
+    private fun replaceEntry(entry: AnilistAnimeEntry) {
+        state.update { current ->
+            if (current !is State.Ready) return@update current
+            current.copy(entries = current.entries.map { if (it.libraryId == entry.libraryId) entry else it })
         }
     }
 

@@ -268,6 +268,12 @@
     <string name="anime_watchlist_empty">Your AniList anime list is empty</string>
     <string name="anime_watchlist_error">Could not read your AniList anime list: %1$s</string>
     <string name="anime_watchlist_update_failed">Could not update AniList</string>
+    <string name="anime_tracking">Tracking</string>
+    <string name="anime_where_to_watch">Where to watch</string>
+    <string name="anime_episodes">Episodes</string>
+    <string name="anime_date_not_set">Not set</string>
+    <string name="anime_remove_from_list">Remove from AniList</string>
+    <string name="anime_remove_confirm">Remove %1$s from your AniList anime list? This cannot be undone.</string>
     <string name="anime_watchlist_no_links">No streaming links on AniList</string>
     <string name="anime_watchlist_next_episode">Mark next episode watched</string>
     <string name="anime_watchlist_progress">%1$d of %2$d episodes</string>
