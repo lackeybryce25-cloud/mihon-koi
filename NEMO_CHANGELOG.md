@@ -22,11 +22,16 @@ Changes made in this fork on top of Mihon. Upstream changes are in [CHANGELOG.md
 - When both the app and AniList changed a title's status since the last sync, the sync preview lists it under its own heading and asks which one to keep, instead of AniList always winning; nothing is applied until you pick
 - Save fork settings and Restore fork settings (Settings, Nemo): your settings, streaming sites, hidden sites and theme choices go to a file and come back after a reinstall, without touching your library or including sign-ins
 - Statistics shows chapters read per week for the last eight weeks, time read this week and your current and longest reading streaks, drawn in the theme's colors
-- Discover, opened from the Anime tab: seasonal anime with arrows to change season and trending manga from AniList, each with a button that adds it to Planning on AniList; added manga reaches your library at the next AniList library sync
+- Discover: seasonal anime with arrows to change season and trending manga from AniList, each with a button that adds it to Planning on AniList; added manga reaches your library at the next AniList library sync
 - Aquatic, Clownfish and Glow lean into their look: a koi pond with bubbles at the top of the Anime tab, bubbles behind the fish on Aquatic empty screens, an orange outline on Clownfish cards and buttons, and a neon glow on Glow cards and buttons (turned off with Theme decorations)
 - A diary for each manga and anime where you write entries that keep the date and the chapter or episode you had reached, kept in the app only and included in backups and the fork settings file; on a manga it is a Diary tab next to its notes
 - Notes for each anime on its page, kept in the app only
 - A year in review card in Statistics with chapters read, episodes watched, time reading and watching, titles started and finished, longest streak, mean score and top genres, which you can share as an image; AniList has no progress per day, so episodes and watching time are worked out from the titles you started or finished that year
+- Discover is a tab of its own, with a search bar for anime and manga on AniList; tap an entry for its page with the description, format, status, episodes or chapters, year, studio and genres, an Add to Planning button, and the entries AniList recommends next to it
+- An airing calendar on the Anime tab: the next seven days, with the shows you are watching listed under the day and time their next episode airs
+- New episode alerts: once a day a notification for shows you are watching that aired a new episode, which opens the Anime tab (Settings, Nemo, New episode alerts, on by default)
+- AniList numbers in Statistics: the mean score and the most common genres of your anime and of your manga, as bars in the theme's color
+- Fish swim the way they face, and Glow's pond swims its dot-eyed faces with the glow instead of fish
 - A log line for what the fork features do (sync plan and results, category moves, anime saves, hidden sites, cover finder, Discover) is added to the log you get from Settings, Advanced, Dump crash logs
 - Automatic long strip reading for webtoons and manhwa, found from their tags, their source or the shape of their pages, with a short notice when it happens (Settings, Nemo, Auto long strip, on by default). A reading mode you set for a title always wins.
 - Chapter list in the reader menu to open any chapter without leaving the reader.

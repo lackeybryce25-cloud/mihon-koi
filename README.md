@@ -51,7 +51,8 @@ Hidden until you turn it on under Settings, Nemo, Show anime features, because i
 * Tap a show to open its own page, laid out like a manga page: cover, description, genres and your AniList tracking, which you can edit (status, episodes, score, start and finish dates, or remove the show). The sites to watch on sit where the chapters would be.
 * Press and hold a streaming link to hide it for that show. A site-wide link is hidden on its own when the show has a saved link on the same website, and pressing and holding Where to watch brings hidden sites back.
 * Your own streaming sites open as you entered them, and the show's title is copied so you can paste it into the site's search. Links saved for a single show work the same way. Both are included in backups.
-* Discover: a button on the Anime tab opens seasonal anime, with arrows to change season, and trending manga from AniList. A button on each adds it to Planning on AniList, and added manga reaches your library at the next library sync.
+* Discover is a tab of its own: seasonal anime, with arrows to change season, trending manga, and a search bar for anime and manga on AniList. A button on each adds it to Planning on AniList, and added manga reaches your library at the next library sync. Tap an entry for its page with the description, details and the entries AniList recommends next to it.
+* The calendar button on the Anime tab shows the next seven days of the shows you are watching, with the time each next episode airs. Once a day the app also checks for new episodes of those shows and sends a notification (Settings, Nemo, New episode alerts).
 * Share a page from your browser or another app to Save to anime watchlist, then pick which show it belongs to.
 
 ### Stats and backup
@@ -61,6 +62,7 @@ Hidden until you turn it on under Settings, Nemo, Show anime features, because i
 
 ### Notes, diary and year in review
 * Each manga has a Diary tab next to its notes, and each anime page has notes and a diary. Every diary entry keeps its date and the chapter or episode you had reached. They stay in the app, are included in backups and the fork settings file, and are never sent to AniList.
+* Statistics also shows the mean score and most common genres of your AniList anime and manga.
 * Statistics has a year in review for the current year: chapters read, episodes watched, time reading and watching, titles started and finished, longest streak, mean score and top genres, with a button to share it as an image. AniList does not keep progress per day, so episodes and watching time are estimated from the titles you started or finished that year.
 
 ### Look
