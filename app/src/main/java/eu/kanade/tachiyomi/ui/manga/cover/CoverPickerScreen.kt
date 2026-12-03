@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.ui.manga.cover
 
+import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -55,9 +56,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import logcat.LogPriority
 import mihon.core.navigation.LocalNavigator
 import mihon.domain.manga.model.toDomainManga
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.interactor.NetworkToLocalManga
@@ -68,6 +74,7 @@ import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.source.local.image.LocalCoverManager
+import java.util.Locale
 
 /** Covers for one library title gathered from AniList, MyAnimeList and the user's sources, to pick a new one from. */
 @Composable
@@ -109,6 +116,7 @@ fun CoverPickerScreen(mangaId: Long) {
             } else {
                 CoverGrid(
                     covers = state.covers,
+                    sizes = state.sizes,
                     enabled = !state.saving,
                     onClick = viewModel::choose,
                 )
@@ -120,6 +128,7 @@ fun CoverPickerScreen(mangaId: Long) {
 @Composable
 private fun CoverGrid(
     covers: List<CoverPickerViewModel.Cover>,
+    sizes: Map<String, ImageSize>,
     enabled: Boolean,
     onClick: (CoverPickerViewModel.Cover) -> Unit,
 ) {
@@ -153,6 +162,14 @@ private fun CoverGrid(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
+                sizes[cover.url]?.let { size ->
+                    Text(
+                        text = size.toString(),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                }
             }
         }
     }
@@ -161,6 +178,7 @@ private fun CoverGrid(
 @AssistedInject
 class CoverPickerViewModel(
     @Assisted private val mangaId: Long,
+    private val context: Context,
     private val getManga: GetManga,
     private val sourceManager: SourceManager,
     private val sourcePreferences: SourcePreferences,
@@ -183,6 +201,8 @@ class CoverPickerViewModel(
     val state: StateFlow<State>
         field = MutableStateFlow(State())
 
+    private val sizeProbes = Semaphore(SIZE_PROBES_AT_ONCE)
+
     private val eventChannel = Channel<Event>(Channel.BUFFERED)
     val events: Flow<Event> = eventChannel.receiveAsFlow()
 
@@ -190,6 +210,7 @@ class CoverPickerViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             val manga = getManga.await(mangaId) ?: return@launch
             searchTrackers(manga)
+            searchMangaDex(manga)
             searchSources(manga)
         }
     }
@@ -201,6 +222,25 @@ class CoverPickerViewModel(
         }
         val myAnimeList = trackerManager.myAnimeList
         search(MY_ANIME_LIST) { myAnimeList.searchWithoutLogin(manga.title).toCovers(MY_ANIME_LIST) }
+    }
+
+    private fun searchMangaDex(manga: Manga) {
+        search(MANGADEX) {
+            val searchJson = getText(MangaDexCovers.searchUrl(manga.title))
+            val mangaDexId = MangaDexCovers.bestMatch(searchJson, manga.title) ?: return@search emptyList()
+            val coversJson = getText(MangaDexCovers.coversUrl(mangaDexId))
+            MangaDexCovers.parseCovers(coversJson, mangaDexId).map { cover ->
+                val language = Locale.forLanguageTag(cover.language).getDisplayLanguage(Locale.ENGLISH)
+                val title = cover.volume
+                    ?.let { context.stringResource(MR.strings.cover_picker_volume, it, language) }
+                    ?: context.stringResource(MR.strings.cover_picker_cover, language)
+                Cover(image = cover.thumbnailUrl, url = cover.url, title = title, origin = MANGADEX)
+            }
+        }
+    }
+
+    private suspend fun getText(url: String): String {
+        return networkHelper.client.newCall(GET(url)).awaitSuccess().use { it.body.string() }
     }
 
     /** The title's own source, the AniList default source and pinned sources, each searched for the title. */
@@ -246,7 +286,38 @@ class CoverPickerViewModel(
                     searching = current.searching - 1,
                 )
             }
+            covers.forEach(::loadSize)
         }
+    }
+
+    private fun loadSize(cover: Cover) {
+        viewModelScope.launch(Dispatchers.IO) {
+            sizeProbes.withPermit {
+                try {
+                    val (client, request) = requestFor(cover)
+                    client.newCall(request).awaitSuccess().use { response ->
+                        val body = response.body.source()
+                        val _ = body.request(SIZE_PROBE_BYTES)
+                        val head = body.buffer.readByteArray(minOf(body.buffer.size, SIZE_PROBE_BYTES))
+                        ImageSizeReader.read(head)?.let { size ->
+                            state.update { it.copy(sizes = it.sizes + (cover.url to size)) }
+                        }
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    logcat(LogPriority.WARN, e) { "Could not read the size of ${cover.url}" }
+                }
+            }
+        }
+    }
+
+    /** A source's covers may need its own client and headers, such as a referer, to download. */
+    private fun requestFor(cover: Cover): Pair<OkHttpClient, Request> {
+        val source = (cover.image as? Manga)?.let { sourceManager.get(it.source) as? HttpSource }
+        val client = source?.client ?: networkHelper.client
+        val request = if (source != null) GET(cover.url, source.headers) else GET(cover.url)
+        return client to request
     }
 
     private fun List<TrackSearch>.toCovers(origin: String): List<Cover> {
@@ -260,10 +331,7 @@ class CoverPickerViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val manga = getManga.await(mangaId) ?: error("Manga $mangaId not found")
-                // A source's covers may need its own headers, such as a referer, to download
-                val source = (cover.image as? Manga)?.let { sourceManager.get(it.source) as? HttpSource }
-                val client = source?.client ?: networkHelper.client
-                val request = if (source != null) GET(cover.url, source.headers) else GET(cover.url)
+                val (client, request) = requestFor(cover)
                 client.newCall(request).awaitSuccess().use { response ->
                     response.body.byteStream().use { manga.editCover(coverManager, it, updateManga, coverCache) }
                 }
@@ -291,6 +359,7 @@ class CoverPickerViewModel(
 
     data class State(
         val covers: List<Cover> = emptyList(),
+        val sizes: Map<String, ImageSize> = emptyMap(),
         val searching: Int = 0,
         val saving: Boolean = false,
     )
@@ -303,6 +372,11 @@ class CoverPickerViewModel(
     private companion object {
         const val ANILIST = "AniList"
         const val MY_ANIME_LIST = "MyAnimeList"
+        const val MANGADEX = "MangaDex"
+        const val SIZE_PROBES_AT_ONCE = 4
+
+        /** Enough of the file to reach the size, which sits in the header, even after a large JPEG preview. */
+        const val SIZE_PROBE_BYTES = 128L * 1024
         const val COVERS_PER_TRACKER = 6
         const val COVERS_PER_SOURCE = 3
     }
