@@ -48,17 +48,16 @@ object ImageSizeReader {
     }
 
     private fun readWebp(head: ByteArray): ImageSize? {
-        if (head.size < 30) return null
         return when {
-            head.matchesAt(12, "VP8 ".toByteArray()) -> ImageSize(
+            head.size >= 30 && head.matchesAt(12, "VP8 ".toByteArray()) -> ImageSize(
                 width = head.int16LeAt(26) and 0x3FFF,
                 height = head.int16LeAt(28) and 0x3FFF,
             )
-            head.matchesAt(12, "VP8L".toByteArray()) -> {
+            head.size >= 25 && head.matchesAt(12, "VP8L".toByteArray()) -> {
                 val bits = head.int32LeAt(21)
                 ImageSize(width = (bits and 0x3FFF) + 1, height = ((bits ushr 14) and 0x3FFF) + 1)
             }
-            head.matchesAt(12, "VP8X".toByteArray()) -> ImageSize(
+            head.size >= 30 && head.matchesAt(12, "VP8X".toByteArray()) -> ImageSize(
                 width = head.int24LeAt(24) + 1,
                 height = head.int24LeAt(27) + 1,
             )
