@@ -313,7 +313,7 @@ class CoverPickerViewModel(
     }
 
     /** A source's covers may need its own client and headers, such as a referer, to download. */
-    private fun requestFor(cover: Cover): Pair<OkHttpClient, Request> {
+    private suspend fun requestFor(cover: Cover): Pair<OkHttpClient, Request> {
         val source = (cover.image as? Manga)?.let { sourceManager.get(it.source) as? HttpSource }
         val client = source?.client ?: networkHelper.client
         val request = if (source != null) GET(cover.url, source.headers) else GET(cover.url)
