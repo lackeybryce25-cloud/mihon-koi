@@ -1,4 +1,4 @@
-# Nemohon
+# Mihon Koi (Nemohon)
 
 A personal fork of [Mihon](https://github.com/mihonapp/mihon) with a few extra features, built for one person's phone and tablet.
 
