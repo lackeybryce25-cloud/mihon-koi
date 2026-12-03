@@ -68,6 +68,9 @@ Hidden until you turn it on under Settings, Nemo, Show anime features, because i
 ### Look
 * The app is renamed Mihon Koi, with a clownfish logo, and the Nemo settings are marked with a fish. The fish with the character み is drawn as a shape in the colors of your theme on the More screen, in About and at start up, and a fish silhouette is the notification icon.
 * Aquatic, Clownfish and Glow have a koi pond with bubbles at the top of the Anime tab. Aquatic also drifts bubbles behind the fish on empty screens, Clownfish outlines cards and buttons in orange, and Glow gives them a neon glow.
+* The living pond (Settings, Nemo, off by default) sits above the library. In Reading each title is a fish in its cover's colors, sized by progress and glowing when new chapters are out; tap to open, drag to move, tap the water to feed. Fish wear easter eggs for their titles (a straw hat for One Piece, cat ears, crowns, flames and more), holidays, milestones and late nights, and you can add your own. The other categories get an aquarium labeled with a few of their titles.
+* The Offline companion (off by default) downloads the next unread chapters of what you are reading once a day on Wi-Fi, and you choose how many.
+* A home screen widget shows what airs soon, what to continue reading and your reading streak.
 * Aquatic and Clownfish put a fish on empty screens and swim one while loading. Theme decorations in Appearance turns this off, and the reader is never decorated.
 * Press and hold the app icon for shortcuts to Continue reading and Anime. About shows the Mihon version this fork is based on.
 * Themes under Settings, Appearance: Aquatic, Clownfish and Glow. Glow is pale glow-in-the-dark green and cream, with small calm faces on empty screens.

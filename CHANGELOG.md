@@ -49,6 +49,9 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Add the mean score and most common genres of your AniList anime and manga to Statistics
 - Fix the fish on the Anime tab swimming backwards
 - Decorate the Aquatic, Clownfish and Glow themes with a koi pond and bubbles on the Anime tab, bubbles on Aquatic empty screens, and outlines or a glow around cards and buttons
+- Add a living pond above the library (Settings, Nemo, off by default). In Reading each title is a fish in its cover's colors, bigger the further you are and glowing when new chapters are out; tap a fish to open it, drag it to move it and tap the water to feed them. Fish dress up for their titles, holidays and milestones, and you can add your own easter eggs. Planning, Paused, Completed and Dropped get an aquarium whose koi carry a few of their titles
+- Add an Offline companion (Settings, Nemo, off by default) that downloads the next unread chapters of what you are reading once a day on Wi-Fi, with a setting for how many to keep ready
+- Add a home screen widget that shows what airs soon, the titles to continue reading and your reading streak, and tapping a row opens it
 - Hide a streaming site on one anime by long pressing it, and bring it back from Hidden sites; a site you added is hidden on an anime automatically once that anime has a saved link on the same site
 - Keep a hidden streaming site out of sight on the anime page, and bring hidden sites back by pressing and holding Where to watch
 - Open an anime on its own page like a manga, with its cover, description and genres, your AniList tracking that you can edit (status, episodes, score, start and finish dates, or remove it from your list) and the sites to watch on where the chapters would be
@@ -90,6 +93,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Remove "Custom hardware bitmap threshold" and "Custom display profile" advanced settings ([@wwww-wwww](https://github.com/wwww-wwww)) ([#3786](https://github.com/mihonapp/mihon/pull/3786))
 
 ### Fixed
+- Fix the glow behind Glow's pond faces staying in place instead of swimming with them
 - Fix Find covers showing no MangaDex covers
 - Show the first page of a chapter in the middle of the screen in dual page view
 - Fix a title you moved to another category being moved back by the next AniList library sync when it already matched AniList before its first sync

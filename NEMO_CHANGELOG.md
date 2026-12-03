@@ -12,6 +12,9 @@ Changes made in this fork on top of Mihon. Upstream changes are in [CHANGELOG.md
 - Faster repeat AniList syncs that reuse the matches found last time and still search for titles that were not found (Settings, Nemo, Faster repeat syncs, on by default).
 - Planning, Completed and Dropped categories are left out of library updates (Settings, Nemo, on by default).
 - Anime tab below Browse, with cover art, links to streaming sites, a countdown to the next episode, a sort by airing time and a button to count the next episode as watched.
+- Add a living pond above the library (Settings, Nemo, off by default). In Reading each title is a fish in its cover's colors, bigger the further you are and glowing when new chapters are out; tap a fish to open it, drag it to move it and tap the water to feed them. Fish dress up for their titles, holidays and milestones, and you can add your own easter eggs. Planning, Paused, Completed and Dropped get an aquarium whose koi carry a few of their titles
+- Add an Offline companion (Settings, Nemo, off by default) that downloads the next unread chapters of what you are reading once a day on Wi-Fi, with a setting for how many to keep ready
+- Add a home screen widget that shows what airs soon, the titles to continue reading and your reading streak, and tapping a row opens it
 - Lay out the Anime tab like the library, with tabs for your AniList statuses, search, and the compact grid, comfortable grid, cover-only grid and list display modes; tap a cover to open its sites and the button that counts the next episode as watched
 - Hide a streaming site on one anime by long pressing it, and bring it back from Hidden sites; a site you added is hidden on an anime automatically once that anime has a saved link on the same site
 - Keep a hidden streaming site out of sight on the anime page, and bring hidden sites back by pressing and holding Where to watch
@@ -55,6 +58,7 @@ Changes made in this fork on top of Mihon. Upstream changes are in [CHANGELOG.md
 - Anime features are hidden until you turn them on (Settings, Nemo, Show anime features), since they are still a work in progress.
 
 ### Fixed
+- Fix the glow behind Glow's pond faces staying in place instead of swimming with them
 - Fix Find covers showing no MangaDex covers
 - A title you moved to another category is no longer moved back by the next AniList library sync when it already matched AniList before its first sync.
 - The first page of a chapter shows in the middle of the screen in dual page view.
