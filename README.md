@@ -33,6 +33,7 @@ The app installs as `io.github.lackeybryce25cloud.mihonkoi`, separate from Mihon
 * Searching for unmatched titles: when the sync cannot find a title in your sources, you search for it by hand, the same way as migration.
 * Faster repeat syncs: the app remembers the matches from the last sync and reuses them. It still searches again for anything that was not found before.
 * Skip finished categories in updates: Planning, Completed and Dropped are not checked for new chapters, so library updates finish sooner.
+* Automatic categories: after the library sync has made the AniList status categories, a title moves between Reading, Completed and the rest by itself when you start it, finish it or change its status.
 * Default sorting: after a sync, Reading is sorted by last read and Planning by title, until you pick another sort.
 * Rename titles: Edit title is in the manga screen menu. The new name stays when the source updates.
 * Cover finder: tap the cover, then edit, then Find covers. It searches AniList, MyAnimeList, MangaDex and your sources, and you pick the one to use. MangaDex lists every Japanese and English volume cover, English first, and each cover shows its size in pixels.

@@ -15,6 +15,7 @@ Changes made in this fork on top of Mihon. Upstream changes are in [CHANGELOG.md
 - Lay out the Anime tab like the library, with tabs for your AniList statuses, search, and the compact grid, comfortable grid, cover-only grid and list display modes; tap a cover to open its sites and the button that counts the next episode as watched
 - Hide a streaming site on one anime by long pressing it, and bring it back from Hidden sites; a site you added is hidden on an anime automatically once that anime has a saved link on the same site
 - Open an anime on its own page like a manga, with its cover, description and genres, your AniList tracking that you can edit (status, episodes, score, start and finish dates, or remove it from your list) and the sites to watch on where the chapters would be
+- Move a title to the Reading, Completed or other AniList status category by itself when you start it, finish it or change its status, once the AniList library sync has made those categories
 - Your own streaming sites (Settings, Nemo, Streaming sites) that open as entered, with the show's title copied so you can paste it into the site's search.
 - Links saved for a single anime, and sharing a page from your browser or another app to Save to anime watchlist. Both are included in backups.
 - Automatic long strip reading for webtoons and manhwa, found from their tags, their source or the shape of their pages, with a short notice when it happens (Settings, Nemo, Auto long strip, on by default). A reading mode you set for a title always wins.

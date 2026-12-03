@@ -21,6 +21,7 @@ import kotlin.time.Instant
 @Inject
 class AddTracks(
     private val upsertTrack: UpsertTrack,
+    private val moveToStatusCategory: MoveToStatusCategory,
     private val syncChapterProgressWithTrack: SyncChapterProgressWithTrack,
     private val getChaptersByMangaId: GetChaptersByMangaId,
     private val trackerManager: TrackerManager,
@@ -36,6 +37,7 @@ class AddTracks(
         var track = item.toDomainTrack(idRequired = false) ?: return@withContext
 
         upsertTrack.await(track)
+        moveToStatusCategory.await(track)
 
         // TODO: merge into [SyncChapterProgressWithTrack]?
         // Update chapter progress if newer chapters marked read locally

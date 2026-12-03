@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.data.track
 import android.content.Context
 import androidx.annotation.CallSuper
 import eu.kanade.domain.track.interactor.AddTracks
+import eu.kanade.domain.track.interactor.MoveToStatusCategory
 import eu.kanade.domain.track.model.toDomainTrack
 import eu.kanade.domain.track.service.TrackPreferences
 import eu.kanade.tachiyomi.data.database.models.Track
@@ -35,6 +36,7 @@ abstract class BaseTracker(
     private val context: Context = dependencies.context
     private val addTracks: AddTracks by dependencies.addTracks
     private val upsertTrack: UpsertTrack by dependencies.upsertTrack
+    private val moveToStatusCategory: MoveToStatusCategory by dependencies.moveToStatusCategory
 
     override val client: OkHttpClient
         get() = networkService.client
@@ -166,6 +168,7 @@ abstract class BaseTracker(
             val _ = update(track)
             track.toDomainTrack(idRequired = false)?.let {
                 upsertTrack.await(it)
+                moveToStatusCategory.await(it)
             }
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e) { "Failed to update remote track data id=$id" }

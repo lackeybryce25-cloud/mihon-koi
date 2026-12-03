@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.data.track
 import android.content.Context
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.track.interactor.AddTracks
+import eu.kanade.domain.track.interactor.MoveToStatusCategory
 import eu.kanade.domain.track.service.TrackPreferences
 import eu.kanade.tachiyomi.network.NetworkHelper
 import tachiyomi.domain.track.interactor.UpsertTrack
@@ -14,4 +15,5 @@ class TrackerDependencies(
     val networkHelper: Lazy<NetworkHelper>,
     val addTracks: Lazy<AddTracks>,
     val upsertTrack: Lazy<UpsertTrack>,
+    val moveToStatusCategory: Lazy<MoveToStatusCategory>,
 )

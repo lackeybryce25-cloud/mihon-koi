@@ -20,6 +20,7 @@ class TrackChapter(
     private val getTracks: GetTracks,
     private val trackerManager: TrackerManager,
     private val upsertTrack: UpsertTrack,
+    private val moveToStatusCategory: MoveToStatusCategory,
     private val delayedTrackingStore: DelayedTrackingStore,
 ) {
 
@@ -43,7 +44,9 @@ class TrackChapter(
                                 .toDbTrack()
                             // Trackers apply changes such as the status to this track; some return a search result
                             val _ = service.update(updatedTrack, true)
-                            upsertTrack.await(updatedTrack.toDomainTrack(idRequired = true)!!)
+                            val savedTrack = updatedTrack.toDomainTrack(idRequired = true)!!
+                            upsertTrack.await(savedTrack)
+                            moveToStatusCategory.await(savedTrack)
                             delayedTrackingStore.remove(track.id)
                         } catch (e: Exception) {
                             delayedTrackingStore.add(track.id, chapterNumber)
