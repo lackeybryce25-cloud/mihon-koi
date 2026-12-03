@@ -5,6 +5,7 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
+import tachiyomi.core.common.preference.getEnum
 
 @Inject
 @SingleIn(AppScope::class)
@@ -43,4 +44,12 @@ class NemoPreferences(
         "pref_nemo_watchlist_sort_by_airing",
         false,
     )
+
+    val animeDisplayMode: Preference<AnimeDisplayMode> = preferenceStore.getEnum(
+        "pref_nemo_anime_display_mode",
+        AnimeDisplayMode.CompactGrid,
+    )
+
+    /** Titles per row in the grid display modes, or 0 to fit as many as the screen allows. */
+    val animeColumns: Preference<Int> = preferenceStore.getInt("pref_nemo_anime_columns", 0)
 }

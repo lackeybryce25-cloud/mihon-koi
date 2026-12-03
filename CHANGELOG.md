@@ -37,6 +37,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Make repeat AniList library syncs faster by reusing the matches found last time, while still searching for titles that weren't found (Settings → Nemo → Faster repeat syncs, on by default)
 - Leave the Planning, Completed and Dropped categories out of library updates so updates finish faster (Settings → Nemo, on by default)
 - Add an Anime tab below Browse that lists your AniList anime with their cover art, links to the sites AniList says stream them, a countdown to each airing show's next episode with an option to sort by it, and a button to count the next episode as watched
+- Lay out the Anime tab like the library, with tabs for your AniList statuses, search, and the compact grid, comfortable grid, cover-only grid and list display modes; tap a cover to open its sites and the button that counts the next episode as watched
 - Add your own streaming sites (Settings → Nemo → Streaming sites) that the anime watchlist opens as entered, with the show's title copied so you can paste it into the site's search, and links you can save for a single anime; both are included in backups
 - Share a page from your browser or another app to "Save to anime watchlist" to save it as a link for one of your shows
 - Read webtoons and manhwa as a long strip automatically, found from their tags, their source or the shape of their pages, with a short notice when it happens; a reading mode you set for a title always wins (Settings → Nemo → Auto long strip, on by default)

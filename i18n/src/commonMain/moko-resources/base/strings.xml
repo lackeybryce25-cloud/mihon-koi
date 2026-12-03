@@ -271,6 +271,10 @@
     <string name="anime_watchlist_airs_in_hours">Episode %1$d airs in %2$dh %3$dm</string>
     <string name="anime_watchlist_airs_in_minutes">Episode %1$d airs in %2$dm</string>
     <string name="anime_watchlist_airing_now">Episode %1$d is airing now</string>
+    <string name="anime_badge_days">Ep %1$d in %2$dd</string>
+    <string name="anime_badge_hours">Ep %1$d in %2$dh</string>
+    <string name="anime_badge_minutes">Ep %1$d in %2$dm</string>
+    <string name="anime_badge_now">Ep %1$d now</string>
     <string name="anime_status_watching">Watching</string>
     <string name="anime_status_rewatching">Rewatching</string>
     <string name="anime_status_planning">Planning</string>
