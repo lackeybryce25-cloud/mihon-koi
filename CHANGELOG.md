@@ -38,6 +38,11 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Leave the Planning, Completed and Dropped categories out of library updates so updates finish faster (Settings → Nemo, on by default)
 - Add an Anime tab below Browse that lists your AniList anime with their cover art, links to the sites AniList says stream them, a countdown to each airing show's next episode with an option to sort by it, and a button to count the next episode as watched
 - Lay out the Anime tab like the library, with tabs for your AniList statuses, search, and the compact grid, comfortable grid, cover-only grid and list display modes; tap a cover to open its sites and the button that counts the next episode as watched
+- Ask which side to keep in the AniList library sync preview when a status changed both in the app and on AniList
+- Add Save fork settings and Restore fork settings (Settings → Nemo) to keep your fork settings in a file
+- Show chapters read per week, time read this week and reading streaks in Statistics
+- Add a Discover screen to the Anime tab with seasonal anime and trending manga from AniList, each with a button to add it to Planning
+- Decorate the Aquatic, Clownfish and Glow themes with a koi pond and bubbles on the Anime tab, bubbles on Aquatic empty screens, and outlines or a glow around cards and buttons
 - Hide a streaming site on one anime by long pressing it, and bring it back from Hidden sites; a site you added is hidden on an anime automatically once that anime has a saved link on the same site
 - Keep a hidden streaming site out of sight on the anime page, and bring hidden sites back by pressing and holding Where to watch
 - Open an anime on its own page like a manga, with its cover, description and genres, your AniList tracking that you can edit (status, episodes, score, start and finish dates, or remove it from your list) and the sites to watch on where the chapters would be

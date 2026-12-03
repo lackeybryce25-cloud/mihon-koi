@@ -19,6 +19,12 @@ Changes made in this fork on top of Mihon. Upstream changes are in [CHANGELOG.md
 - Move a title to the Reading, Completed or other AniList status category by itself when you start it, finish it or change its status, once the AniList library sync has made those categories
 - Your own streaming sites (Settings, Nemo, Streaming sites) that open as entered, with the show's title copied so you can paste it into the site's search.
 - Links saved for a single anime, and sharing a page from your browser or another app to Save to anime watchlist. Both are included in backups.
+- When both the app and AniList changed a title's status since the last sync, the sync preview lists it under its own heading and asks which one to keep, instead of AniList always winning; nothing is applied until you pick
+- Save fork settings and Restore fork settings (Settings, Nemo): your settings, streaming sites, hidden sites and theme choices go to a file and come back after a reinstall, without touching your library or including sign-ins
+- Statistics shows chapters read per week for the last eight weeks, time read this week and your current and longest reading streaks, drawn in the theme's colors
+- Discover, opened from the Anime tab: seasonal anime with arrows to change season and trending manga from AniList, each with a button that adds it to Planning on AniList; added manga reaches your library at the next AniList library sync
+- Aquatic, Clownfish and Glow lean into their look: a koi pond with bubbles at the top of the Anime tab, bubbles behind the fish on Aquatic empty screens, an orange outline on Clownfish cards and buttons, and a neon glow on Glow cards and buttons (turned off with Theme decorations)
+- A log line for what the fork features do (sync plan and results, category moves, anime saves, hidden sites, cover finder, Discover) is added to the log you get from Settings, Advanced, Dump crash logs
 - Automatic long strip reading for webtoons and manhwa, found from their tags, their source or the shape of their pages, with a short notice when it happens (Settings, Nemo, Auto long strip, on by default). A reading mode you set for a title always wins.
 - Chapter list in the reader menu to open any chapter without leaving the reader.
 - Rename titles in your library from the manga screen menu (Edit title); the new name stays when the source updates.
