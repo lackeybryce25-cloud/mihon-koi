@@ -66,6 +66,7 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.presentation.core.screens.LoadingScreen
+import tachiyomi.source.local.isLocal
 
 @Composable
 fun MangaScreen(
@@ -283,6 +284,7 @@ fun MangaScreen(
             EditTitleDialog(
                 title = dialog.manga.title,
                 onConfirm = { viewModel.editTitle(dialog.manga, it) },
+                onReset = { viewModel.resetToSource(dialog.manga) }.takeIf { !dialog.manga.isLocal() },
                 onDismissRequest = onDismissRequest,
             )
         }

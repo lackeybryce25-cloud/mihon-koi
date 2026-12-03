@@ -19,6 +19,7 @@ Changes made in this fork on top of Mihon. Upstream changes are in [CHANGELOG.md
 - Automatic long strip reading for webtoons and manhwa, found from their tags, their source or the shape of their pages, with a short notice when it happens (Settings, Nemo, Auto long strip, on by default). A reading mode you set for a title always wins.
 - Chapter list in the reader menu to open any chapter without leaving the reader.
 - Rename titles in your library from the manga screen menu (Edit title); the new name stays when the source updates.
+- Reset a library title to its source from Edit title: the source's own title comes back and a custom cover is removed so the source's cover shows again
 - Find covers for a library title from AniList, MyAnimeList and your sources (tap the cover, then edit, then Find covers).
 - Aquatic, Clownfish and Glow themes (Settings, Appearance). Glow uses a pale glow-in-the-dark green and cream with calm little faces on empty screens.
 

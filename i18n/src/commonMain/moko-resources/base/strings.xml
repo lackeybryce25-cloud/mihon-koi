@@ -251,6 +251,9 @@
     <string name="anime_watchlist">Anime</string>
     <string name="label_watchlist">Anime</string>
     <string name="action_edit_title">Edit title</string>
+    <string name="action_reset_to_source">Reset to source</string>
+    <string name="reset_to_source_done">Title and cover reset to the source</string>
+    <string name="reset_to_source_failed">Could not reach the source</string>
     <string name="action_find_covers">Find covers</string>
     <string name="cover_picker_hint">Covers from AniList, MyAnimeList and your sources. Tap one to use it for this title.</string>
     <string name="cover_picker_none_found">No covers found</string>

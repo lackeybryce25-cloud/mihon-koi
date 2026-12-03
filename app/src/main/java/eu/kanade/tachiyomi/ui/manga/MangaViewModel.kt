@@ -30,6 +30,7 @@ import eu.kanade.domain.manga.interactor.SetExcludedScanlators
 import eu.kanade.domain.manga.interactor.UpdateManga
 import eu.kanade.domain.manga.model.chaptersFiltered
 import eu.kanade.domain.manga.model.downloadedFilter
+import eu.kanade.domain.manga.model.toSManga
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.track.interactor.AddTracks
 import eu.kanade.domain.track.interactor.RefreshTracks
@@ -1101,6 +1102,39 @@ class MangaViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             downloadManager.renameManga(manga, newTitle)
             updateManga.awaitUpdateTitle(manga.id, newTitle)
+        }
+    }
+
+    /** Asks the source for its title and puts it back, and drops a custom cover so the source's own shows again. */
+    fun resetToSource(manga: Manga) {
+        val source = successState?.source ?: return
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val details = source.getMangaUpdate(
+                    manga = manga.toSManga(),
+                    chapters = emptyList(),
+                    fetchDetails = true,
+                    fetchChapters = false,
+                )
+                val sourceTitle = try {
+                    details.manga.title
+                } catch (_: UninitializedPropertyAccessException) {
+                    ""
+                }
+                if (sourceTitle.isNotBlank() && sourceTitle != manga.title) {
+                    downloadManager.renameManga(manga, sourceTitle)
+                    updateManga.awaitUpdateTitle(manga.id, sourceTitle)
+                }
+                if (coverCache.deleteCustomCover(manga.id)) {
+                    updateManga.awaitUpdateCoverLastModified(manga.id)
+                }
+                snackbarHostState.showSnackbar(message = context.stringResource(MR.strings.reset_to_source_done))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logcat(LogPriority.ERROR, e) { "Could not reset ${manga.title} to its source" }
+                snackbarHostState.showSnackbar(message = context.stringResource(MR.strings.reset_to_source_failed))
+            }
         }
     }
 

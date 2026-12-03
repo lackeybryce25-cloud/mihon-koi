@@ -1,5 +1,6 @@
 package eu.kanade.presentation.manga.components
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -16,6 +17,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 fun EditTitleDialog(
     title: String,
     onConfirm: (String) -> Unit,
+    onReset: (() -> Unit)?,
     onDismissRequest: () -> Unit,
 ) {
     var newTitle by remember { mutableStateOf(title) }
@@ -24,11 +26,23 @@ fun EditTitleDialog(
         onDismissRequest = onDismissRequest,
         title = { Text(text = stringResource(MR.strings.action_edit_title)) },
         text = {
-            OutlinedTextField(
-                value = newTitle,
-                onValueChange = { newTitle = it },
-                label = { Text(text = stringResource(MR.strings.title)) },
-            )
+            Column {
+                OutlinedTextField(
+                    value = newTitle,
+                    onValueChange = { newTitle = it },
+                    label = { Text(text = stringResource(MR.strings.title)) },
+                )
+                if (onReset != null) {
+                    TextButton(
+                        onClick = {
+                            onReset()
+                            onDismissRequest()
+                        },
+                    ) {
+                        Text(text = stringResource(MR.strings.action_reset_to_source))
+                    }
+                }
+            }
         },
         confirmButton = {
             TextButton(
