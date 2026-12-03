@@ -1,5 +1,7 @@
 package eu.kanade.presentation.more.settings.screen.nemo
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -16,6 +18,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -37,6 +40,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -50,10 +54,13 @@ import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.domain.nemo.AnimeDisplayMode
+import eu.kanade.domain.nemo.ChipChoice
 import eu.kanade.domain.nemo.NemoPreferences
 import eu.kanade.domain.nemo.SavedStreamingLink
 import eu.kanade.domain.nemo.StreamingSite
+import eu.kanade.domain.nemo.isChipHidden
 import eu.kanade.domain.nemo.isWebAddress
+import eu.kanade.domain.nemo.withChipChoice
 import eu.kanade.presentation.components.AdaptiveSheet
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
@@ -108,6 +115,7 @@ fun AnimeWatchlistScreen(navigateUp: (() -> Unit)?) {
     val sortByAiring by viewModel.sortByAiring.collectAsState()
     val displayMode by viewModel.displayMode.collectAsState()
     val columns by viewModel.columns.collectAsState()
+    val chipChoices by viewModel.chipChoices.collectAsState()
     var searchQuery by rememberSaveable { mutableStateOf<String?>(null) }
     var openedLibraryId by rememberSaveable { mutableStateOf<Long?>(null) }
     var editing by remember { mutableStateOf<AnilistAnimeEntry?>(null) }
@@ -120,11 +128,13 @@ fun AnimeWatchlistScreen(navigateUp: (() -> Unit)?) {
             entry = entry,
             sites = sites,
             savedLinks = savedLinks.filter { it.mediaId == entry.mediaId },
+            choices = chipChoices,
             onOpen = { address ->
                 // Most sites can't be opened at a show, so the title is ready to paste into their search
                 context.copyToClipboard(entry.title, entry.title)
                 context.openInBrowser(address)
             },
+            onChoice = viewModel::setChipChoice,
             onEditLinks = { editing = entry },
             onNextEpisode = { viewModel.markNextEpisodeWatched(entry) },
             onDismissRequest = { openedLibraryId = null },
@@ -316,11 +326,44 @@ private fun AnimeSheet(
     entry: AnilistAnimeEntry,
     sites: List<StreamingSite>,
     savedLinks: List<SavedStreamingLink>,
+    choices: List<ChipChoice>,
     onOpen: (String) -> Unit,
+    onChoice: (ChipChoice) -> Unit,
     onEditLinks: () -> Unit,
     onNextEpisode: () -> Unit,
     onDismissRequest: () -> Unit,
 ) {
+    var hiding by remember { mutableStateOf<AnimeChip?>(null) }
+    val chips = entry.streamingLinks.map { AnimeChip(it.site, it.url, isSiteWide = false) } +
+        savedLinks.map { AnimeChip(it.name, it.address, isSiteWide = false) } +
+        sites.map { AnimeChip(it.name, it.address, isSiteWide = true) }
+    val (hiddenChips, shownChips) = chips.partition {
+        isChipHidden(entry.mediaId, it.address, it.isSiteWide, savedLinks, choices)
+    }
+
+    hiding?.let { chip ->
+        AlertDialog(
+            onDismissRequest = { hiding = null },
+            title = { Text(text = stringResource(MR.strings.anime_chip_hide_title, chip.label)) },
+            text = { Text(text = stringResource(MR.strings.anime_chip_hide_message)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onChoice(ChipChoice(entry.mediaId, chip.address, hidden = true))
+                        hiding = null
+                    },
+                ) {
+                    Text(text = stringResource(MR.strings.anime_chip_hide))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { hiding = null }) {
+                    Text(text = stringResource(MR.strings.action_cancel))
+                }
+            },
+        )
+    }
+
     AdaptiveSheet(onDismissRequest = onDismissRequest) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -340,30 +383,34 @@ private fun AnimeSheet(
                 )
             }
 
-            if (entry.streamingLinks.isEmpty() && savedLinks.isEmpty() && sites.isEmpty()) {
+            if (chips.isEmpty()) {
                 Text(
                     text = stringResource(MR.strings.anime_watchlist_no_links),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-            } else {
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                shownChips.forEach { chip ->
+                    LinkChip(
+                        label = chip.label,
+                        onClick = { onOpen(chip.address) },
+                        onLongClick = { hiding = chip },
+                    )
+                }
+            }
+
+            if (hiddenChips.isNotEmpty()) {
+                Text(
+                    text = stringResource(MR.strings.anime_chip_hidden_sites),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    entry.streamingLinks.forEach { link ->
+                    hiddenChips.forEach { chip ->
                         AssistChip(
-                            onClick = { onOpen(link.url) },
-                            label = { Text(link.site) },
-                        )
-                    }
-                    savedLinks.forEach { link ->
-                        AssistChip(
-                            onClick = { onOpen(link.address) },
-                            label = { Text(link.name) },
-                        )
-                    }
-                    sites.forEach { site ->
-                        AssistChip(
-                            onClick = { onOpen(site.address) },
-                            label = { Text(site.name) },
+                            onClick = { onChoice(ChipChoice(entry.mediaId, chip.address, hidden = false)) },
+                            label = { Text(chip.label) },
                         )
                     }
                 }
@@ -381,6 +428,32 @@ private fun AnimeSheet(
             }
         }
     }
+}
+
+/** A link to open for one anime, either from AniList, saved for it or for a whole [isSiteWide] site. */
+private data class AnimeChip(
+    val label: String,
+    val address: String,
+    val isSiteWide: Boolean,
+)
+
+/** Looks like an assist chip but also reacts to a long press, which chips don't offer. */
+@Composable
+private fun LinkChip(
+    label: String,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+) {
+    val shape = AssistChipDefaults.shape
+    Text(
+        text = label,
+        style = MaterialTheme.typography.labelLarge,
+        modifier = Modifier
+            .clip(shape)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+    )
 }
 
 @Composable
@@ -530,6 +603,14 @@ class AnimeWatchlistViewModel(
     val columns: StateFlow<Int> = nemoPreferences.animeColumns.changes()
         .stateIn(viewModelScope, SharingStarted.Eagerly, nemoPreferences.animeColumns.get())
 
+    val chipChoices: StateFlow<List<ChipChoice>> = nemoPreferences.chipChoices.changes()
+        .map { stored -> stored.mapNotNull(ChipChoice::decode) }
+        .stateIn(
+            viewModelScope,
+            SharingStarted.Eagerly,
+            nemoPreferences.chipChoices.get().mapNotNull(ChipChoice::decode),
+        )
+
     val savedLinks: StateFlow<List<SavedStreamingLink>> = nemoPreferences.savedStreamingLinks.changes()
         .map { decodeSavedLinks(it) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, decodeSavedLinks(nemoPreferences.savedStreamingLinks.get()))
@@ -567,6 +648,10 @@ class AnimeWatchlistViewModel(
 
     fun setColumns(columns: Int) {
         nemoPreferences.animeColumns.set(columns)
+    }
+
+    fun setChipChoice(choice: ChipChoice) {
+        nemoPreferences.chipChoices.set(nemoPreferences.chipChoices.get().withChipChoice(choice))
     }
 
     fun saveLink(link: SavedStreamingLink) {

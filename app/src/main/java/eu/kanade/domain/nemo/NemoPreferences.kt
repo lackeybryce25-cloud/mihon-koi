@@ -40,6 +40,9 @@ class NemoPreferences(
         emptySet(),
     )
 
+    /** Chips the user hid or brought back for single anime, as [ChipChoice.encode]. */
+    val chipChoices: Preference<Set<String>> = preferenceStore.getStringSet("pref_nemo_chip_choices", emptySet())
+
     val watchlistSortByAiring: Preference<Boolean> = preferenceStore.getBoolean(
         "pref_nemo_watchlist_sort_by_airing",
         false,
