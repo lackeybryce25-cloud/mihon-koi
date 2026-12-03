@@ -445,11 +445,34 @@ private fun AnimeWatchSites(
     onEditLinks: () -> Unit,
 ) {
     var hiding by remember { mutableStateOf<AnimeChip?>(null) }
+    var showingHidden by remember { mutableStateOf(false) }
     val chips = entry.streamingLinks.map { AnimeChip(it.site, it.url, isSiteWide = false) } +
         savedLinks.map { AnimeChip(it.name, it.address, isSiteWide = false) } +
         sites.map { AnimeChip(it.name, it.address, isSiteWide = true) }
     val (hiddenChips, shownChips) = chips.partition {
         isChipHidden(entry.mediaId, it.address, it.isSiteWide, savedLinks, choices)
+    }
+
+    if (showingHidden && hiddenChips.isNotEmpty()) {
+        AlertDialog(
+            onDismissRequest = { showingHidden = false },
+            title = { Text(text = stringResource(MR.strings.anime_chip_hidden_sites)) },
+            text = {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    hiddenChips.forEach { chip ->
+                        AssistChip(
+                            onClick = { onChoice(ChipChoice(entry.mediaId, chip.address, hidden = false)) },
+                            label = { Text(chip.label) },
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { showingHidden = false }) {
+                    Text(text = stringResource(MR.strings.action_close))
+                }
+            },
+        )
     }
 
     hiding?.let { chip ->
@@ -483,6 +506,10 @@ private fun AnimeWatchSites(
             Text(
                 text = stringResource(MR.strings.anime_where_to_watch),
                 style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.combinedClickable(
+                    onClick = {},
+                    onLongClick = { if (hiddenChips.isNotEmpty()) showingHidden = true },
+                ),
             )
             TextButton(onClick = onEditLinks) {
                 Text(text = stringResource(MR.strings.action_edit))
@@ -502,23 +529,6 @@ private fun AnimeWatchSites(
                 onClick = { onOpenSite(chip.address) },
                 onLongClick = { hiding = chip },
             )
-        }
-
-        if (hiddenChips.isNotEmpty()) {
-            Text(
-                text = stringResource(MR.strings.anime_chip_hidden_sites),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 16.dp, bottom = 8.dp),
-            )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                hiddenChips.forEach { chip ->
-                    AssistChip(
-                        onClick = { onChoice(ChipChoice(entry.mediaId, chip.address, hidden = false)) },
-                        label = { Text(chip.label) },
-                    )
-                }
-            }
         }
     }
 }

@@ -48,7 +48,7 @@ The app installs as `io.github.lackeybryce25cloud.mihonkoi`, separate from Mihon
 Hidden until you turn it on under Settings, Nemo, Show anime features, because it is still a work in progress.
 * The Anime tab sits below Browse and is laid out like the library: a cover grid with a countdown badge, tabs for each AniList status, search, sorting by airing time and the library display options. Tap a show for its streaming links and a button to count the next episode as watched.
 * Tap a show to open its own page, laid out like a manga page: cover, description, genres and your AniList tracking, which you can edit (status, episodes, score, start and finish dates, or remove the show). The sites to watch on sit where the chapters would be.
-* Press and hold a streaming link to hide it for that show. A site-wide link is hidden on its own when the show has a saved link on the same website, and Hidden sites brings it back.
+* Press and hold a streaming link to hide it for that show. A site-wide link is hidden on its own when the show has a saved link on the same website, and pressing and holding Where to watch brings hidden sites back.
 * Your own streaming sites open as you entered them, and the show's title is copied so you can paste it into the site's search. Links saved for a single show work the same way. Both are included in backups.
 * Share a page from your browser or another app to Save to anime watchlist, then pick which show it belongs to.
 
