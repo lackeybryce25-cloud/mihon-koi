@@ -17,6 +17,8 @@ import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 import mihon.graphql.anilist.AniListAddMangaMutation
 import mihon.graphql.anilist.AniListDeleteMangaMutation
+import mihon.graphql.anilist.AniListDiscoverAnimeQuery
+import mihon.graphql.anilist.AniListDiscoverMangaQuery
 import mihon.graphql.anilist.AniListGetAnimeListQuery
 import mihon.graphql.anilist.AniListGetCurrentUserQuery
 import mihon.graphql.anilist.AniListGetLibMangaQuery
@@ -28,6 +30,7 @@ import mihon.graphql.anilist.AniListUpdateAnimeProgressMutation
 import mihon.graphql.anilist.AniListUpdateMangaMutation
 import mihon.graphql.anilist.AniListUpdateMangaStatusMutation
 import mihon.graphql.anilist.type.FuzzyDateInput
+import mihon.graphql.anilist.type.MediaSeason
 import okhttp3.OkHttpClient
 import tachiyomi.core.common.util.system.logcat
 import kotlin.time.Duration.Companion.minutes
@@ -280,6 +283,71 @@ class AnilistApi(
                 default = { null },
             ) { it.DeleteMediaListEntry?.deleted }
         if (deleted != true) throw Exception("Failed to delete anime")
+    }
+
+    /** The shows airing in [season] of [year], most popular first. */
+    suspend fun getSeasonalAnime(season: MediaSeason, year: Int): List<AnilistDiscoverItem> {
+        return graphQlClient
+            .query(AniListDiscoverAnimeQuery(season = season, year = year))
+            .execute()
+            .dataOrElse(
+                errorLog = "AniList: Failed to get seasonal anime",
+                default = { null },
+            ) { data ->
+                data.Page?.media.orEmpty().filterNotNull().map { media ->
+                    AnilistDiscoverItem(
+                        mediaId = media.id.toLong(),
+                        title = media.title?.userPreferred ?: media.title?.romaji ?: media.title?.english ?: "",
+                        coverUrl = media.coverImage?.large,
+                        averageScore = media.averageScore,
+                        genres = media.genres.orEmpty().filterNotNull(),
+                        onList = media.mediaListEntry != null,
+                    )
+                }
+            }
+            ?: throw Exception("Failed to get AniList seasonal anime")
+    }
+
+    /** The manga people are reading most right now. */
+    suspend fun getTrendingManga(): List<AnilistDiscoverItem> {
+        return graphQlClient
+            .query(AniListDiscoverMangaQuery())
+            .execute()
+            .dataOrElse(
+                errorLog = "AniList: Failed to get trending manga",
+                default = { null },
+            ) { data ->
+                data.Page?.media.orEmpty().filterNotNull().map { media ->
+                    AnilistDiscoverItem(
+                        mediaId = media.id.toLong(),
+                        title = media.title?.userPreferred ?: media.title?.romaji ?: media.title?.english ?: "",
+                        coverUrl = media.coverImage?.large,
+                        averageScore = media.averageScore,
+                        genres = media.genres.orEmpty().filterNotNull(),
+                        onList = media.mediaListEntry != null,
+                    )
+                }
+            }
+            ?: throw Exception("Failed to get AniList trending manga")
+    }
+
+    /** Puts a manga or anime on the user's list as Planning. AniList takes the same call for both. */
+    suspend fun addToPlanning(mediaId: Long) {
+        val _ = graphQlClient
+            .mutation(
+                AniListAddMangaMutation(
+                    manga_id = mediaId.toInt(),
+                    progress = 0,
+                    status = Anilist.PLAN_TO_READ.toApiStatus(),
+                    private = false,
+                ),
+            )
+            .execute()
+            .dataOrElse(
+                errorLog = "AniList: Failed to add to planning",
+                default = { null },
+            ) { it.SaveMediaListEntry?.id }
+            ?: throw Exception("Failed to add to Planning on AniList")
     }
 
     suspend fun getCurrentUser(): ALUser {

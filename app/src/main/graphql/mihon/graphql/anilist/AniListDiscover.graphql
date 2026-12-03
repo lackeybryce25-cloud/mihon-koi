@@ -1,0 +1,56 @@
+query AniListDiscoverAnime(
+  $season: MediaSeason!,
+  $year: Int!,
+) {
+  Page(page: 1, perPage: 50) {
+    media(
+      type: ANIME,
+      season: $season,
+      seasonYear: $year,
+      sort: [POPULARITY_DESC],
+      isAdult: false,
+    ) {
+      id
+      episodes
+      averageScore
+      genres
+      coverImage {
+        large
+      }
+      title {
+        userPreferred
+        romaji
+        english
+      }
+      mediaListEntry {
+        id
+      }
+    }
+  }
+}
+
+query AniListDiscoverManga {
+  Page(page: 1, perPage: 50) {
+    media(
+      type: MANGA,
+      sort: [TRENDING_DESC],
+      isAdult: false,
+    ) {
+      id
+      chapters
+      averageScore
+      genres
+      coverImage {
+        large
+      }
+      title {
+        userPreferred
+        romaji
+        english
+      }
+      mediaListEntry {
+        id
+      }
+    }
+  }
+}

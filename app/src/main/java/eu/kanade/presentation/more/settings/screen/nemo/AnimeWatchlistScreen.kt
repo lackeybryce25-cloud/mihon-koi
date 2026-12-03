@@ -78,8 +78,11 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import logcat.LogPriority
+import mihon.core.navigation.DiscoverRoute
+import mihon.core.navigation.LocalNavigator
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Delete
+import mihon.icons.materialsymbols.rounded.Explore
 import mihon.icons.materialsymbols.rounded.FilterList
 import mihon.icons.materialsymbols.rounded.Refresh
 import mihon.icons.materialsymbols.rounded.Schedule
@@ -102,6 +105,7 @@ import kotlin.time.Instant
 @Composable
 fun AnimeWatchlistScreen(navigateUp: (() -> Unit)?) {
     val context = LocalContext.current
+    val navigator = LocalNavigator.current
     val viewModel = metroViewModel<AnimeWatchlistViewModel>()
     val state by viewModel.state.collectAsState()
     val sites by viewModel.sites.collectAsState()
@@ -182,6 +186,11 @@ fun AnimeWatchlistScreen(navigateUp: (() -> Unit)?) {
                 actions = {
                     AppBarActions(
                         actions = listOf(
+                            AppBar.Action(
+                                title = stringResource(MR.strings.discover),
+                                icon = MaterialSymbols.Rounded.Explore,
+                                onClick = { navigator.push(DiscoverRoute) },
+                            ),
                             AppBar.Action(
                                 title = stringResource(MR.strings.action_display_mode),
                                 icon = MaterialSymbols.Rounded.FilterList,
