@@ -1,0 +1,309 @@
+package eu.kanade.tachiyomi.ui.manga.cover
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.Assisted
+import dev.zacsweers.metro.AssistedFactory
+import dev.zacsweers.metro.AssistedInject
+import dev.zacsweers.metro.ContributesIntoMap
+import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
+import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
+import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
+import eu.kanade.domain.manga.interactor.UpdateManga
+import eu.kanade.domain.source.service.SourcePreferences
+import eu.kanade.domain.track.model.TitleMatcher
+import eu.kanade.domain.track.service.TrackPreferences
+import eu.kanade.presentation.components.AppBar
+import eu.kanade.presentation.manga.components.MangaCover
+import eu.kanade.tachiyomi.data.cache.CoverCache
+import eu.kanade.tachiyomi.data.track.TrackerManager
+import eu.kanade.tachiyomi.data.track.model.TrackSearch
+import eu.kanade.tachiyomi.network.GET
+import eu.kanade.tachiyomi.network.NetworkHelper
+import eu.kanade.tachiyomi.network.awaitSuccess
+import eu.kanade.tachiyomi.source.online.HttpSource
+import eu.kanade.tachiyomi.util.editCover
+import eu.kanade.tachiyomi.util.system.toast
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import logcat.LogPriority
+import mihon.core.navigation.LocalNavigator
+import mihon.domain.manga.model.toDomainManga
+import tachiyomi.core.common.util.system.logcat
+import tachiyomi.domain.manga.interactor.GetManga
+import tachiyomi.domain.manga.interactor.NetworkToLocalManga
+import tachiyomi.domain.manga.model.Manga
+import tachiyomi.domain.source.service.SourceManager
+import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.material.Scaffold
+import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.screens.EmptyScreen
+import tachiyomi.source.local.image.LocalCoverManager
+
+/** Covers for one library title gathered from AniList, MyAnimeList and the user's sources, to pick a new one from. */
+@Composable
+fun CoverPickerScreen(mangaId: Long) {
+    val context = LocalContext.current
+    val navigator = LocalNavigator.current
+    val viewModel = assistedMetroViewModel<CoverPickerViewModel, CoverPickerViewModel.Factory> {
+        create(mangaId = mangaId)
+    }
+    val state by viewModel.state.collectAsState()
+
+    LaunchedEffect(Unit) {
+        viewModel.events.collect { event ->
+            when (event) {
+                CoverPickerViewModel.Event.Saved -> {
+                    context.toast(MR.strings.cover_updated)
+                    navigator.pop()
+                }
+                CoverPickerViewModel.Event.Failed -> context.toast(MR.strings.notification_cover_update_failed)
+            }
+        }
+    }
+
+    Scaffold(
+        topBar = { scrollBehavior ->
+            AppBar(
+                title = stringResource(MR.strings.action_find_covers),
+                navigateUp = navigator::pop,
+                scrollBehavior = scrollBehavior,
+            )
+        },
+    ) { contentPadding ->
+        Column(modifier = Modifier.padding(contentPadding)) {
+            if (state.searching > 0 || state.saving) {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            }
+            if (state.searching == 0 && state.covers.isEmpty()) {
+                EmptyScreen(message = stringResource(MR.strings.cover_picker_none_found))
+            } else {
+                CoverGrid(
+                    covers = state.covers,
+                    enabled = !state.saving,
+                    onClick = viewModel::choose,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CoverGrid(
+    covers: List<CoverPickerViewModel.Cover>,
+    enabled: Boolean,
+    onClick: (CoverPickerViewModel.Cover) -> Unit,
+) {
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = 120.dp),
+        contentPadding = PaddingValues(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            Text(
+                text = stringResource(MR.strings.cover_picker_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        items(covers, key = { it.url }) { cover ->
+            Column(modifier = Modifier.clickable(enabled = enabled) { onClick(cover) }) {
+                MangaCover.Book(data = cover.image, contentDescription = cover.title)
+                Text(
+                    text = cover.origin,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+                Text(
+                    text = cover.title,
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+@AssistedInject
+class CoverPickerViewModel(
+    @Assisted private val mangaId: Long,
+    private val getManga: GetManga,
+    private val sourceManager: SourceManager,
+    private val sourcePreferences: SourcePreferences,
+    private val trackPreferences: TrackPreferences,
+    private val trackerManager: TrackerManager,
+    private val networkHelper: NetworkHelper,
+    private val networkToLocalManga: NetworkToLocalManga,
+    private val coverCache: CoverCache,
+    private val updateManga: UpdateManga,
+    private val coverManager: LocalCoverManager,
+) : ViewModel() {
+
+    @AssistedFactory
+    @ManualViewModelAssistedFactoryKey
+    @ContributesIntoMap(AppScope::class)
+    interface Factory : ManualViewModelAssistedFactory {
+        fun create(mangaId: Long): CoverPickerViewModel
+    }
+
+    val state: StateFlow<State>
+        field = MutableStateFlow(State())
+
+    private val eventChannel = Channel<Event>(Channel.BUFFERED)
+    val events: Flow<Event> = eventChannel.receiveAsFlow()
+
+    init {
+        viewModelScope.launch(Dispatchers.IO) {
+            val manga = getManga.await(mangaId) ?: return@launch
+            searchTrackers(manga)
+            searchSources(manga)
+        }
+    }
+
+    private fun searchTrackers(manga: Manga) {
+        val anilist = trackerManager.aniList
+        if (anilist.isLoggedIn) {
+            search(ANILIST) { anilist.search(manga.title).toCovers(ANILIST) }
+        }
+        val myAnimeList = trackerManager.myAnimeList
+        search(MY_ANIME_LIST) { myAnimeList.searchWithoutLogin(manga.title).toCovers(MY_ANIME_LIST) }
+    }
+
+    /** The title's own source, the AniList default source and pinned sources, each searched for the title. */
+    private suspend fun searchSources(manga: Manga) {
+        val sourceIds = buildSet {
+            add(manga.source)
+            add(trackPreferences.anilistDefaultSource.get())
+            sourcePreferences.pinnedSources.get().mapNotNull { it.toLongOrNull() }.forEach(::add)
+        }
+        sourceIds
+            .mapNotNull { sourceManager.get(it) as? HttpSource }
+            .forEach { source ->
+                search(source.name) {
+                    val matches = source.getSearchManga(1, manga.title, source.getFilterList()).mangas
+                        .filter { !it.thumbnail_url.isNullOrBlank() }
+                        .map { it to TitleMatcher.score(listOf(manga.title), it.title) }
+                        .filter { (_, score) -> score >= TitleMatcher.POSSIBLE }
+                        .sortedByDescending { (_, score) -> score }
+                        .take(COVERS_PER_SOURCE)
+                        .map { (sManga, _) -> sManga.toDomainManga(source.id) }
+                    networkToLocalManga(matches).mapNotNull { localManga ->
+                        val coverUrl = localManga.thumbnailUrl?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                        Cover(image = localManga, url = coverUrl, title = localManga.title, origin = source.name)
+                    }
+                }
+            }
+    }
+
+    private fun search(origin: String, find: suspend () -> List<Cover>) {
+        state.update { it.copy(searching = it.searching + 1) }
+        viewModelScope.launch(Dispatchers.IO) {
+            val covers = try {
+                find()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logcat(LogPriority.WARN, e) { "Could not search $origin for covers" }
+                emptyList()
+            }
+            state.update { current ->
+                current.copy(
+                    covers = (current.covers + covers).distinctBy { it.url },
+                    searching = current.searching - 1,
+                )
+            }
+        }
+    }
+
+    private fun List<TrackSearch>.toCovers(origin: String): List<Cover> {
+        return filter { it.cover_url.isNotBlank() }
+            .take(COVERS_PER_TRACKER)
+            .map { Cover(image = it.cover_url, url = it.cover_url, title = it.title, origin = origin) }
+    }
+
+    fun choose(cover: Cover) {
+        state.update { it.copy(saving = true) }
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val manga = getManga.await(mangaId) ?: error("Manga $mangaId not found")
+                // A source's covers may need its own headers, such as a referer, to download
+                val source = (cover.image as? Manga)?.let { sourceManager.get(it.source) as? HttpSource }
+                val client = source?.client ?: networkHelper.client
+                val request = if (source != null) GET(cover.url, source.headers) else GET(cover.url)
+                client.newCall(request).awaitSuccess().use { response ->
+                    response.body.byteStream().use { manga.editCover(coverManager, it, updateManga, coverCache) }
+                }
+                eventChannel.send(Event.Saved)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logcat(LogPriority.ERROR, e) { "Could not set the cover from ${cover.url}" }
+                eventChannel.send(Event.Failed)
+            } finally {
+                state.update { it.copy(saving = false) }
+            }
+        }
+    }
+
+    /**
+     * @property image what the cover is loaded from: a source's manga, so its own headers are used, or an address.
+     */
+    data class Cover(
+        val image: Any,
+        val url: String,
+        val title: String,
+        val origin: String,
+    )
+
+    data class State(
+        val covers: List<Cover> = emptyList(),
+        val searching: Int = 0,
+        val saving: Boolean = false,
+    )
+
+    sealed interface Event {
+        data object Saved : Event
+        data object Failed : Event
+    }
+
+    private companion object {
+        const val ANILIST = "AniList"
+        const val MY_ANIME_LIST = "MyAnimeList"
+        const val COVERS_PER_TRACKER = 6
+        const val COVERS_PER_SOURCE = 3
+    }
+}

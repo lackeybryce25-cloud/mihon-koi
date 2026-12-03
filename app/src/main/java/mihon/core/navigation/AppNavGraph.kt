@@ -42,6 +42,7 @@ import eu.kanade.tachiyomi.ui.deeplink.DeepLinkScreen
 import eu.kanade.tachiyomi.ui.download.DownloadQueueScreen
 import eu.kanade.tachiyomi.ui.home.HomeScreen
 import eu.kanade.tachiyomi.ui.manga.MangaScreen
+import eu.kanade.tachiyomi.ui.manga.cover.CoverPickerScreen
 import eu.kanade.tachiyomi.ui.manga.notes.MangaNotesScreen
 import eu.kanade.tachiyomi.ui.manga.track.TrackInfoDialog
 import eu.kanade.tachiyomi.ui.more.NewUpdateScreen
@@ -69,6 +70,9 @@ fun EntryProviderScope<NavKey>.appEntries() {
 
     entry<MangaNotesRoute> { route ->
         MangaNotesScreen(route.mangaId)
+    }
+    entry<CoverPickerRoute> { route ->
+        CoverPickerScreen(route.mangaId)
     }
     entry<MangaRoute> { route ->
         LocalAssistContentManager.current.Provide(route) {

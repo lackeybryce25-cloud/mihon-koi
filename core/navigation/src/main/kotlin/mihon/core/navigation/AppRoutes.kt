@@ -20,6 +20,9 @@ data class WebViewRoute(
 data class MangaNotesRoute(val mangaId: Long) : NavKey
 
 @Serializable
+data class CoverPickerRoute(val mangaId: Long) : NavKey
+
+@Serializable
 data class MangaRoute(
     val mangaId: Long,
     val fromSource: Boolean = false,

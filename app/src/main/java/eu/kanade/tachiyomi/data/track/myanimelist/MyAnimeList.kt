@@ -117,6 +117,10 @@ class MyAnimeList(
         }
     }
 
+    suspend fun searchWithoutLogin(query: String): List<TrackSearch> {
+        return api.searchWithoutLogin(query)
+    }
+
     override suspend fun search(query: String): List<TrackSearch> {
         if (query.startsWith(SEARCH_ID_PREFIX)) {
             query.substringAfter(SEARCH_ID_PREFIX).trim().toIntOrNull()?.let { id ->

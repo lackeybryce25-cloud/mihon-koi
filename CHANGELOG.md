@@ -43,6 +43,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Show two pages side by side in landscape and one page in portrait by default in the high quality renderer (Dual page view → When wide)
 - Open any chapter from a chapter list in the reader menu, without leaving the reader
 - Rename titles in your library from the manga screen menu (Edit title); the new name stays when the source updates
+- Find covers for a library title from AniList, MyAnimeList and your sources and pick the one to use (tap the cover, then edit, then Find covers)
 - Anime features are hidden until you turn them on (Settings → Nemo → Show anime features), since they are still a work in progress
 
 ### Changed

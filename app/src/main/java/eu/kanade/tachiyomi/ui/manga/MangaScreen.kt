@@ -49,6 +49,7 @@ import kotlinx.coroutines.withContext
 import logcat.LogPriority
 import mihon.core.navigation.BrowseSourceRoute
 import mihon.core.navigation.CategoryRoute
+import mihon.core.navigation.CoverPickerRoute
 import mihon.core.navigation.GlobalSearchRoute
 import mihon.core.navigation.HomeRoute
 import mihon.core.navigation.LocalAssistUrl
@@ -264,6 +265,10 @@ fun MangaScreen(
                     onEditClick = {
                         when (it) {
                             EditCoverAction.EDIT -> getContent.launchOrToast(context, "image/*")
+                            EditCoverAction.FIND -> {
+                                onDismissRequest()
+                                navigator.push(CoverPickerRoute(mangaId))
+                            }
                             EditCoverAction.DELETE -> vm.deleteCustomCover(context)
                             EditCoverAction.ADD_TO_LIBRARY -> vm.addToLibraryWarning(context)
                         }

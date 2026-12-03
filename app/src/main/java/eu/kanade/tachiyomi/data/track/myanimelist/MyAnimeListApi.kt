@@ -89,6 +89,28 @@ class MyAnimeListApi(
         }
     }
 
+    /** Searches with the app's client id instead of a login, which MAL allows for public data like covers. */
+    suspend fun searchWithoutLogin(query: String): List<TrackSearch> {
+        return withContext(Dispatchers.IO) {
+            val url = "$BASE_API_URL/manga".toUri().buildUpon()
+                .appendQueryParameter("q", query.take(64))
+                .appendQueryParameter("nsfw", "true")
+                .appendQueryParameter("fields", SEARCH_FIELDS)
+                .build()
+            val headers = Headers.Builder()
+                .add("X-MAL-CLIENT-ID", CLIENT_ID)
+                .build()
+            with(json) {
+                client.newCall(GET(url.toString(), headers))
+                    .awaitSuccess()
+                    .parseAs<MALSearchResult>()
+                    .data
+                    .filter { !(it.node.mediaType.contains("novel")) }
+                    .map { parseSearchItem(it.node) }
+            }
+        }
+    }
+
     suspend fun getMangaDetails(id: Int): TrackSearch {
         return withContext(Dispatchers.IO) {
             val url = "$BASE_API_URL/manga".toUri().buildUpon()
