@@ -170,6 +170,7 @@ internal fun AniListGetAnimeListQuery.Entry.toAnimeEntry(): AnilistAnimeEntry {
         status = status.toTrackStatus(),
         progress = progress ?: 0,
         episodes = anime.episodes,
+        coverUrl = anime.coverImage?.large,
         streamingLinks = links,
     )
 }

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
@@ -44,6 +45,7 @@ import eu.kanade.domain.nemo.StreamingSite
 import eu.kanade.domain.nemo.isWebAddress
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
+import eu.kanade.presentation.manga.components.MangaCover
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.data.track.anilist.Anilist
 import eu.kanade.tachiyomi.data.track.anilist.AnilistAnimeEntry
@@ -211,6 +213,13 @@ private fun AnimeRow(
             .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
+            MangaCover.Book(
+                data = entry.coverUrl,
+                contentDescription = entry.title,
+                modifier = Modifier
+                    .padding(end = 12.dp)
+                    .width(48.dp),
+            )
             Column(modifier = Modifier.weight(1f)) {
                 Text(text = entry.title, style = MaterialTheme.typography.bodyLarge)
                 Text(

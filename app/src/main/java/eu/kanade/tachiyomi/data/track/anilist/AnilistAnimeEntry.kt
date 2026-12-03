@@ -8,6 +8,7 @@ data class AnilistAnimeEntry(
     val status: Long,
     val progress: Int,
     val episodes: Int?,
+    val coverUrl: String?,
     val streamingLinks: List<StreamingLink>,
 ) {
 

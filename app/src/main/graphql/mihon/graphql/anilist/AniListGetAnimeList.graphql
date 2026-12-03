@@ -18,6 +18,9 @@ query AniListGetAnimeList(
         media {
           id
           episodes
+          coverImage {
+            large
+          }
           title {
             userPreferred
             romaji
