@@ -34,13 +34,16 @@ import eu.kanade.domain.nemo.upcoming
 import eu.kanade.presentation.more.stats.data.ReadingActivity
 import eu.kanade.tachiyomi.data.track.anilist.AnilistAnimeEntry
 import eu.kanade.tachiyomi.ui.main.MainActivity
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import logcat.LogPriority
 import mihon.app.di.appGraph
 import tachiyomi.core.common.Constants
 import tachiyomi.core.common.i18n.pluralStringResource
 import tachiyomi.core.common.i18n.stringResource
+import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.i18n.MR
 import java.time.Instant
@@ -168,11 +171,17 @@ class KoiWidget : GlanceAppWidget() {
     companion object {
         private const val READING_ROWS = 3
 
-        /** Saves what airs soonest for the widget and redraws it. */
+        /** Saves what airs soonest for the widget and redraws it. A failed redraw doesn't stop the caller. */
         suspend fun refreshAiring(context: Context, entries: List<AnilistAnimeEntry>) {
             val graph = context.appGraph
             graph.nemoPreferences.airingSoon.set(entries.toAiringSoon(AIRING_SOON_LIMIT).encode(graph.json))
-            KoiWidget().updateAll(context)
+            try {
+                KoiWidget().updateAll(context)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logcat(LogPriority.WARN, e) { "Could not redraw the home screen widget" }
+            }
         }
     }
 }
