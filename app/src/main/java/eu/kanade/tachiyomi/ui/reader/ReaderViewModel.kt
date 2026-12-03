@@ -865,12 +865,13 @@ class ReaderViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             val pages = chapter.pages ?: return@launch
             val firstShown = chapter.requestedPage.coerceIn(0, maxOf(pages.lastIndex, 0))
-            val stripShaped = pages.drop(firstShown).take(PAGES_TO_MEASURE).any { page ->
+            val stripShapes = pages.drop(firstShown).take(PAGES_TO_MEASURE).mapNotNull { page ->
                 val loaded = withTimeoutOrNull(PAGE_LOAD_WAIT) {
                     page.statusFlow.first { it == Page.State.Ready || it is Page.State.Error }
                 }
-                loaded == Page.State.Ready && isStripShaped(page)
+                if (loaded == Page.State.Ready) isStripShaped(page) else null
             }
+            val stripShaped = LongStripDetector.isLongStripChapter(stripShapes)
             // The user may have picked a mode while the pages loaded
             val stillDefault = ReadingMode.fromPreference(manga?.readingMode?.toInt()) == ReadingMode.DEFAULT
             if (stripShaped && stillDefault) {

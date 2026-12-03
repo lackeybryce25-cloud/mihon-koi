@@ -34,4 +34,13 @@ class LongStripDetectorTest {
         LongStripDetector.isStripShaped(800, 1200) shouldBe false
         LongStripDetector.isStripShaped(0, 1200) shouldBe false
     }
+
+    @Test
+    fun `a chapter is a strip only when most of its first pages are strip slices`() {
+        LongStripDetector.isLongStripChapter(listOf(true, true, true)) shouldBe true
+        LongStripDetector.isLongStripChapter(listOf(false, true, true)) shouldBe true
+        LongStripDetector.isLongStripChapter(listOf(true, false, false)) shouldBe false
+        LongStripDetector.isLongStripChapter(listOf(true)) shouldBe false
+        LongStripDetector.isLongStripChapter(emptyList()) shouldBe false
+    }
 }

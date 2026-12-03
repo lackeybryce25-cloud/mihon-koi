@@ -8,6 +8,8 @@ import java.util.Locale
 /** Tells whether a title is made to be read as a long strip, like webtoons and most manhwa. */
 object LongStripDetector {
 
+    private const val MIN_STRIP_PAGES = 2
+
     /** Judges by the title's tags and its source's name, as many sources only carry long strips. */
     fun isLongStrip(genres: List<String>?, sourceName: String): Boolean {
         val tags = genres.orEmpty().map { it.trim().lowercase(Locale.US) }
@@ -19,6 +21,15 @@ object LongStripDetector {
     /** A page at least three times as tall as it is wide is a slice of a long strip, not a book page. */
     fun isStripShaped(width: Int, height: Int): Boolean {
         return width > 0 && height >= width * 3
+    }
+
+    /**
+     * Judges a chapter from the shapes of its first pages. One tall page, like a bonus or credits page in a book
+     * manga, is not enough: most of the pages measured must be strip slices.
+     */
+    fun isLongStripChapter(stripShapes: List<Boolean>): Boolean {
+        val stripPages = stripShapes.count { it }
+        return stripPages >= MIN_STRIP_PAGES && stripPages * 2 > stripShapes.size
     }
 
     private fun isManhwaTag(tag: String): Boolean {
