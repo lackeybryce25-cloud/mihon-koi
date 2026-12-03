@@ -11,3 +11,18 @@ data class AnilistDiscoverItem(
     /** Whether it is on the user's AniList list already. */
     val onList: Boolean,
 )
+
+/** One entry's page on Discover: what AniList says about it and what it recommends next to it. */
+data class AnilistDiscoverDetail(
+    val item: AnilistDiscoverItem,
+    val isAnime: Boolean,
+    val description: String?,
+    /** Format and status as AniList names them, like TV or FINISHED. */
+    val format: String?,
+    val status: String?,
+    /** Episodes for anime and chapters for manga, when AniList knows them. */
+    val count: Int?,
+    val year: Int?,
+    val studios: List<String>,
+    val recommendations: List<AnilistDiscoverItem>,
+)

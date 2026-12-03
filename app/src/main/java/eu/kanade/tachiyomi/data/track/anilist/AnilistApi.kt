@@ -10,6 +10,7 @@ import eu.kanade.tachiyomi.data.track.anilist.dto.ALUser
 import eu.kanade.tachiyomi.data.track.model.TrackSearch
 import eu.kanade.tachiyomi.network.dataOrElse
 import eu.kanade.tachiyomi.network.interceptor.rateLimit
+import eu.kanade.tachiyomi.util.lang.htmlDecode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -18,7 +19,9 @@ import kotlinx.datetime.toLocalDateTime
 import mihon.graphql.anilist.AniListAddMangaMutation
 import mihon.graphql.anilist.AniListDeleteMangaMutation
 import mihon.graphql.anilist.AniListDiscoverAnimeQuery
+import mihon.graphql.anilist.AniListDiscoverDetailQuery
 import mihon.graphql.anilist.AniListDiscoverMangaQuery
+import mihon.graphql.anilist.AniListDiscoverSearchQuery
 import mihon.graphql.anilist.AniListGetAnimeListQuery
 import mihon.graphql.anilist.AniListGetCurrentUserQuery
 import mihon.graphql.anilist.AniListGetLibMangaQuery
@@ -362,6 +365,87 @@ class AnilistApi(
             }
             ?: throw Exception("Failed to get AniList trending manga")
     }
+
+    /** Anime or manga matching [text], best match first. */
+    suspend fun searchMedia(type: MediaType, text: String): List<AnilistDiscoverItem> {
+        return graphQlClient
+            .query(AniListDiscoverSearchQuery(type = type, search = text))
+            .execute()
+            .dataOrElse(
+                errorLog = "AniList: Failed to search",
+                default = { null },
+            ) { data ->
+                data.Page?.media.orEmpty().filterNotNull().map { media ->
+                    discoverItem(
+                        id = media.id,
+                        title = media.title?.let { it.userPreferred ?: it.romaji ?: it.english },
+                        coverUrl = media.coverImage?.large,
+                        averageScore = media.averageScore,
+                        genres = media.genres,
+                        onList = media.mediaListEntry != null,
+                    )
+                }
+            }
+            ?: throw Exception("Failed to search AniList")
+    }
+
+    suspend fun getDiscoverDetail(mediaId: Long): AnilistDiscoverDetail {
+        return graphQlClient
+            .query(AniListDiscoverDetailQuery(id = mediaId.toInt()))
+            .execute()
+            .dataOrElse(
+                errorLog = "AniList: Failed to get the details",
+                default = { null },
+            ) { data ->
+                val media = data.Media ?: return@dataOrElse null
+                AnilistDiscoverDetail(
+                    item = discoverItem(
+                        id = media.id,
+                        title = media.title?.let { it.userPreferred ?: it.romaji ?: it.english },
+                        coverUrl = media.coverImage?.large,
+                        averageScore = media.averageScore,
+                        genres = media.genres,
+                        onList = media.mediaListEntry != null,
+                    ),
+                    isAnime = media.type == MediaType.ANIME,
+                    description = media.description?.htmlDecode()?.trim(),
+                    format = media.format?.rawValue,
+                    status = media.status?.rawValue,
+                    count = if (media.type == MediaType.ANIME) media.episodes else media.chapters,
+                    year = media.startDate?.year,
+                    studios = media.studios?.nodes.orEmpty().mapNotNull { it?.name },
+                    recommendations = media.recommendations?.nodes.orEmpty()
+                        .mapNotNull { it?.mediaRecommendation }
+                        .map { recommended ->
+                            discoverItem(
+                                id = recommended.id,
+                                title = recommended.title?.let { it.userPreferred ?: it.romaji ?: it.english },
+                                coverUrl = recommended.coverImage?.large,
+                                averageScore = recommended.averageScore,
+                                genres = recommended.genres,
+                                onList = recommended.mediaListEntry != null,
+                            )
+                        },
+                )
+            }
+            ?: throw Exception("Failed to get the AniList details")
+    }
+
+    private fun discoverItem(
+        id: Int,
+        title: String?,
+        coverUrl: String?,
+        averageScore: Int?,
+        genres: List<String?>?,
+        onList: Boolean,
+    ) = AnilistDiscoverItem(
+        mediaId = id.toLong(),
+        title = title.orEmpty(),
+        coverUrl = coverUrl,
+        averageScore = averageScore,
+        genres = genres.orEmpty().filterNotNull(),
+        onList = onList,
+    )
 
     /** Puts a manga or anime on the user's list as Planning. AniList takes the same call for both. */
     suspend fun addToPlanning(mediaId: Long) {

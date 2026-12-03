@@ -1,0 +1,52 @@
+query AniListDiscoverDetail($id: Int!) {
+  Media(id: $id) {
+    id
+    type
+    format
+    status
+    description
+    episodes
+    chapters
+    averageScore
+    genres
+    startDate {
+      year
+    }
+    coverImage {
+      large
+    }
+    title {
+      userPreferred
+      romaji
+      english
+    }
+    mediaListEntry {
+      id
+    }
+    studios(isMain: true) {
+      nodes {
+        name
+      }
+    }
+    recommendations(sort: [RATING_DESC], perPage: 10) {
+      nodes {
+        mediaRecommendation {
+          id
+          averageScore
+          genres
+          coverImage {
+            large
+          }
+          title {
+            userPreferred
+            romaji
+            english
+          }
+          mediaListEntry {
+            id
+          }
+        }
+      }
+    }
+  }
+}

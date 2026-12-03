@@ -116,9 +116,6 @@ data object AboutRoute : NavKey
 data object AnilistLibrarySyncRoute : NavKey
 
 @Serializable
-data object DiscoverRoute : NavKey
-
-@Serializable
 data class AnilistSyncSearchRoute(val mediaId: Long, val query: String) : NavKey
 
 @Serializable

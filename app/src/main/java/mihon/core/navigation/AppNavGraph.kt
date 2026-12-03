@@ -26,7 +26,6 @@ import eu.kanade.presentation.more.settings.screen.debug.DebugInfoScreen
 import eu.kanade.presentation.more.settings.screen.debug.WorkerInfoScreen
 import eu.kanade.presentation.more.settings.screen.nemo.AnilistLibrarySyncScreen
 import eu.kanade.presentation.more.settings.screen.nemo.AnilistSyncSearchScreen
-import eu.kanade.presentation.more.settings.screen.nemo.DiscoverScreen
 import eu.kanade.presentation.more.settings.screen.nemo.SaveStreamingLinkScreen
 import eu.kanade.presentation.more.settings.screen.nemo.StreamingSitesScreen
 import eu.kanade.tachiyomi.ui.browse.extension.ExtensionFilterScreen
@@ -160,9 +159,6 @@ fun EntryProviderScope<NavKey>.appEntries() {
 
     entry<AboutRoute> {
         AboutScreen()
-    }
-    entry<DiscoverRoute> {
-        DiscoverScreen()
     }
     entry<AnilistLibrarySyncRoute> {
         AnilistLibrarySyncScreen()

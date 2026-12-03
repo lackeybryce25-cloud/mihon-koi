@@ -261,6 +261,12 @@
     <string name="discover_error">Could not load AniList: %1$s</string>
     <string name="discover_nothing">Nothing to show here</string>
     <string name="discover_score">Score %1$d</string>
+    <string name="discover_search_hint">Search AniList</string>
+    <string name="discover_info_episodes">%1$d episodes</string>
+    <string name="discover_info_chapters">%1$d chapters</string>
+    <string name="discover_info_studio">Studio: %1$s</string>
+    <string name="discover_no_description">AniList has no description for this</string>
+    <string name="discover_recommendations">Readers also like</string>
     <string name="label_reading_activity_section">Reading activity</string>
     <string name="year_in_review_title">%1$d in review</string>
     <string name="year_in_review_chapters">Chapters read</string>

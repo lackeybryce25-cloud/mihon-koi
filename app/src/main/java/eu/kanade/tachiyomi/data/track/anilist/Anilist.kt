@@ -14,6 +14,7 @@ import eu.kanade.tachiyomi.data.track.anilist.dto.ALOAuth
 import eu.kanade.tachiyomi.data.track.model.TrackSearch
 import kotlinx.serialization.json.Json
 import mihon.graphql.anilist.type.MediaSeason
+import mihon.graphql.anilist.type.MediaType
 import tachiyomi.i18n.MR
 import kotlin.math.abs
 import tachiyomi.domain.track.model.Track as DomainTrack
@@ -249,6 +250,12 @@ class Anilist(
     }
 
     suspend fun getTrendingManga(): List<AnilistDiscoverItem> = api.getTrendingManga()
+
+    suspend fun searchMedia(isAnime: Boolean, text: String): List<AnilistDiscoverItem> {
+        return api.searchMedia(if (isAnime) MediaType.ANIME else MediaType.MANGA, text)
+    }
+
+    suspend fun getDiscoverDetail(mediaId: Long): AnilistDiscoverDetail = api.getDiscoverDetail(mediaId)
 
     suspend fun addToPlanning(mediaId: Long) {
         api.addToPlanning(mediaId)

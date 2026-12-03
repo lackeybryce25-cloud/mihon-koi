@@ -1,0 +1,28 @@
+query AniListDiscoverSearch(
+  $type: MediaType!,
+  $search: String!,
+) {
+  Page(page: 1, perPage: 30) {
+    media(
+      type: $type,
+      search: $search,
+      sort: [SEARCH_MATCH],
+      isAdult: false,
+    ) {
+      id
+      averageScore
+      genres
+      coverImage {
+        large
+      }
+      title {
+        userPreferred
+        romaji
+        english
+      }
+      mediaListEntry {
+        id
+      }
+    }
+  }
+}

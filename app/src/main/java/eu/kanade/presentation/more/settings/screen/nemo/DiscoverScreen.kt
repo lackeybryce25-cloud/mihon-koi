@@ -1,5 +1,6 @@
 package eu.kanade.presentation.more.settings.screen.nemo
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -18,6 +19,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -31,14 +35,18 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import dev.zacsweers.metrox.viewmodel.metroViewModel
-import eu.kanade.presentation.components.AppBar
+import eu.kanade.presentation.components.AppBarTitle
+import eu.kanade.presentation.components.SearchToolbar
 import eu.kanade.presentation.manga.components.MangaCover
 import eu.kanade.tachiyomi.data.track.TrackerManager
+import eu.kanade.tachiyomi.data.track.anilist.AnilistDiscoverDetail
 import eu.kanade.tachiyomi.data.track.anilist.AnilistDiscoverItem
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -48,7 +56,6 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import logcat.LogPriority
-import mihon.core.navigation.LocalNavigator
 import mihon.graphql.anilist.type.MediaSeason
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.BookmarkAdd
@@ -63,24 +70,41 @@ import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
 import kotlin.time.Clock
 
+/** Seasonal anime, trending manga and a search of AniList, with a page for each entry. */
 @Composable
 fun DiscoverScreen() {
     val context = LocalContext.current
-    val navigator = LocalNavigator.current
     val viewModel = metroViewModel<DiscoverViewModel>()
     val state by viewModel.state.collectAsState()
     val tab by viewModel.tab.collectAsState()
     val season by viewModel.season.collectAsState()
+    val detail by viewModel.detail.collectAsState()
+    var searchQuery by rememberSaveable { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
         viewModel.events.collect { context.toast(it) }
     }
 
+    if (detail != DiscoverViewModel.DetailState.Closed) {
+        DiscoverDetailScreen(
+            state = detail,
+            onBack = viewModel::closeDetail,
+            onAdd = viewModel::addToPlanning,
+            onOpen = viewModel::openDetail,
+        )
+        return
+    }
+
     Scaffold(
         topBar = { scrollBehavior ->
-            AppBar(
-                title = stringResource(MR.strings.discover),
-                navigateUp = navigator::pop,
+            SearchToolbar(
+                searchQuery = searchQuery,
+                onChangeSearchQuery = {
+                    searchQuery = it
+                    viewModel.setQuery(it)
+                },
+                titleContent = { AppBarTitle(stringResource(MR.strings.discover)) },
+                placeholderText = stringResource(MR.strings.discover_search_hint),
                 scrollBehavior = scrollBehavior,
             )
         },
@@ -99,15 +123,18 @@ fun DiscoverScreen() {
                 }
             }
 
-            if (tab == DiscoverTab.Anime) {
-                SeasonRow(season = season, onStep = viewModel::stepSeason)
-            } else {
-                Text(
-                    text = stringResource(MR.strings.discover_manga_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                )
+            // The results of a search have no season and are not the trending ones
+            if (searchQuery.isNullOrBlank()) {
+                if (tab == DiscoverTab.Anime) {
+                    SeasonRow(season = season, onStep = viewModel::stepSeason)
+                } else {
+                    Text(
+                        text = stringResource(MR.strings.discover_manga_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    )
+                }
             }
 
             when (val current = state) {
@@ -121,6 +148,7 @@ fun DiscoverScreen() {
                 is DiscoverViewModel.State.Ready -> DiscoverList(
                     items = current.items,
                     onAdd = viewModel::addToPlanning,
+                    onOpen = { viewModel.openDetail(it.mediaId) },
                 )
             }
         }
@@ -150,7 +178,11 @@ private fun SeasonRow(season: DiscoverSeason, onStep: (Int) -> Unit) {
 }
 
 @Composable
-private fun DiscoverList(items: List<AnilistDiscoverItem>, onAdd: (AnilistDiscoverItem) -> Unit) {
+private fun DiscoverList(
+    items: List<AnilistDiscoverItem>,
+    onAdd: (AnilistDiscoverItem) -> Unit,
+    onOpen: (AnilistDiscoverItem) -> Unit,
+) {
     if (items.isEmpty()) {
         EmptyScreen(message = stringResource(MR.strings.discover_nothing))
         return
@@ -164,6 +196,7 @@ private fun DiscoverList(items: List<AnilistDiscoverItem>, onAdd: (AnilistDiscov
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .clickable { onOpen(item) }
                     .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -204,6 +237,7 @@ private fun AnilistDiscoverItem.details(): String {
 }
 
 private const val MAX_GENRES = 3
+private const val SEARCH_DELAY_MILLIS = 500L
 
 enum class DiscoverTab(val label: StringResource) {
     Anime(MR.strings.discover_anime),
@@ -262,6 +296,15 @@ class DiscoverViewModel(
     val season: StateFlow<DiscoverSeason>
         field = MutableStateFlow(DiscoverSeason.current())
 
+    val detail: StateFlow<DetailState>
+        field = MutableStateFlow<DetailState>(DetailState.Closed)
+
+    private var query = ""
+    private var searchJob: Job? = null
+
+    /** The entries opened one from another through recommendations, so back goes to the one before. */
+    private val openedEntries = mutableListOf<Long>()
+
     private val eventChannel = Channel<StringResource>(Channel.BUFFERED)
     val events: Flow<StringResource> = eventChannel.receiveAsFlow()
 
@@ -273,6 +316,50 @@ class DiscoverViewModel(
         if (tab.value == selected) return
         tab.value = selected
         load()
+    }
+
+    /** Searches AniList a moment after the typing stops, and goes back to the seasons and trending when it is empty. */
+    fun setQuery(text: String?) {
+        val trimmed = text?.trim().orEmpty()
+        if (trimmed == query) return
+
+        query = trimmed
+        searchJob?.cancel()
+        if (trimmed.isEmpty()) {
+            load()
+            return
+        }
+        searchJob = viewModelScope.launch {
+            delay(SEARCH_DELAY_MILLIS)
+            load()
+        }
+    }
+
+    fun openDetail(mediaId: Long) {
+        openedEntries.add(mediaId)
+        loadDetail()
+    }
+
+    fun closeDetail() {
+        if (openedEntries.isNotEmpty()) openedEntries.removeAt(openedEntries.lastIndex)
+        if (openedEntries.isEmpty()) detail.value = DetailState.Closed else loadDetail()
+    }
+
+    private fun loadDetail() {
+        val mediaId = openedEntries.last()
+        detail.value = DetailState.Loading
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val loaded = anilist.getDiscoverDetail(mediaId)
+                koiLog { "Discover: opened ${loaded.item.title} with ${loaded.recommendations.size} recommendations" }
+                if (openedEntries.lastOrNull() == mediaId) detail.value = DetailState.Ready(loaded)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logcat(LogPriority.ERROR, e) { "Could not load AniList entry $mediaId" }
+                if (openedEntries.lastOrNull() == mediaId) detail.value = DetailState.Error(e.message.orEmpty())
+            }
+        }
     }
 
     fun stepSeason(by: Int) {
@@ -289,15 +376,20 @@ class DiscoverViewModel(
         state.value = State.Loading
         val requestedTab = tab.value
         val requestedSeason = season.value
+        val requestedQuery = query
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val items = when (requestedTab) {
-                    DiscoverTab.Anime -> anilist.getSeasonalAnime(requestedSeason.name.api, requestedSeason.year)
-                    DiscoverTab.Manga -> anilist.getTrendingManga()
+                val items = when {
+                    requestedQuery.isNotEmpty() ->
+                        anilist.searchMedia(requestedTab == DiscoverTab.Anime, requestedQuery)
+                    requestedTab == DiscoverTab.Anime ->
+                        anilist.getSeasonalAnime(requestedSeason.name.api, requestedSeason.year)
+                    else -> anilist.getTrendingManga()
                 }
-                koiLog { "Discover: ${items.size} items for $requestedTab, $requestedSeason" }
-                // A slower answer for a tab or season the user already left would replace the one they want
-                if (tab.value == requestedTab && season.value == requestedSeason) state.value = State.Ready(items)
+                koiLog { "Discover: ${items.size} items for $requestedTab, $requestedSeason, search '$requestedQuery'" }
+                // A slower answer for a tab, season or search the user already left would replace the one they want
+                val isCurrent = tab.value == requestedTab && season.value == requestedSeason && query == requestedQuery
+                if (isCurrent) state.value = State.Ready(items)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -314,8 +406,17 @@ class DiscoverViewModel(
                 koiLog { "Discover: added ${item.title} to Planning on AniList" }
                 state.update { current ->
                     if (current !is State.Ready) return@update current
-                    val items = current.items.map { if (it.mediaId == item.mediaId) it.copy(onList = true) else it }
-                    current.copy(items = items)
+                    current.copy(items = current.items.map { it.markedOnList(item.mediaId) })
+                }
+                detail.update { current ->
+                    if (current !is DetailState.Ready) return@update current
+                    val loaded = current.detail
+                    current.copy(
+                        detail = loaded.copy(
+                            item = loaded.item.markedOnList(item.mediaId),
+                            recommendations = loaded.recommendations.map { it.markedOnList(item.mediaId) },
+                        ),
+                    )
                 }
                 eventChannel.send(MR.strings.discover_added)
             } catch (e: CancellationException) {
@@ -327,10 +428,21 @@ class DiscoverViewModel(
         }
     }
 
+    private fun AnilistDiscoverItem.markedOnList(mediaId: Long): AnilistDiscoverItem {
+        return if (this.mediaId == mediaId) copy(onList = true) else this
+    }
+
     sealed interface State {
         data object Loading : State
         data object NotLoggedIn : State
         data class Error(val reason: String) : State
         data class Ready(val items: List<AnilistDiscoverItem>) : State
+    }
+
+    sealed interface DetailState {
+        data object Closed : DetailState
+        data object Loading : DetailState
+        data class Error(val reason: String) : DetailState
+        data class Ready(val detail: AnilistDiscoverDetail) : DetailState
     }
 }

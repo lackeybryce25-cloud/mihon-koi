@@ -36,6 +36,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEffect
 import eu.kanade.presentation.more.settings.screen.nemo.AnimeWatchlistScreen
+import eu.kanade.presentation.more.settings.screen.nemo.DiscoverScreen
 import eu.kanade.presentation.util.rememberAnimatedVectorPainter
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.browse.BrowseShowExtensionsEvent
@@ -56,6 +57,7 @@ import mihon.core.navigation.Navigator
 import mihon.core.navigation.NavigatorDisplay
 import mihon.core.navigation.rememberNavigator
 import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.Explore
 import mihon.icons.materialsymbols.rounded.LiveTv
 import mihon.presentation.core.util.isTabletUi
 import soup.compose.material.motion.animation.materialFadeThroughIn
@@ -119,6 +121,17 @@ sealed interface TopLevelRoute : NavKey {
             return TabOptions(
                 title = stringResource(MR.strings.browse),
                 icon = rememberAnimatedVectorPainter(enter, exit, isSelected),
+            )
+        }
+    }
+
+    @Serializable
+    data object Discover : TopLevelRoute {
+        @Composable
+        override fun options(isSelected: Boolean): TabOptions {
+            return TabOptions(
+                title = stringResource(MR.strings.discover),
+                icon = rememberVectorPainter(MaterialSymbols.Rounded.Explore),
             )
         }
     }
@@ -220,6 +233,10 @@ fun HomeScreen() {
 
                 entry<TopLevelRoute.Browse> {
                     BrowseTab()
+                }
+
+                entry<TopLevelRoute.Discover> {
+                    DiscoverScreen()
                 }
 
                 entry<TopLevelRoute.Watchlist> {
@@ -381,6 +398,7 @@ private val TABS: List<TopLevelRoute> = listOf(
     TopLevelRoute.Updates,
     TopLevelRoute.History,
     TopLevelRoute.Browse,
+    TopLevelRoute.Discover,
     TopLevelRoute.Watchlist,
     TopLevelRoute.More,
 )
