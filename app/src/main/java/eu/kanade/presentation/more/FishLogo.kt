@@ -57,8 +57,8 @@ private const val HEIGHT = 80f
 private const val EYE_X = 24f
 private const val EYE_Y = 36f
 private const val EYE_RADIUS = 3f
-private const val MARK_LEFT = 30f
-private const val MARK_TOP = 21f
+private const val MARK_LEFT = 35.3f
+private const val MARK_TOP = 20.3f
 private const val MARK_SCALE = 0.28f
 
 /** Left edge and width of the bands on a clownfish. */

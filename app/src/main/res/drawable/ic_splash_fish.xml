@@ -13,8 +13,8 @@
         android:fillColor="@color/splash"
         android:pathData="M21,36 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0 Z"/>
     <group
-        android:translateX="30"
-        android:translateY="21"
+        android:translateX="35.3"
+        android:translateY="20.3"
         android:scaleX="0.28"
         android:scaleY="0.28">
       <path

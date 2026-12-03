@@ -22,7 +22,7 @@ Changes made in this fork on top of Mihon. Upstream changes are in [CHANGELOG.md
 - Find covers also searches MangaDex, listing every Japanese and English volume cover with the English ones first, and shows each cover's size in pixels so you can pick the sharpest
 - Press and hold the app icon for shortcuts to Continue reading and to the Anime tab
 - Show a Based on Mihon line with its version in About, linking to the Mihon project
-- Draw the fish with the Japanese character み as a sharp shape in the colors of the current theme on the More and About screens, so it no longer clashes with other themes
+- Draw the fish with the Japanese character み as a sharp shape in the colors of the current theme on the More and About screens, so it no longer clashes with other themes, centered on the body
 - Use the fish with the Japanese character み, sharp at any size, as the start up logo
 - Use a fish silhouette as the small notification icon
 - Give the Aquatic and Clownfish themes a fish on empty screens and a swimming fish while loading, and keep calm faces in Glow, with a Theme decorations switch in Appearance to turn it off. The reader is never decorated
