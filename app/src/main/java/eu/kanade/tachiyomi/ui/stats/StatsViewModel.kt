@@ -11,11 +11,14 @@ import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import eu.kanade.core.util.fastCountNot
 import eu.kanade.presentation.more.stats.StatsScreenState
+import eu.kanade.presentation.more.stats.YearInReviewState
 import eu.kanade.presentation.more.stats.data.ReadingActivity
 import eu.kanade.presentation.more.stats.data.StatsData
+import eu.kanade.presentation.more.stats.data.YearInReview
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.source.model.SManga
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -24,6 +27,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import logcat.LogPriority
+import tachiyomi.core.common.util.system.koiLog
+import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.history.interactor.GetHistory
 import tachiyomi.domain.history.interactor.GetTotalReadDuration
 import tachiyomi.domain.library.model.LibraryManga
@@ -53,9 +59,13 @@ class StatsViewModel(
     val state: StateFlow<StatsScreenState>
         field = MutableStateFlow<StatsScreenState>(StatsScreenState.Loading)
 
+    val yearInReview: StateFlow<YearInReviewState>
+        field = MutableStateFlow<YearInReviewState>(YearInReviewState.Hidden)
+
     private val loggedInTrackers by lazy { trackerManager.loggedInTrackers() }
 
     init {
+        loadYearInReview()
         viewModelScope.launch(Dispatchers.IO) {
             val libraryManga = getLibraryManga.await()
 
@@ -107,6 +117,31 @@ class StatsViewModel(
                     trackers = trackersStatData,
                     activity = activity,
                 )
+            }
+        }
+    }
+
+    /** Apart from the other numbers, so a slow AniList does not hold the whole screen back. */
+    private fun loadYearInReview() {
+        val anilist = trackerManager.aniList
+        if (!anilist.isLoggedIn) return
+
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val zone = TimeZone.currentSystemDefault()
+                val year = Clock.System.now().toLocalDateTime(zone).year
+                val review = YearInReview.from(
+                    entries = anilist.getYearEntries(),
+                    history = getHistory.subscribe("").first(),
+                    year = year,
+                    zone = zone,
+                )
+                koiLog { "Year in review: $year, empty=${review.isEmpty}, chapters ${review.chaptersRead}" }
+                yearInReview.value = YearInReviewState.Ready(review)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logcat(LogPriority.ERROR, e) { "Could not load the year in review" }
             }
         }
     }

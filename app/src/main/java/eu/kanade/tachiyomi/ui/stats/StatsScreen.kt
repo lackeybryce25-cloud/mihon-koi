@@ -19,6 +19,7 @@ fun StatsScreen() {
 
     val viewModel = metroViewModel<StatsViewModel>()
     val state by viewModel.state.collectAsState()
+    val yearInReview by viewModel.yearInReview.collectAsState()
 
     Scaffold(
         topBar = { scrollBehavior ->
@@ -36,6 +37,7 @@ fun StatsScreen() {
 
         StatsScreenContent(
             state = state as StatsScreenState.Success,
+            yearInReview = yearInReview,
             paddingValues = paddingValues,
         )
     }

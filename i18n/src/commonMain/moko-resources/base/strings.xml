@@ -262,6 +262,16 @@
     <string name="discover_nothing">Nothing to show here</string>
     <string name="discover_score">Score %1$d</string>
     <string name="label_reading_activity_section">Reading activity</string>
+    <string name="year_in_review_title">%1$d in review</string>
+    <string name="year_in_review_chapters">Chapters read</string>
+    <string name="year_in_review_episodes">Episodes watched</string>
+    <string name="year_in_review_time_watched">Time watching</string>
+    <string name="year_in_review_titles_finished">Titles finished</string>
+    <string name="year_in_review_titles_started">Titles started</string>
+    <string name="year_in_review_mean_score">Mean score</string>
+    <string name="year_in_review_genres">Top genres</string>
+    <string name="year_in_review_share">Share as image</string>
+    <string name="year_in_review_note">Titles count in the year you started or finished them on AniList, so episodes and time watching are estimates. Chapters and streaks come from your history.</string>
     <string name="label_chapters_this_week">Chapters this week</string>
     <string name="label_time_this_week">Time this week</string>
     <string name="label_current_streak">Day streak</string>

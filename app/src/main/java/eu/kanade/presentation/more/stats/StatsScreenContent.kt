@@ -41,6 +41,7 @@ import kotlin.time.toDuration
 @Composable
 fun StatsScreenContent(
     state: StatsScreenState.Success,
+    yearInReview: YearInReviewState,
     paddingValues: PaddingValues,
 ) {
     LazyColumn(
@@ -52,6 +53,11 @@ fun StatsScreenContent(
         }
         item {
             ActivityStats(state.activity)
+        }
+        if (yearInReview is YearInReviewState.Ready && !yearInReview.review.isEmpty) {
+            item {
+                YearInReviewCard(yearInReview.review)
+            }
         }
         item {
             TitlesStats(state.titles)
