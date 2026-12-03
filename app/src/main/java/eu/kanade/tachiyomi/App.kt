@@ -4,9 +4,11 @@ import android.annotation.SuppressLint
 import android.app.Application
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.os.Build
 import android.webkit.WebView
 import androidx.core.content.ContextCompat
@@ -24,6 +26,7 @@ import coil3.util.DebugLogger
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.createGraphFactory
 import eu.kanade.domain.base.BasePreferences
+import eu.kanade.domain.nemo.NemoPreferences
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.domain.ui.model.setAppCompatDelegateThemeMode
 import eu.kanade.tachiyomi.core.security.PrivacyPreferences
@@ -44,6 +47,7 @@ import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.network.NetworkPreferences
 import eu.kanade.tachiyomi.ui.base.delegate.SecureActivityDelegate
+import eu.kanade.tachiyomi.ui.nemo.ShareStreamingLinkActivity
 import eu.kanade.tachiyomi.util.system.DeviceUtil
 import eu.kanade.tachiyomi.util.system.WebViewUtil
 import eu.kanade.tachiyomi.util.system.animatorDurationScale
@@ -93,6 +97,8 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
     @Inject private lateinit var networkPreferences: NetworkPreferences
 
     @Inject private lateinit var uiPreferences: UiPreferences
+
+    @Inject private lateinit var nemoPreferences: NemoPreferences
 
     // Lazy: only the image loader uses these, and process starts without UI (workers, receivers) never build it
     @Inject private lateinit var coverCache: Lazy<CoverCache>
@@ -182,6 +188,23 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
         privacyPreferences.crashlytics
             .changes()
             .onEach(TelemetryConfig::setCrashlyticsEnabled)
+            .launchIn(scope)
+
+        // The share target is the only anime feature outside the app, so it is hidden with the rest
+        nemoPreferences.showAnime
+            .changes()
+            .onEach { show ->
+                val state = if (show) {
+                    PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
+                } else {
+                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+                }
+                packageManager.setComponentEnabledSetting(
+                    ComponentName(this, ShareStreamingLinkActivity::class.java),
+                    state,
+                    PackageManager.DONT_KILL_APP,
+                )
+            }
             .launchIn(scope)
 
         setAppCompatDelegateThemeMode(uiPreferences.themeMode.get())

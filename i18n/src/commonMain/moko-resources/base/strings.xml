@@ -244,6 +244,8 @@
     <string name="anilist_sync_unmatched_search_failed">The search failed</string>
     <string name="anime_watchlist">Anime watchlist</string>
     <string name="label_watchlist">Watchlist</string>
+    <string name="pref_nemo_show_anime">Show anime features</string>
+    <string name="pref_nemo_show_anime_summary">The Watchlist tab, streaming sites and sharing pages to the app. Still a work in progress.</string>
     <string name="anime_watchlist_empty">Your AniList anime list is empty</string>
     <string name="anime_watchlist_error">Could not read your AniList anime list: %1$s</string>
     <string name="anime_watchlist_update_failed">Could not update AniList</string>

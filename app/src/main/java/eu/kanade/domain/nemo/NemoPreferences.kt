@@ -12,6 +12,9 @@ class NemoPreferences(
     private val preferenceStore: PreferenceStore,
 ) {
 
+    /** Anime features are still being built, so they stay out of the way until the user asks for them. */
+    val showAnime: Preference<Boolean> = preferenceStore.getBoolean("pref_nemo_show_anime", false)
+
     /** Sites the user added, as [StreamingSite.encode]. */
     val streamingSites: Preference<Set<String>> = preferenceStore.getStringSet("pref_nemo_streaming_sites", emptySet())
 

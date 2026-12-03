@@ -37,6 +37,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Add an anime watchlist, in its own Watchlist tab below Browse, that lists your AniList anime with their cover art, links to the sites AniList says stream them, a countdown to each airing show's next episode with an option to sort by it, and a button to count the next episode as watched
 - Add your own streaming sites (Settings → Nemo → Streaming sites) that the anime watchlist opens as entered, with the show's title copied so you can paste it into the site's search, and links you can save for a single anime; both are included in backups
 - Share a page from your browser or another app to "Save to anime watchlist" to save it as a link for one of your shows
+- Anime features are hidden until you turn them on (Settings → Nemo → Show anime features), since they are still a work in progress
 
 ### Changed
 - Use a new decoder for images Android can't decode itself, like AVIF, JPEG XL and HEIF, and support JPEG 2000 images ([@wwww-wwww](https://github.com/wwww-wwww)) ([#3786](https://github.com/mihonapp/mihon/pull/3786))

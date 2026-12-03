@@ -14,6 +14,7 @@ import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.StreamingSitesRoute
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.collectAsState
 
 @Serializable
 data object SettingsNemoScreen : SearchableSettings {
@@ -27,6 +28,8 @@ data object SettingsNemoScreen : SearchableSettings {
         val context = LocalContext.current
         val navigator = LocalNavigator.current
         val trackPreferences = remember { context.appGraph.trackPreferences }
+        val nemoPreferences = remember { context.appGraph.nemoPreferences }
+        val showAnime by nemoPreferences.showAnime.collectAsState()
         val sourceManager = remember { context.appGraph.sourceManager }
 
         val onlineSources by produceState(initialValue = emptyList()) { value = sourceManager.getOnlineSources() }
@@ -51,9 +54,15 @@ data object SettingsNemoScreen : SearchableSettings {
             Preference.PreferenceGroup(
                 title = stringResource(MR.strings.anime_watchlist),
                 preferenceItems = listOf(
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = nemoPreferences.showAnime,
+                        title = stringResource(MR.strings.pref_nemo_show_anime),
+                        subtitle = stringResource(MR.strings.pref_nemo_show_anime_summary),
+                    ),
                     Preference.PreferenceItem.TextPreference(
                         title = stringResource(MR.strings.streaming_sites),
                         subtitle = stringResource(MR.strings.streaming_sites_summary),
+                        visible = showAnime,
                         onClick = { navigator.push(StreamingSitesRoute) },
                     ),
                 ),

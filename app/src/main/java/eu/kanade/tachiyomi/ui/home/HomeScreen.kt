@@ -63,6 +63,7 @@ import soup.compose.material.motion.animation.materialFadeThroughOut
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.collectAsState
 
 @Serializable
 sealed interface TopLevelRoute : NavKey {
@@ -149,8 +150,16 @@ sealed interface TopLevelRoute : NavKey {
 
 @Composable
 fun HomeScreen() {
+    val context = LocalContext.current
     val tabNavigator = rememberNavigator(TopLevelRoute.Library)
     val navigator = LocalNavigator.current
+    val showAnime by remember { context.appGraph.nemoPreferences.showAnime }.collectAsState()
+    val tabs = if (showAnime) TABS else TABS - TopLevelRoute.Watchlist
+    LaunchedEffect(showAnime) {
+        if (!showAnime && tabNavigator.current == TopLevelRoute.Watchlist) {
+            tabNavigator.replaceAll(TopLevelRoute.Library)
+        }
+    }
     val resultEventBus = LocalResultEventBus.current
     val tabletUi = isTabletUi()
     val navigationSuiteType = if (tabletUi) {
@@ -180,7 +189,7 @@ fun HomeScreen() {
         ),
         navigationItemVerticalArrangement = Arrangement.Center,
         navigationItems = {
-            TABS.fastForEach { NavigationSuiteItem(it, tabNavigator, navigationSuiteType) }
+            tabs.fastForEach { NavigationSuiteItem(it, tabNavigator, navigationSuiteType) }
         },
     ) {
         val tabStateHolder = rememberSaveableStateHolder()
