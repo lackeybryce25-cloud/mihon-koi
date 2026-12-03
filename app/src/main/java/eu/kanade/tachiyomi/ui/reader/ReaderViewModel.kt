@@ -1,7 +1,6 @@
 package eu.kanade.tachiyomi.ui.reader
 
 import android.content.Context
-import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.SavedStateHandle
@@ -9,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.CreationExtras
+import ca.mpreg.imagedecoder.ImageDecoder
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
@@ -883,10 +883,13 @@ class ReaderViewModel(
 
     private fun isStripShaped(page: ReaderPage): Boolean {
         val stream = page.stream ?: return false
-        val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         return try {
-            stream().use { BitmapFactory.decodeStream(it, null, options) }
-            LongStripDetector.isStripShaped(options.outWidth, options.outHeight)
+            // Not BitmapFactory: its native stream reading crashes the app on some Samsung devices
+            stream().use { pageStream ->
+                ImageDecoder.open(pageStream).use { decoder ->
+                    LongStripDetector.isStripShaped(decoder.width, decoder.height)
+                }
+            }
         } catch (e: Exception) {
             logcat(LogPriority.WARN, e) { "Could not measure page ${page.number}" }
             false
