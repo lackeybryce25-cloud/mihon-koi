@@ -47,4 +47,28 @@
             android:targetClass="eu.kanade.tachiyomi.ui.main.MainActivity"
             android:targetPackage="${applicationId}" />
     </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/sc_continue_reading_48dp"
+        android:shortcutDisabledMessage="@string/app_not_available"
+        android:shortcutId="continue_reading"
+        android:shortcutLongLabel="@string/label_continue_reading"
+        android:shortcutShortLabel="@string/label_continue_reading">
+        <intent
+            android:action="eu.kanade.tachiyomi.CONTINUE_READING"
+            android:targetClass="eu.kanade.tachiyomi.ui.main.MainActivity"
+            android:targetPackage="${applicationId}" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/sc_anime_48dp"
+        android:shortcutDisabledMessage="@string/app_not_available"
+        android:shortcutId="show_anime"
+        android:shortcutLongLabel="@string/label_watchlist"
+        android:shortcutShortLabel="@string/label_watchlist">
+        <intent
+            android:action="eu.kanade.tachiyomi.SHOW_ANIME"
+            android:targetClass="eu.kanade.tachiyomi.ui.main.MainActivity"
+            android:targetPackage="${applicationId}" />
+    </shortcut>
 </shortcuts>

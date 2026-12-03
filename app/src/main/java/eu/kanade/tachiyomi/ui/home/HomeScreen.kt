@@ -241,6 +241,7 @@ fun HomeScreen() {
             }
             TabEvent.Updates -> TopLevelRoute.Updates
             TabEvent.History -> TopLevelRoute.History
+            TabEvent.Anime -> if (showAnime) TopLevelRoute.Watchlist else TopLevelRoute.Library
             is TabEvent.Browse -> {
                 if (it.toExtensions) resultEventBus.sendResult(BrowseShowExtensionsEvent)
                 TopLevelRoute.Browse
@@ -355,6 +356,7 @@ sealed interface TabEvent {
     data class Library(val mangaIdToOpen: Long? = null, val query: String? = null) : TabEvent
     data object Updates : TabEvent
     data object History : TabEvent
+    data object Anime : TabEvent
     data class Browse(val toExtensions: Boolean = false) : TabEvent
     data class More(val toDownloads: Boolean) : TabEvent
 }

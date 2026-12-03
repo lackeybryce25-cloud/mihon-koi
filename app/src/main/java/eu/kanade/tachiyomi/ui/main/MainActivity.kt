@@ -89,6 +89,7 @@ import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.ui.base.activity.BaseActivity
 import eu.kanade.tachiyomi.ui.home.TabEvent
 import eu.kanade.tachiyomi.ui.home.TopLevelRoute
+import eu.kanade.tachiyomi.ui.reader.ReaderActivity
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.isBenchmarkBuildType
 import eu.kanade.tachiyomi.util.system.isNavigationBarNeedsScrim
@@ -142,6 +143,7 @@ import soup.compose.material.motion.animation.materialSharedAxisX
 import soup.compose.material.motion.animation.rememberSlideDistance
 import tachiyomi.core.common.Constants
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.domain.history.interactor.GetNextChapters
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.release.interactor.GetApplicationRelease
 import tachiyomi.i18n.MR
@@ -176,6 +178,8 @@ class MainActivity : BaseActivity() {
     @Inject private lateinit var getIncognitoState: GetIncognitoState
 
     @Inject private lateinit var extensionManager: ExtensionManager
+
+    @Inject private lateinit var getNextChapters: GetNextChapters
 
     // To be checked by splash screen. If true then splash screen will be removed.
     var ready = false
@@ -665,6 +669,11 @@ class MainActivity : BaseActivity() {
             }
             Constants.SHORTCUT_UPDATES -> TabEvent.Updates
             Constants.SHORTCUT_HISTORY -> TabEvent.History
+            Constants.SHORTCUT_ANIME -> TabEvent.Anime
+            Constants.SHORTCUT_CONTINUE_READING -> {
+                continueReading()
+                null
+            }
             Constants.SHORTCUT_SOURCES -> TabEvent.Browse(false)
             Constants.SHORTCUT_EXTENSIONS -> TabEvent.Browse(true)
             Constants.SHORTCUT_DOWNLOADS -> {
@@ -727,6 +736,18 @@ class MainActivity : BaseActivity() {
 
         ready = true
         return true
+    }
+
+    /** Opens the reader at the chapter after the one read last, or the same one if it isn't finished. */
+    private fun continueReading() {
+        lifecycleScope.launch {
+            val chapter = getNextChapters.await(onlyUnread = false).firstOrNull()
+            if (chapter == null) {
+                toast(MR.strings.no_next_chapter)
+            } else {
+                startActivity(ReaderActivity.newIntent(this@MainActivity, chapter.mangaId, chapter.id))
+            }
+        }
     }
 
     private fun Intent.isAddExtensionStoreIntent(): Boolean {

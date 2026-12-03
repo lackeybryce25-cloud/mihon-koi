@@ -250,6 +250,7 @@
     <string name="anilist_sync_unmatched_search_failed">The search failed</string>
     <string name="anime_watchlist">Anime</string>
     <string name="label_watchlist">Anime</string>
+    <string name="label_continue_reading">Continue reading</string>
     <string name="action_edit_title">Edit title</string>
     <string name="action_reset_to_source">Reset to source</string>
     <string name="reset_to_source_done">Title and cover reset to the source</string>
