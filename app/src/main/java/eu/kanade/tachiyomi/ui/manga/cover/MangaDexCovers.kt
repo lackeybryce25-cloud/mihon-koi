@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.ui.manga.cover
 import eu.kanade.domain.track.model.TitleMatcher
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import okhttp3.Headers
 
 /** A cover from MangaDex, which lists every volume's cover in several languages. */
 data class MangaDexCover(
@@ -15,6 +16,9 @@ data class MangaDexCover(
 object MangaDexCovers {
 
     private val json = Json { ignoreUnknownKeys = true }
+
+    /** MangaDex sends requests with a browser user agent to a bot check, so the API gets one that names the app. */
+    val HEADERS: Headers = Headers.headersOf("User-Agent", "MihonKoi cover finder")
 
     /** Languages offered, in the order they are shown. */
     val LANGUAGES = listOf("en", "ja")

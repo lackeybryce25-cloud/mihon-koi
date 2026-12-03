@@ -61,6 +61,7 @@ import kotlinx.coroutines.sync.withPermit
 import logcat.LogPriority
 import mihon.core.navigation.LocalNavigator
 import mihon.domain.manga.model.toDomainManga
+import okhttp3.Headers
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import tachiyomi.core.common.i18n.stringResource
@@ -227,9 +228,9 @@ class CoverPickerViewModel(
 
     private fun searchMangaDex(manga: Manga) {
         search(MANGADEX) {
-            val searchJson = getText(MangaDexCovers.searchUrl(manga.title))
+            val searchJson = getText(MangaDexCovers.searchUrl(manga.title), MangaDexCovers.HEADERS)
             val mangaDexId = MangaDexCovers.bestMatch(searchJson, manga.title) ?: return@search emptyList()
-            val coversJson = getText(MangaDexCovers.coversUrl(mangaDexId))
+            val coversJson = getText(MangaDexCovers.coversUrl(mangaDexId), MangaDexCovers.HEADERS)
             MangaDexCovers.parseCovers(coversJson, mangaDexId).map { cover ->
                 val language = Locale.forLanguageTag(cover.language).getDisplayLanguage(Locale.ENGLISH)
                 val title = cover.volume
@@ -240,8 +241,8 @@ class CoverPickerViewModel(
         }
     }
 
-    private suspend fun getText(url: String): String {
-        return networkHelper.client.newCall(GET(url)).awaitSuccess().use { it.body.string() }
+    private suspend fun getText(url: String, headers: Headers): String {
+        return networkHelper.client.newCall(GET(url, headers)).awaitSuccess().use { it.body.string() }
     }
 
     /** The title's own source, the AniList default source and pinned sources, each searched for the title. */

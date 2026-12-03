@@ -90,6 +90,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Remove "Custom hardware bitmap threshold" and "Custom display profile" advanced settings ([@wwww-wwww](https://github.com/wwww-wwww)) ([#3786](https://github.com/mihonapp/mihon/pull/3786))
 
 ### Fixed
+- Fix Find covers showing no MangaDex covers
 - Show the first page of a chapter in the middle of the screen in dual page view
 - Fix a title you moved to another category being moved back by the next AniList library sync when it already matched AniList before its first sync
 - Fix extension settings showing duplicate entries after the app is restored from the background ([@AntsyLich](https://github.com/AntsyLich))
