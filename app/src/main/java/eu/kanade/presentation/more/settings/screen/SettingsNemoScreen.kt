@@ -10,7 +10,6 @@ import eu.kanade.presentation.more.settings.Preference
 import kotlinx.serialization.Serializable
 import mihon.app.di.appGraph
 import mihon.core.navigation.AnilistLibrarySyncRoute
-import mihon.core.navigation.AnimeWatchlistRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.StreamingSitesRoute
 import tachiyomi.i18n.MR
@@ -52,11 +51,6 @@ data object SettingsNemoScreen : SearchableSettings {
             Preference.PreferenceGroup(
                 title = stringResource(MR.strings.anime_watchlist),
                 preferenceItems = listOf(
-                    Preference.PreferenceItem.TextPreference(
-                        title = stringResource(MR.strings.anime_watchlist),
-                        subtitle = stringResource(MR.strings.anime_watchlist_summary),
-                        onClick = { navigator.push(AnimeWatchlistRoute) },
-                    ),
                     Preference.PreferenceItem.TextPreference(
                         title = stringResource(MR.strings.streaming_sites),
                         subtitle = stringResource(MR.strings.streaming_sites_summary),

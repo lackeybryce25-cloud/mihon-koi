@@ -113,9 +113,6 @@ data object AboutRoute : NavKey
 data object AnilistLibrarySyncRoute : NavKey
 
 @Serializable
-data object AnimeWatchlistRoute : NavKey
-
-@Serializable
 data object AppLanguageRoute : NavKey
 
 @Serializable

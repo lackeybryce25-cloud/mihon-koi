@@ -65,7 +65,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import logcat.LogPriority
-import mihon.core.navigation.LocalNavigator
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Add
 import mihon.icons.materialsymbols.rounded.Delete
@@ -82,10 +81,10 @@ import tachiyomi.presentation.core.screens.LoadingScreen
 import kotlin.time.Clock
 import kotlin.time.Instant
 
+/** @param navigateUp null where the watchlist is a tab of its own. */
 @Composable
-fun AnimeWatchlistScreen() {
+fun AnimeWatchlistScreen(navigateUp: (() -> Unit)?) {
     val context = LocalContext.current
-    val navigator = LocalNavigator.current
     val viewModel = metroViewModel<AnimeWatchlistViewModel>()
     val state by viewModel.state.collectAsState()
     val sites by viewModel.sites.collectAsState()
@@ -111,7 +110,7 @@ fun AnimeWatchlistScreen() {
         topBar = { scrollBehavior ->
             AppBar(
                 title = stringResource(MR.strings.anime_watchlist),
-                navigateUp = navigator::pop,
+                navigateUp = navigateUp,
                 actions = {
                     AppBarActions(
                         actions = listOf(
