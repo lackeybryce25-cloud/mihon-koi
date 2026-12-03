@@ -50,6 +50,7 @@ import eu.kanade.domain.nemo.DiaryEntry
 import eu.kanade.domain.nemo.NemoPreferences
 import eu.kanade.domain.nemo.SavedStreamingLink
 import eu.kanade.domain.nemo.StreamingSite
+import eu.kanade.domain.nemo.airingWeek
 import eu.kanade.domain.nemo.animeDiarySubject
 import eu.kanade.domain.nemo.animeNoteOf
 import eu.kanade.domain.nemo.diaryOf
@@ -82,8 +83,11 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import logcat.LogPriority
 import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.CalendarMonth
 import mihon.icons.materialsymbols.rounded.Delete
 import mihon.icons.materialsymbols.rounded.FilterList
 import mihon.icons.materialsymbols.rounded.Refresh
@@ -101,6 +105,7 @@ import tachiyomi.presentation.core.components.material.TabText
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
+import kotlin.time.Clock
 import kotlin.time.Instant
 
 /** @param navigateUp null where the anime list is a tab of its own. */
@@ -121,6 +126,7 @@ fun AnimeWatchlistScreen(navigateUp: (() -> Unit)?) {
     var openedLibraryId by rememberSaveable { mutableStateOf<Long?>(null) }
     var editing by remember { mutableStateOf<AnilistAnimeEntry?>(null) }
     var showDisplayOptions by remember { mutableStateOf(false) }
+    var showCalendar by rememberSaveable { mutableStateOf(false) }
 
     val opened = (state as? AnimeWatchlistViewModel.State.Ready)?.entries
         ?.firstOrNull { it.libraryId == openedLibraryId }
@@ -146,6 +152,24 @@ fun AnimeWatchlistScreen(navigateUp: (() -> Unit)?) {
 
     LaunchedEffect(Unit) {
         viewModel.events.collect { context.toast(it) }
+    }
+
+    if (showCalendar && opened == null) {
+        val zone = TimeZone.currentSystemDefault()
+        val week = airingWeek(
+            entries = (state as? AnimeWatchlistViewModel.State.Ready)?.entries.orEmpty(),
+            today = Clock.System.now().toLocalDateTime(zone).date,
+            zone = zone,
+        )
+        AnimeCalendarScreen(
+            days = week,
+            onOpen = { libraryId ->
+                openedLibraryId = libraryId
+                showCalendar = false
+            },
+            onBack = { showCalendar = false },
+        )
+        return
     }
 
     if (opened != null) {
@@ -189,6 +213,11 @@ fun AnimeWatchlistScreen(navigateUp: (() -> Unit)?) {
                 actions = {
                     AppBarActions(
                         actions = listOf(
+                            AppBar.Action(
+                                title = stringResource(MR.strings.anime_calendar),
+                                icon = MaterialSymbols.Rounded.CalendarMonth,
+                                onClick = { showCalendar = true },
+                            ),
                             AppBar.Action(
                                 title = stringResource(MR.strings.action_display_mode),
                                 icon = MaterialSymbols.Rounded.FilterList,

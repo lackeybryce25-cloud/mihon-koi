@@ -338,6 +338,9 @@
     <string name="anime_watchlist_progress">%1$d of %2$d episodes</string>
     <string name="anime_watchlist_progress_unknown">%1$d episodes watched</string>
     <string name="anime_watchlist_sort_by_airing">Sort by next episode</string>
+    <string name="anime_calendar">Airing this week</string>
+    <string name="anime_calendar_nothing">Nothing airing</string>
+    <string name="anime_calendar_episode">Episode %1$d</string>
     <string name="anime_watchlist_airs_in_days">Episode %1$d airs in %2$dd %3$dh</string>
     <string name="anime_watchlist_airs_in_hours">Episode %1$d airs in %2$dh %3$dm</string>
     <string name="anime_watchlist_airs_in_minutes">Episode %1$d airs in %2$dm</string>
