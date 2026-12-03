@@ -21,6 +21,12 @@ class NemoPreferences(
         true,
     )
 
+    /** Set once the AniList categories got their starting sort, so the user's own changes are kept after that. */
+    val anilistSortDefaultsApplied: Preference<Boolean> = preferenceStore.getBoolean(
+        "pref_nemo_anilist_sort_defaults_applied",
+        false,
+    )
+
     /** Sites the user added, as [StreamingSite.encode]. */
     val streamingSites: Preference<Set<String>> = preferenceStore.getStringSet("pref_nemo_streaming_sites", emptySet())
 

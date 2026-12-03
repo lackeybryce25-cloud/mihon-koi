@@ -3,6 +3,7 @@ package eu.kanade.domain.track.interactor
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.manga.interactor.UpdateManga
 import eu.kanade.domain.manga.model.toSManga
+import eu.kanade.domain.nemo.NemoPreferences
 import eu.kanade.domain.track.model.AnilistListStatus
 import eu.kanade.domain.track.model.FoundMatch
 import eu.kanade.domain.track.model.LibrarySyncChange
@@ -26,7 +27,10 @@ import tachiyomi.domain.category.interactor.DeleteCategory
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.interactor.ReorderCategory
 import tachiyomi.domain.category.interactor.SetMangaCategories
+import tachiyomi.domain.category.interactor.SetSortModeForCategory
 import tachiyomi.domain.library.model.LibraryManga
+import tachiyomi.domain.library.model.LibrarySort
+import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.manga.interactor.GetLibraryManga
 import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.interactor.NetworkToLocalManga
@@ -53,12 +57,15 @@ class AnilistLibrarySync(
     private val createCategoryWithName: CreateCategoryWithName,
     private val deleteCategory: DeleteCategory,
     private val reorderCategory: ReorderCategory,
+    private val setSortModeForCategory: SetSortModeForCategory,
     private val setMangaCategories: SetMangaCategories,
     private val networkToLocalManga: NetworkToLocalManga,
     private val updateManga: UpdateManga,
     private val upsertTrack: UpsertTrack,
     private val syncChapterProgressWithTrack: SyncChapterProgressWithTrack,
     private val trackPreferences: TrackPreferences,
+    private val libraryPreferences: LibraryPreferences,
+    private val nemoPreferences: NemoPreferences,
 ) {
 
     private val anilist get() = trackerManager.aniList
@@ -285,6 +292,7 @@ class AnilistLibrarySync(
         writeSyncedStatuses(synced)
         deleteRemovedCategoryIfEmpty()
         orderCategories()
+        applySortDefaultsOnce()
         return failed
     }
 
@@ -320,6 +328,33 @@ class AnilistLibrarySync(
         managedNames
             .mapNotNull { name -> categories.firstOrNull { it.name.equals(name, ignoreCase = true) } }
             .forEachIndexed { index, category -> val _ = reorderCategory.await(category, index) }
+    }
+
+    /** Sorts Reading by what was read last and Planning by title, once, before the user picks their own sort. */
+    private suspend fun applySortDefaultsOnce() {
+        if (nemoPreferences.anilistSortDefaultsApplied.get()) return
+
+        val categories = getCategories.await()
+        fun idOf(status: AnilistListStatus): Long? {
+            return categories.firstOrNull { it.name.equals(status.categoryName, ignoreCase = true) }?.id
+        }
+        val readingId = idOf(AnilistListStatus.READING)
+        val planningId = idOf(AnilistListStatus.PLANNING)
+        if (readingId == null && planningId == null) return
+
+        if (!libraryPreferences.categorizedDisplaySettings.get()) {
+            // Every category starts from the sort they all share now, so only these two change
+            val shared = libraryPreferences.sortingMode.get()
+            setSortModeForCategory.await(categoryId = null, type = shared.type, direction = shared.direction)
+            libraryPreferences.categorizedDisplaySettings.set(true)
+        }
+        if (readingId != null) {
+            setSortModeForCategory.await(readingId, LibrarySort.Type.LastRead, LibrarySort.Direction.Descending)
+        }
+        if (planningId != null) {
+            setSortModeForCategory.await(planningId, LibrarySort.Type.Alphabetical, LibrarySort.Direction.Ascending)
+        }
+        nemoPreferences.anilistSortDefaultsApplied.set(true)
     }
 
     private suspend fun deleteRemovedCategoryIfEmpty() {
