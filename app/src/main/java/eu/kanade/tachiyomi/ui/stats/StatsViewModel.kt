@@ -12,6 +12,7 @@ import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import eu.kanade.core.util.fastCountNot
 import eu.kanade.presentation.more.stats.StatsScreenState
 import eu.kanade.presentation.more.stats.YearInReviewState
+import eu.kanade.presentation.more.stats.data.AnilistStats
 import eu.kanade.presentation.more.stats.data.ReadingActivity
 import eu.kanade.presentation.more.stats.data.StatsData
 import eu.kanade.presentation.more.stats.data.YearInReview
@@ -62,10 +63,14 @@ class StatsViewModel(
     val yearInReview: StateFlow<YearInReviewState>
         field = MutableStateFlow<YearInReviewState>(YearInReviewState.Hidden)
 
+    /** Null until AniList has answered, or when the user is not logged in to it. */
+    val anilistStats: StateFlow<AnilistStats?>
+        field = MutableStateFlow<AnilistStats?>(null)
+
     private val loggedInTrackers by lazy { trackerManager.loggedInTrackers() }
 
     init {
-        loadYearInReview()
+        loadAnilistData()
         viewModelScope.launch(Dispatchers.IO) {
             val libraryManga = getLibraryManga.await()
 
@@ -122,7 +127,7 @@ class StatsViewModel(
     }
 
     /** Apart from the other numbers, so a slow AniList does not hold the whole screen back. */
-    private fun loadYearInReview() {
+    private fun loadAnilistData() {
         val anilist = trackerManager.aniList
         if (!anilist.isLoggedIn) return
 
@@ -130,18 +135,20 @@ class StatsViewModel(
             try {
                 val zone = TimeZone.currentSystemDefault()
                 val year = Clock.System.now().toLocalDateTime(zone).year
+                val entries = anilist.getYearEntries()
                 val review = YearInReview.from(
-                    entries = anilist.getYearEntries(),
+                    entries = entries,
                     history = getHistory.subscribe("").first(),
                     year = year,
                     zone = zone,
                 )
                 koiLog { "Year in review: $year, empty=${review.isEmpty}, chapters ${review.chaptersRead}" }
                 yearInReview.value = YearInReviewState.Ready(review)
+                anilistStats.value = AnilistStats.from(entries)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                logcat(LogPriority.ERROR, e) { "Could not load the year in review" }
+                logcat(LogPriority.ERROR, e) { "Could not load the AniList numbers" }
             }
         }
     }

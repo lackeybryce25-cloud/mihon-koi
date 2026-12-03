@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.more.stats.components.StatsItem
 import eu.kanade.presentation.more.stats.components.StatsOverviewItem
+import eu.kanade.presentation.more.stats.data.AnilistStats
 import eu.kanade.presentation.more.stats.data.ReadingActivity
 import eu.kanade.presentation.more.stats.data.StatsData
 import eu.kanade.presentation.util.toDurationString
@@ -42,6 +43,7 @@ import kotlin.time.toDuration
 fun StatsScreenContent(
     state: StatsScreenState.Success,
     yearInReview: YearInReviewState,
+    anilistStats: AnilistStats?,
     paddingValues: PaddingValues,
 ) {
     LazyColumn(
@@ -67,6 +69,11 @@ fun StatsScreenContent(
         }
         item {
             TrackerStats(state.trackers)
+        }
+        if (anilistStats != null) {
+            item {
+                AnilistStatsCard(anilistStats)
+            }
         }
     }
 }

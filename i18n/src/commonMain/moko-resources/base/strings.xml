@@ -268,6 +268,12 @@
     <string name="discover_no_description">AniList has no description for this</string>
     <string name="discover_recommendations">Readers also like</string>
     <string name="label_reading_activity_section">Reading activity</string>
+    <string name="anilist_stats_section">AniList</string>
+    <string name="anilist_stats_anime">Anime</string>
+    <string name="anilist_stats_manga">Manga</string>
+    <string name="anilist_stats_titles">Titles</string>
+    <string name="anilist_stats_mean_score">Mean score</string>
+    <string name="anilist_stats_genres">Genres</string>
     <string name="year_in_review_title">%1$d in review</string>
     <string name="year_in_review_chapters">Chapters read</string>
     <string name="year_in_review_episodes">Episodes watched</string>
