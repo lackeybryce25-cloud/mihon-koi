@@ -4,6 +4,7 @@ import dev.zacsweers.metro.Inject
 import eu.kanade.domain.manga.interactor.UpdateManga
 import eu.kanade.domain.manga.model.toSManga
 import eu.kanade.domain.track.model.AnilistListStatus
+import eu.kanade.domain.track.model.FoundMatch
 import eu.kanade.domain.track.model.LibrarySyncChange
 import eu.kanade.domain.track.model.TitleMatcher
 import eu.kanade.domain.track.model.toDomainTrack
@@ -130,19 +131,23 @@ class AnilistLibrarySync(
             tracksByManga[libraryManga.id].orEmpty().none { it.trackerId == anilist.id }
         }
         val source = defaultSource()
+        val foundBefore = if (trackPreferences.anilistQuickSync.get()) readFoundMatches() else emptyMap()
 
         val searchPermits = Semaphore(SEARCH_CONCURRENCY)
         val resolved = AtomicInteger(0)
-        changes += coroutineScope {
+        val untrackedChanges = coroutineScope {
             untracked.map { entry ->
                 async {
-                    val change = resolveUntracked(entry, libraryWithoutAnilist, source, searchPermits)
+                    val foundMatch = foundBefore[entry.track.remote_id]
+                    val change = resolveUntracked(entry, libraryWithoutAnilist, source, foundMatch, searchPermits)
                     onProgress(resolved.incrementAndGet(), untracked.size)
                     change
                 }
             }.awaitAll()
         }
+        changes += untrackedChanges
 
+        writeFoundMatches(untrackedChanges.filterIsInstance<LibrarySyncChange.Add>().map(FoundMatch::of))
         return changes
     }
 
@@ -157,11 +162,15 @@ class AnilistLibrarySync(
         return trackPreferences.anilistDefaultSource.get().takeIf { it != -1L }?.let { sourceManager.get(it) }
     }
 
-    /** Decides what to do with an AniList entry that no library manga tracks yet. */
+    /**
+     * Decides what to do with an AniList entry that no library manga tracks yet. A [foundMatch] from the last sync
+     * stands in for searching again, as long as the default source is still the one it came from.
+     */
     private suspend fun resolveUntracked(
         entry: AnilistListEntry,
         libraryWithoutAnilist: List<LibraryManga>,
         source: Source?,
+        foundMatch: FoundMatch?,
         searchPermits: Semaphore,
     ): LibrarySyncChange {
         val inLibrary = libraryWithoutAnilist
@@ -174,6 +183,10 @@ class AnilistLibrarySync(
 
         if (source == null) {
             return LibrarySyncChange.Unmatched(entry, LibrarySyncChange.Unmatched.Reason.NoSource)
+        }
+
+        if (foundMatch != null && foundMatch.sourceId == source.id) {
+            return LibrarySyncChange.Add(entry, source.id, foundMatch.toSManga(), foundMatch.score)
         }
 
         return searchPermits.withPermit { findInSource(source, entry) }
@@ -334,6 +347,17 @@ class AnilistLibrarySync(
 
     private fun writeSyncedStatuses(statuses: Map<Long, Long>) {
         trackPreferences.anilistSyncedStatuses.set(statuses.map { (mangaId, status) -> "$mangaId:$status" }.toSet())
+    }
+
+    private fun readFoundMatches(): Map<Long, FoundMatch> {
+        return trackPreferences.anilistFoundMatches.get()
+            .mapNotNull(FoundMatch::decode)
+            .associateBy { it.mediaId }
+    }
+
+    /** Replaces what was kept from the last sync, so matches that were added or are gone aren't kept forever. */
+    private fun writeFoundMatches(matches: List<FoundMatch>) {
+        trackPreferences.anilistFoundMatches.set(matches.map { it.encode() }.toSet())
     }
 
     private companion object {

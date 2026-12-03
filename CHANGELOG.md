@@ -34,6 +34,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Mark chapters as read when a tracker reports more progress than the app has (Settings → Nemo → Two-way tracker sync)
 - Add a Nemo section to settings, marked with a fish, that holds the extra features of this fork
 - Add a manual AniList library sync (Settings → Nemo): preview and apply changes that mirror your AniList list statuses as library categories (kept in the order Reading, Planning, Paused, Completed, Dropped), set a default source for new titles, search your sources yourself for titles with no match, the same way as migration, and send categories you moved back to AniList
+- Make repeat AniList library syncs faster by reusing the matches found last time, while still searching for titles that weren't found (Settings → Nemo → Faster repeat syncs, on by default)
 - Add an anime watchlist, in its own Watchlist tab below Browse, that lists your AniList anime with their cover art, links to the sites AniList says stream them, a countdown to each airing show's next episode with an option to sort by it, and a button to count the next episode as watched
 - Add your own streaming sites (Settings → Nemo → Streaming sites) that the anime watchlist opens as entered, with the show's title copied so you can paste it into the site's search, and links you can save for a single anime; both are included in backups
 - Share a page from your browser or another app to "Save to anime watchlist" to save it as a link for one of your shows

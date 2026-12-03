@@ -75,6 +75,11 @@ data object SettingsNemoScreen : SearchableSettings {
                         entries = sourceEntries,
                         title = stringResource(MR.strings.pref_anilist_default_source),
                     ),
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = trackPreferences.anilistQuickSync,
+                        title = stringResource(MR.strings.pref_anilist_quick_sync),
+                        subtitle = stringResource(MR.strings.pref_anilist_quick_sync_summary),
+                    ),
                     Preference.PreferenceItem.TextPreference(
                         title = stringResource(MR.strings.pref_anilist_library_sync),
                         subtitle = stringResource(MR.strings.pref_anilist_library_sync_summary),

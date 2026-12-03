@@ -64,6 +64,15 @@ class TrackPreferences(
         emptySet(),
     )
 
+    /** Whether the AniList library sync reuses the matches it found last time instead of searching again. */
+    val anilistQuickSync: Preference<Boolean> = preferenceStore.getBoolean("pref_anilist_quick_sync", true)
+
+    /** The matches the AniList library sync last offered to add, as [eu.kanade.domain.track.model.FoundMatch]. */
+    val anilistFoundMatches: Preference<Set<String>> = preferenceStore.getStringSet(
+        "pref_anilist_found_matches",
+        emptySet(),
+    )
+
     val autoUpdateTrackOnMarkRead: Preference<AutoTrackState> = preferenceStore.getEnum(
         "pref_auto_update_manga_on_mark_read",
         AutoTrackState.ALWAYS,

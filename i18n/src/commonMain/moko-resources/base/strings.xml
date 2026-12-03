@@ -220,6 +220,8 @@
     <string name="pref_anilist_library_sync">Sync library with AniList</string>
     <string name="pref_anilist_library_sync_summary">Preview the changes between your AniList list and your library, then apply the ones you pick</string>
     <string name="pref_anilist_default_source">Default source for AniList titles</string>
+    <string name="pref_anilist_quick_sync">Faster repeat syncs</string>
+    <string name="pref_anilist_quick_sync_summary">Reuse the matches found last time instead of searching for them again. Titles that weren\'t found are still searched.</string>
     <string name="anilist_sync_not_logged_in">Log in to AniList in Settings, Tracking first</string>
     <string name="anilist_sync_loading">Reading your AniList list and matching titles (%1$d of %2$d)</string>
     <string name="anilist_sync_applying">Applying changes (%1$d of %2$d)</string>
