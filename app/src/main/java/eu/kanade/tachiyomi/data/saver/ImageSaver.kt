@@ -82,7 +82,7 @@ class ImageSaver(
         val imageLocation = (image.location as Location.Pictures).relativePath
         val relativePath = listOf(
             if (isMimeTypeSupported) Environment.DIRECTORY_PICTURES else Environment.DIRECTORY_DOCUMENTS,
-            context.stringResource(MR.strings.app_name),
+            context.stringResource(MR.strings.app_storage_folder),
             imageLocation,
         ).joinToString(File.separator)
 
@@ -197,7 +197,7 @@ sealed interface Location {
             is Pictures -> {
                 val file = File(
                     Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
-                    context.stringResource(MR.strings.app_name),
+                    context.stringResource(MR.strings.app_storage_folder),
                 )
                 if (relativePath.isNotEmpty()) {
                     return File(

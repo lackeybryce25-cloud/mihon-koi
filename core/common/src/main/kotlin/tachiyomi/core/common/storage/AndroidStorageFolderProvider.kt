@@ -21,7 +21,7 @@ class AndroidStorageFolderProvider(
     override fun directory(): File {
         return File(
             Environment.getExternalStorageDirectory().absolutePath + File.separator +
-                context.stringResource(MR.strings.app_name),
+                context.stringResource(MR.strings.app_storage_folder),
         )
     }
 
