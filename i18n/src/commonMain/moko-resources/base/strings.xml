@@ -1205,6 +1205,9 @@
     <string name="channel_new_episodes">New episodes</string>
     <string name="episode_alert_one">%1$s: episode %2$d is out</string>
     <string name="pref_nemo_episode_alerts">New episode alerts</string>
+    <string name="pref_nemo_offline_companion">Offline companion</string>
+    <string name="pref_nemo_offline_companion_summary">Once a day on Wi-Fi, download the next unread chapters of what you are reading</string>
+    <string name="pref_nemo_offline_chapter_count">Chapters to keep ready for each title</string>
     <string name="pref_nemo_episode_alerts_summary">Once a day, a notification for shows you are watching that aired a new episode</string>
 
     <!-- S Pen actions -->

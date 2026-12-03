@@ -19,6 +19,12 @@ class NemoPreferences(
     /** Whether a notification comes when a show being watched airs its next episode. */
     val episodeAlerts: Preference<Boolean> = preferenceStore.getBoolean("pref_nemo_episode_alerts", true)
 
+    /** Whether the next unread chapters of what is being read are downloaded in the background on Wi-Fi. */
+    val offlineCompanion: Preference<Boolean> = preferenceStore.getBoolean("pref_nemo_offline_companion", false)
+
+    /** How many unread chapters the offline companion keeps downloaded for each title. */
+    val offlineChapterCount: Preference<Int> = preferenceStore.getInt("pref_nemo_offline_chapter_count", 5)
+
     /** The episodes the last check expected, so the next check knows which ones aired. Not part of backups. */
     val episodeSnapshot: Preference<Set<String>> = preferenceStore.getStringSet(
         Preference.appStateKey("pref_nemo_episode_snapshot"),

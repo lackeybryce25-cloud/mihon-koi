@@ -15,6 +15,7 @@ import eu.kanade.tachiyomi.data.backup.create.BackupOptions
 import eu.kanade.tachiyomi.data.backup.restore.BackupRestoreWorker
 import eu.kanade.tachiyomi.data.backup.restore.RestoreOptions
 import eu.kanade.tachiyomi.data.nemo.NewEpisodeWorker
+import eu.kanade.tachiyomi.data.nemo.OfflineCompanionWorker
 import eu.kanade.tachiyomi.util.system.launchOrToast
 import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.tachiyomi.util.system.workManager
@@ -41,6 +42,7 @@ data object SettingsNemoScreen : SearchableSettings {
         val trackPreferences = remember { context.appGraph.trackPreferences }
         val nemoPreferences = remember { context.appGraph.nemoPreferences }
         val showAnime by nemoPreferences.showAnime.collectAsState()
+        val offlineCompanion by nemoPreferences.offlineCompanion.collectAsState()
         val sourceManager = remember { context.appGraph.sourceManager }
 
         val saveSettings = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/*")) {
@@ -116,6 +118,21 @@ data object SettingsNemoScreen : SearchableSettings {
                         preference = trackPreferences.anilistDefaultSource,
                         entries = sourceEntries,
                         title = stringResource(MR.strings.pref_anilist_default_source),
+                    ),
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = nemoPreferences.offlineCompanion,
+                        title = stringResource(MR.strings.pref_nemo_offline_companion),
+                        subtitle = stringResource(MR.strings.pref_nemo_offline_companion_summary),
+                        onValueChanged = {
+                            OfflineCompanionWorker.setupTask(context, enabled = it)
+                            true
+                        },
+                    ),
+                    Preference.PreferenceItem.SliderPreference(
+                        preference = nemoPreferences.offlineChapterCount,
+                        valueRange = 1..20,
+                        title = stringResource(MR.strings.pref_nemo_offline_chapter_count),
+                        visible = offlineCompanion,
                     ),
                     Preference.PreferenceItem.SwitchPreference(
                         preference = nemoPreferences.skipFinishedInUpdates,
