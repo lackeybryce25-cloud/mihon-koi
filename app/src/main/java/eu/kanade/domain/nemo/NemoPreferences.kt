@@ -20,4 +20,9 @@ class NemoPreferences(
         "pref_nemo_saved_streaming_links",
         emptySet(),
     )
+
+    val watchlistSortByAiring: Preference<Boolean> = preferenceStore.getBoolean(
+        "pref_nemo_watchlist_sort_by_airing",
+        false,
+    )
 }

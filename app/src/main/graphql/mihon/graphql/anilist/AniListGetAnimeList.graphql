@@ -21,6 +21,10 @@ query AniListGetAnimeList(
           coverImage {
             large
           }
+          nextAiringEpisode {
+            airingAt
+            episode
+          }
           title {
             userPreferred
             romaji

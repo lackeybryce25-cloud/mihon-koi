@@ -18,6 +18,7 @@ import mihon.graphql.anilist.fragment.MangaListEntryFragment
 import mihon.graphql.anilist.type.ExternalLinkType
 import mihon.graphql.anilist.type.MediaListStatus
 import mihon.graphql.anilist.type.ScoreFormat
+import kotlin.time.Instant
 import tachiyomi.domain.track.model.Track as DomainTrack
 
 internal fun AniListGetCurrentUserQuery.Viewer.toALUser(): ALUser {
@@ -171,6 +172,9 @@ internal fun AniListGetAnimeListQuery.Entry.toAnimeEntry(): AnilistAnimeEntry {
         progress = progress ?: 0,
         episodes = anime.episodes,
         coverUrl = anime.coverImage?.large,
+        nextEpisode = anime.nextAiringEpisode?.let {
+            AnilistAnimeEntry.NextEpisode(number = it.episode, airsAt = Instant.fromEpochSeconds(it.airingAt.toLong()))
+        },
         streamingLinks = links,
     )
 }

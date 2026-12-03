@@ -71,12 +71,16 @@ import mihon.icons.materialsymbols.rounded.Add
 import mihon.icons.materialsymbols.rounded.Delete
 import mihon.icons.materialsymbols.rounded.Edit
 import mihon.icons.materialsymbols.rounded.Refresh
+import mihon.icons.materialsymbols.rounded.Schedule
+import tachiyomi.core.common.preference.toggle
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 @Composable
 fun AnimeWatchlistScreen() {
@@ -86,6 +90,7 @@ fun AnimeWatchlistScreen() {
     val state by viewModel.state.collectAsState()
     val sites by viewModel.sites.collectAsState()
     val savedLinks by viewModel.savedLinks.collectAsState()
+    val sortByAiring by viewModel.sortByAiring.collectAsState()
     var editing by remember { mutableStateOf<AnilistAnimeEntry?>(null) }
 
     editing?.let { entry ->
@@ -110,6 +115,12 @@ fun AnimeWatchlistScreen() {
                 actions = {
                     AppBarActions(
                         actions = listOf(
+                            AppBar.Action(
+                                title = stringResource(MR.strings.anime_watchlist_sort_by_airing),
+                                icon = MaterialSymbols.Rounded.Schedule,
+                                iconTint = if (sortByAiring) MaterialTheme.colorScheme.primary else null,
+                                onClick = viewModel::toggleSortByAiring,
+                            ),
                             AppBar.Action(
                                 title = stringResource(MR.strings.action_webview_refresh),
                                 icon = MaterialSymbols.Rounded.Refresh,
@@ -141,6 +152,7 @@ fun AnimeWatchlistScreen() {
                 } else {
                     Watchlist(
                         entries = current.entries,
+                        sortByAiring = sortByAiring,
                         sites = sites,
                         savedLinks = savedLinks,
                         contentPadding = contentPadding,
@@ -161,6 +173,7 @@ fun AnimeWatchlistScreen() {
 @Composable
 private fun Watchlist(
     entries: List<AnilistAnimeEntry>,
+    sortByAiring: Boolean,
     sites: List<StreamingSite>,
     savedLinks: List<SavedStreamingLink>,
     contentPadding: PaddingValues,
@@ -172,7 +185,13 @@ private fun Watchlist(
 
     LazyColumn(contentPadding = contentPadding) {
         STATUS_ORDER.forEach { (status, titleRes) ->
-            val inStatus = byStatus[status].orEmpty().sortedBy { it.title.lowercase() }
+            val byTitle = compareBy<AnilistAnimeEntry> { it.title.lowercase() }
+            val order = if (sortByAiring) {
+                compareBy<AnilistAnimeEntry, Instant?>(nullsLast<Instant>()) { it.nextEpisode?.airsAt }.then(byTitle)
+            } else {
+                byTitle
+            }
+            val inStatus = byStatus[status].orEmpty().sortedWith(order)
             if (inStatus.isEmpty()) return@forEach
 
             item(key = "header:$status") {
@@ -231,6 +250,13 @@ private fun AnimeRow(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                entry.nextEpisode?.let { nextEpisode ->
+                    Text(
+                        text = nextEpisodeText(nextEpisode),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
             }
             IconButton(onClick = onEditLinks) {
                 Icon(
@@ -275,6 +301,21 @@ private fun AnimeRow(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun nextEpisodeText(nextEpisode: AnilistAnimeEntry.NextEpisode): String {
+    val untilAiring = nextEpisode.airsAt - Clock.System.now()
+    if (!untilAiring.isPositive()) {
+        return stringResource(MR.strings.anime_watchlist_airing_now, nextEpisode.number)
+    }
+    return untilAiring.toComponents { days, hours, minutes, _, _ ->
+        when {
+            days > 0 -> stringResource(MR.strings.anime_watchlist_airs_in_days, nextEpisode.number, days, hours)
+            hours > 0 -> stringResource(MR.strings.anime_watchlist_airs_in_hours, nextEpisode.number, hours, minutes)
+            else -> stringResource(MR.strings.anime_watchlist_airs_in_minutes, nextEpisode.number, minutes)
         }
     }
 }
@@ -379,6 +420,9 @@ class AnimeWatchlistViewModel(
         .map { decodeSites(it) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, decodeSites(nemoPreferences.streamingSites.get()))
 
+    val sortByAiring: StateFlow<Boolean> = nemoPreferences.watchlistSortByAiring.changes()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, nemoPreferences.watchlistSortByAiring.get())
+
     val savedLinks: StateFlow<List<SavedStreamingLink>> = nemoPreferences.savedStreamingLinks.changes()
         .map { decodeSavedLinks(it) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, decodeSavedLinks(nemoPreferences.savedStreamingLinks.get()))
@@ -404,6 +448,10 @@ class AnimeWatchlistViewModel(
                 state.value = State.Error(e.message.orEmpty())
             }
         }
+    }
+
+    fun toggleSortByAiring() {
+        nemoPreferences.watchlistSortByAiring.toggle()
     }
 
     fun saveLink(link: SavedStreamingLink) {

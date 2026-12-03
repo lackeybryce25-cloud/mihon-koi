@@ -251,6 +251,11 @@
     <string name="anime_watchlist_next_episode">Mark next episode watched</string>
     <string name="anime_watchlist_progress">%1$d of %2$d episodes</string>
     <string name="anime_watchlist_progress_unknown">%1$d episodes watched</string>
+    <string name="anime_watchlist_sort_by_airing">Sort by next episode</string>
+    <string name="anime_watchlist_airs_in_days">Episode %1$d airs in %2$dd %3$dh</string>
+    <string name="anime_watchlist_airs_in_hours">Episode %1$d airs in %2$dh %3$dm</string>
+    <string name="anime_watchlist_airs_in_minutes">Episode %1$d airs in %2$dm</string>
+    <string name="anime_watchlist_airing_now">Episode %1$d is airing now</string>
     <string name="anime_status_watching">Watching</string>
     <string name="anime_status_rewatching">Rewatching</string>
     <string name="anime_status_planning">Planning</string>
