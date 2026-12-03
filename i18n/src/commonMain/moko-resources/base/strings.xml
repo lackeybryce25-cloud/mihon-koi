@@ -234,6 +234,12 @@
     <string name="anilist_sync_done">%1$d changes applied</string>
     <string name="anilist_sync_done_failed">%1$d changes failed, check the log</string>
     <string name="anilist_sync_error">Could not read your AniList list: %1$s</string>
+    <string name="label_reading_activity_section">Reading activity</string>
+    <string name="label_chapters_this_week">Chapters this week</string>
+    <string name="label_time_this_week">Time this week</string>
+    <string name="label_current_streak">Day streak</string>
+    <string name="label_longest_streak">Longest streak</string>
+    <string name="label_weekly_chapters_caption">Chapters read per week over the last %1$d weeks, newest on the right</string>
     <string name="pref_nemo_settings_backup">Fork settings file</string>
     <string name="pref_nemo_settings_save">Save fork settings</string>
     <string name="pref_nemo_settings_save_summary">Saves your settings, streaming sites, hidden sites and theme choices to a file, without sign-ins</string>
