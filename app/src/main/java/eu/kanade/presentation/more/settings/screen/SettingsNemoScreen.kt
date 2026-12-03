@@ -1,5 +1,7 @@
 package eu.kanade.presentation.more.settings.screen
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
@@ -7,6 +9,14 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import eu.kanade.presentation.more.settings.Preference
+import eu.kanade.tachiyomi.data.backup.create.BackupCreateWorker
+import eu.kanade.tachiyomi.data.backup.create.BackupCreator
+import eu.kanade.tachiyomi.data.backup.create.BackupOptions
+import eu.kanade.tachiyomi.data.backup.restore.BackupRestoreWorker
+import eu.kanade.tachiyomi.data.backup.restore.RestoreOptions
+import eu.kanade.tachiyomi.util.system.launchOrToast
+import eu.kanade.tachiyomi.util.system.toast
+import eu.kanade.tachiyomi.util.system.workManager
 import kotlinx.serialization.Serializable
 import mihon.app.di.appGraph
 import mihon.core.navigation.AnilistLibrarySyncRoute
@@ -31,6 +41,16 @@ data object SettingsNemoScreen : SearchableSettings {
         val nemoPreferences = remember { context.appGraph.nemoPreferences }
         val showAnime by nemoPreferences.showAnime.collectAsState()
         val sourceManager = remember { context.appGraph.sourceManager }
+
+        val saveSettings = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/*")) {
+            if (it == null) return@rememberLauncherForActivityResult
+            BackupCreateWorker.startNow(context, it, settingsBackup)
+        }
+        val chooseSettings = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {
+            if (it == null) return@rememberLauncherForActivityResult
+            BackupRestoreWorker.start(context.workManager, it, settingsRestore)
+            context.toast(MR.strings.pref_nemo_settings_restoring)
+        }
 
         val onlineSources by produceState(initialValue = emptyList()) { value = sourceManager.getOnlineSources() }
         val sourceEntries = buildMap {
@@ -102,8 +122,45 @@ data object SettingsNemoScreen : SearchableSettings {
                     ),
                 ),
             ),
+            Preference.PreferenceGroup(
+                title = stringResource(MR.strings.pref_nemo_settings_backup),
+                preferenceItems = listOf(
+                    Preference.PreferenceItem.TextPreference(
+                        title = stringResource(MR.strings.pref_nemo_settings_save),
+                        subtitle = stringResource(MR.strings.pref_nemo_settings_save_summary),
+                        onClick = { saveSettings.launchOrToast(context, BackupCreator.getFilename()) },
+                    ),
+                    Preference.PreferenceItem.TextPreference(
+                        title = stringResource(MR.strings.pref_nemo_settings_restore),
+                        subtitle = stringResource(MR.strings.pref_nemo_settings_restore_summary),
+                        onClick = { chooseSettings.launchOrToast(context, arrayOf("*/*")) },
+                    ),
+                ),
+            ),
         )
     }
 
     private const val NO_SOURCE = -1L
+
+    /** Only the app settings, which hold the fork's own choices, and never the private ones like sign-ins. */
+    private val settingsBackup = BackupOptions(
+        libraryEntries = false,
+        categories = false,
+        chapters = false,
+        tracking = false,
+        history = false,
+        readEntries = false,
+        appSettings = true,
+        extensionStores = false,
+        sourceSettings = false,
+        privateSettings = false,
+    )
+
+    private val settingsRestore = RestoreOptions(
+        libraryEntries = false,
+        categories = false,
+        appSettings = true,
+        extensionStores = false,
+        sourceSettings = false,
+    )
 }

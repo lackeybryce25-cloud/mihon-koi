@@ -234,6 +234,12 @@
     <string name="anilist_sync_done">%1$d changes applied</string>
     <string name="anilist_sync_done_failed">%1$d changes failed, check the log</string>
     <string name="anilist_sync_error">Could not read your AniList list: %1$s</string>
+    <string name="pref_nemo_settings_backup">Fork settings file</string>
+    <string name="pref_nemo_settings_save">Save fork settings</string>
+    <string name="pref_nemo_settings_save_summary">Saves your settings, streaming sites, hidden sites and theme choices to a file, without sign-ins</string>
+    <string name="pref_nemo_settings_restore">Restore fork settings</string>
+    <string name="pref_nemo_settings_restoring">Restoring settings</string>
+    <string name="pref_nemo_settings_restore_summary">Puts the settings from a saved file back after a reinstall. Your library is not touched</string>
     <string name="anilist_sync_group_conflict">Changed in both places, pick which one to keep</string>
     <string name="anilist_sync_conflict_row">In the app: %1$s. On AniList: %2$s.</string>
     <string name="anilist_sync_conflict_keep_app">Keep the app</string>
