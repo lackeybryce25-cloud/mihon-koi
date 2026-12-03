@@ -248,8 +248,8 @@
     <string name="anilist_sync_unmatched_no_source">Pick a default source in Settings, Nemo</string>
     <string name="anilist_sync_unmatched_not_found">Not found in the default source</string>
     <string name="anilist_sync_unmatched_search_failed">The search failed</string>
-    <string name="anime_watchlist">Anime watchlist</string>
-    <string name="label_watchlist">Watchlist</string>
+    <string name="anime_watchlist">Anime</string>
+    <string name="label_watchlist">Anime</string>
     <string name="action_edit_title">Edit title</string>
     <string name="action_find_covers">Find covers</string>
     <string name="cover_picker_hint">Covers from AniList, MyAnimeList and your sources. Tap one to use it for this title.</string>
@@ -258,7 +258,7 @@
     <string name="pref_nemo_auto_long_strip">Auto long strip</string>
     <string name="pref_nemo_auto_long_strip_summary">Read webtoons and manhwa as a long strip, found from their tags, their source or the shape of their pages. A reading mode you set for a title always wins.</string>
     <string name="reader_auto_long_strip_notice">Long strip turned on for this title</string>
-    <string name="pref_nemo_show_anime_summary">The Watchlist tab, streaming sites and sharing pages to the app. Still a work in progress.</string>
+    <string name="pref_nemo_show_anime_summary">The Anime tab, streaming sites and sharing pages to the app. Still a work in progress.</string>
     <string name="anime_watchlist_empty">Your AniList anime list is empty</string>
     <string name="anime_watchlist_error">Could not read your AniList anime list: %1$s</string>
     <string name="anime_watchlist_update_failed">Could not update AniList</string>

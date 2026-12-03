@@ -11,7 +11,7 @@ Changes made in this fork on top of Mihon. Upstream changes are in [CHANGELOG.md
 - Reading is sorted by last read and Planning by title after a sync, until you pick another sort.
 - Faster repeat AniList syncs that reuse the matches found last time and still search for titles that were not found (Settings, Nemo, Faster repeat syncs, on by default).
 - Planning, Completed and Dropped categories are left out of library updates (Settings, Nemo, on by default).
-- Anime watchlist in its own Watchlist tab below Browse, with cover art, links to streaming sites, a countdown to the next episode, a sort by airing time and a button to count the next episode as watched.
+- Anime tab below Browse, with cover art, links to streaming sites, a countdown to the next episode, a sort by airing time and a button to count the next episode as watched.
 - Your own streaming sites (Settings, Nemo, Streaming sites) that open as entered, with the show's title copied so you can paste it into the site's search.
 - Links saved for a single anime, and sharing a page from your browser or another app to Save to anime watchlist. Both are included in backups.
 - Automatic long strip reading for webtoons and manhwa, found from their tags, their source or the shape of their pages, with a short notice when it happens (Settings, Nemo, Auto long strip, on by default). A reading mode you set for a title always wins.

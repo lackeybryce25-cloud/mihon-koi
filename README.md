@@ -42,9 +42,9 @@ The app installs as `io.github.lackeybryce25cloud.mihonkoi`, separate from Mihon
 * Chapter list: a button in the reader menu opens any chapter without leaving the reader.
 * Dual page default: in the high quality renderer, landscape shows two pages side by side and portrait shows one.
 
-### Anime watchlist
+### Anime
 Hidden until you turn it on under Settings, Nemo, Show anime features, because it is still a work in progress.
-* The Watchlist tab sits below Browse. It shows your AniList anime with cover art, links to the sites that stream them and a countdown to each airing show's next episode. You can sort by airing time and tap a button to count the next episode as watched.
+* The Anime tab sits below Browse. It shows your AniList anime with cover art, links to the sites that stream them and a countdown to each airing show's next episode. You can sort by airing time and tap a button to count the next episode as watched.
 * Your own streaming sites open as you entered them, and the show's title is copied so you can paste it into the site's search. Links saved for a single show work the same way. Both are included in backups.
 * Share a page from your browser or another app to Save to anime watchlist, then pick which show it belongs to.
 
