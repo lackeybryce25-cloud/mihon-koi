@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.reader
 
 import android.content.Context
+import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.SavedStateHandle
@@ -21,6 +22,8 @@ import eu.kanade.domain.manga.interactor.SetMangaViewerFlags
 import eu.kanade.domain.manga.interactor.UpdateManga
 import eu.kanade.domain.manga.model.readerOrientation
 import eu.kanade.domain.manga.model.readingMode
+import eu.kanade.domain.nemo.LongStripDetector
+import eu.kanade.domain.nemo.NemoPreferences
 import eu.kanade.domain.source.interactor.GetIncognitoState
 import eu.kanade.domain.track.interactor.TrackChapter
 import eu.kanade.domain.track.service.TrackPreferences
@@ -73,6 +76,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import logcat.LogPriority
 import mihon.core.metro.AppCoroutineScope
 import mihon.data.cache.ChapterCache
@@ -127,6 +131,7 @@ class ReaderViewModel(
     private val coverCache: CoverCache,
     private val chapterCache: ChapterCache,
     private val downloadCache: DownloadCache,
+    private val nemoPreferences: NemoPreferences,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -368,7 +373,8 @@ class ReaderViewModel(
                 )
 
                 chapterList = loadChapterList()
-                loadChapter(loader!!, chapterList.first { chapterId == it.chapter.id })
+                val chapters = loadChapter(loader!!, chapterList.first { chapterId == it.chapter.id })
+                checkPageShape(chapters.currChapter)
             } catch (e: Throwable) {
                 if (e is CancellationException) {
                     throw e
@@ -826,8 +832,63 @@ class ReaderViewModel(
         val default = readerPreferences.defaultReadingMode.get()
         val readingMode = ReadingMode.fromPreference(manga?.readingMode?.toInt())
         return when {
+            resolveDefault && readingMode == ReadingMode.DEFAULT && usesAutoLongStrip() -> ReadingMode.WEBTOON.flagValue
             resolveDefault && readingMode == ReadingMode.DEFAULT -> default
             else -> manga?.readingMode?.toInt() ?: default
+        }
+    }
+
+    /**
+     * Whether the title gets long strip because its tags or source say it is one. Only a title without a mode of its
+     * own is judged, and a default mode that already scrolls is left alone.
+     */
+    fun usesAutoLongStrip(): Boolean {
+        val openManga = manga ?: return false
+        if (!nemoPreferences.autoLongStrip.get()) return false
+        if (ReadingMode.fromPreference(openManga.readingMode.toInt()) != ReadingMode.DEFAULT) return false
+        if (!ReadingMode.isPagerType(readerPreferences.defaultReadingMode.get())) return false
+
+        val sourceName = state.value.source?.name.orEmpty()
+        return LongStripDetector.isLongStrip(openManga.genre, sourceName)
+    }
+
+    /**
+     * Switches a paged title to long strip when its first pages are strip slices, for sources that don't tag their
+     * titles. The mode is saved to the title, so the check runs once.
+     */
+    private fun checkPageShape(chapter: ReaderChapter) {
+        val openManga = manga ?: return
+        if (!nemoPreferences.autoLongStrip.get()) return
+        if (ReadingMode.fromPreference(openManga.readingMode.toInt()) != ReadingMode.DEFAULT) return
+        if (!ReadingMode.isPagerType(getMangaReadingMode())) return
+
+        viewModelScope.launch(Dispatchers.IO) {
+            val pages = chapter.pages ?: return@launch
+            val firstShown = chapter.requestedPage.coerceIn(0, maxOf(pages.lastIndex, 0))
+            val stripShaped = pages.drop(firstShown).take(PAGES_TO_MEASURE).any { page ->
+                val loaded = withTimeoutOrNull(PAGE_LOAD_WAIT) {
+                    page.statusFlow.first { it == Page.State.Ready || it is Page.State.Error }
+                }
+                loaded == Page.State.Ready && isStripShaped(page)
+            }
+            // The user may have picked a mode while the pages loaded
+            val stillDefault = ReadingMode.fromPreference(manga?.readingMode?.toInt()) == ReadingMode.DEFAULT
+            if (stripShaped && stillDefault) {
+                setMangaReadingMode(ReadingMode.WEBTOON)
+                eventChannel.send(Event.SwitchedToLongStrip)
+            }
+        }
+    }
+
+    private fun isStripShaped(page: ReaderPage): Boolean {
+        val stream = page.stream ?: return false
+        val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        return try {
+            stream().use { BitmapFactory.decodeStream(it, null, options) }
+            LongStripDetector.isStripShaped(options.outWidth, options.outHeight)
+        } catch (e: Exception) {
+            logcat(LogPriority.WARN, e) { "Could not measure page ${page.number}" }
+            false
         }
     }
 
@@ -1121,6 +1182,7 @@ class ReaderViewModel(
 
     sealed interface Event {
         data object ReloadViewerChapters : Event
+        data object SwitchedToLongStrip : Event
         data object PageChanged : Event
         data class SetOrientation(val orientation: Int) : Event
         data class SetCoverResult(val result: SetAsCoverResult) : Event
@@ -1132,3 +1194,7 @@ class ReaderViewModel(
 }
 
 private val PROGRESS_SAVE_DELAY = 2.seconds
+
+private const val PAGES_TO_MEASURE = 3
+
+private val PAGE_LOAD_WAIT = 30.seconds

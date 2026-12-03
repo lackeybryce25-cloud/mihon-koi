@@ -420,6 +420,9 @@ class ReaderActivity : BaseActivity() {
                     is ReaderViewModel.Event.SetCoverResult -> {
                         onSetAsCoverResult(event.result)
                     }
+                    ReaderViewModel.Event.SwitchedToLongStrip -> {
+                        showLongStripNotice()
+                    }
                 }
             }
             .launchIn(lifecycleScope)
@@ -760,7 +763,9 @@ class ReaderActivity : BaseActivity() {
         prevViewer?.destroy()
         viewerFlow.value = newViewer
 
-        if (readerPreferences.showReadingMode.get()) {
+        if (viewModel.usesAutoLongStrip()) {
+            showLongStripNotice()
+        } else if (readerPreferences.showReadingMode.get()) {
             showReadingModeToast(viewModel.getMangaReadingMode())
         }
 
@@ -807,6 +812,11 @@ class ReaderActivity : BaseActivity() {
         assistUrl?.let {
             startActivityOrToast(it.toUri().toShareIntent(this, type = "text/plain"))
         }
+    }
+
+    private fun showLongStripNotice() {
+        readingModeToast?.cancel()
+        readingModeToast = toast(MR.strings.reader_auto_long_strip_notice)
     }
 
     private fun showReadingModeToast(mode: Int) {

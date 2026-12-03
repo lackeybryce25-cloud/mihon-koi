@@ -27,6 +27,9 @@ class NemoPreferences(
         false,
     )
 
+    /** Whether the reader picks long strip for titles that look made for it, unless the title has its own mode. */
+    val autoLongStrip: Preference<Boolean> = preferenceStore.getBoolean("pref_nemo_auto_long_strip", true)
+
     /** Sites the user added, as [StreamingSite.encode]. */
     val streamingSites: Preference<Set<String>> = preferenceStore.getStringSet("pref_nemo_streaming_sites", emptySet())
 

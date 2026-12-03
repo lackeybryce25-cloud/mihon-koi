@@ -52,6 +52,16 @@ data object SettingsNemoScreen : SearchableSettings {
                 ),
             ),
             Preference.PreferenceGroup(
+                title = stringResource(MR.strings.pref_category_reader),
+                preferenceItems = listOf(
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = nemoPreferences.autoLongStrip,
+                        title = stringResource(MR.strings.pref_nemo_auto_long_strip),
+                        subtitle = stringResource(MR.strings.pref_nemo_auto_long_strip_summary),
+                    ),
+                ),
+            ),
+            Preference.PreferenceGroup(
                 title = stringResource(MR.strings.anime_watchlist),
                 preferenceItems = listOf(
                     Preference.PreferenceItem.SwitchPreference(
