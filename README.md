@@ -59,6 +59,10 @@ Hidden until you turn it on under Settings, Nemo, Show anime features, because i
 * Save fork settings and Restore fork settings (Settings, Nemo) put your settings, streaming sites, hidden sites and theme choices in a file and bring them back after a reinstall. Your library is not touched and sign-ins are not included.
 * Debug log: what the fork features did is added to the file from Settings, Advanced, Dump crash logs, so a test run can be checked.
 
+### Notes, diary and year in review
+* Each manga has a Diary tab next to its notes, and each anime page has notes and a diary. Every diary entry keeps its date and the chapter or episode you had reached. They stay in the app, are included in backups and the fork settings file, and are never sent to AniList.
+* Statistics has a year in review for the current year: chapters read, episodes watched, time reading and watching, titles started and finished, longest streak, mean score and top genres, with a button to share it as an image. AniList does not keep progress per day, so episodes and watching time are estimated from the titles you started or finished that year.
+
 ### Look
 * The app is renamed Mihon Koi, with a clownfish logo, and the Nemo settings are marked with a fish. The fish with the character み is drawn as a shape in the colors of your theme on the More screen, in About and at start up, and a fish silhouette is the notification icon.
 * Aquatic, Clownfish and Glow have a koi pond with bubbles at the top of the Anime tab. Aquatic also drifts bubbles behind the fish on empty screens, Clownfish outlines cards and buttons in orange, and Glow gives them a neon glow.

@@ -42,6 +42,8 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Add Save fork settings and Restore fork settings (Settings → Nemo) to keep your fork settings in a file
 - Show chapters read per week, time read this week and reading streaks in Statistics
 - Add a Discover screen to the Anime tab with seasonal anime and trending manga from AniList, each with a button to add it to Planning
+- Add a diary to manga and anime pages that keeps the date and chapter or episode with each entry, and notes on anime pages
+- Add a year in review card to Statistics that you can share as an image
 - Decorate the Aquatic, Clownfish and Glow themes with a koi pond and bubbles on the Anime tab, bubbles on Aquatic empty screens, and outlines or a glow around cards and buttons
 - Hide a streaming site on one anime by long pressing it, and bring it back from Hidden sites; a site you added is hidden on an anime automatically once that anime has a saved link on the same site
 - Keep a hidden streaming site out of sight on the anime page, and bring hidden sites back by pressing and holding Where to watch

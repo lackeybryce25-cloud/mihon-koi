@@ -24,6 +24,9 @@ Changes made in this fork on top of Mihon. Upstream changes are in [CHANGELOG.md
 - Statistics shows chapters read per week for the last eight weeks, time read this week and your current and longest reading streaks, drawn in the theme's colors
 - Discover, opened from the Anime tab: seasonal anime with arrows to change season and trending manga from AniList, each with a button that adds it to Planning on AniList; added manga reaches your library at the next AniList library sync
 - Aquatic, Clownfish and Glow lean into their look: a koi pond with bubbles at the top of the Anime tab, bubbles behind the fish on Aquatic empty screens, an orange outline on Clownfish cards and buttons, and a neon glow on Glow cards and buttons (turned off with Theme decorations)
+- A diary for each manga and anime where you write entries that keep the date and the chapter or episode you had reached, kept in the app only and included in backups and the fork settings file; on a manga it is a Diary tab next to its notes
+- Notes for each anime on its page, kept in the app only
+- A year in review card in Statistics with chapters read, episodes watched, time reading and watching, titles started and finished, longest streak, mean score and top genres, which you can share as an image; AniList has no progress per day, so episodes and watching time are worked out from the titles you started or finished that year
 - A log line for what the fork features do (sync plan and results, category moves, anime saves, hidden sites, cover finder, Discover) is added to the log you get from Settings, Advanced, Dump crash logs
 - Automatic long strip reading for webtoons and manhwa, found from their tags, their source or the shape of their pages, with a short notice when it happens (Settings, Nemo, Auto long strip, on by default). A reading mode you set for a title always wins.
 - Chapter list in the reader menu to open any chapter without leaving the reader.
