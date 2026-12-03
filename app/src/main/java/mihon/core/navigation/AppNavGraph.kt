@@ -25,6 +25,7 @@ import eu.kanade.presentation.more.settings.screen.debug.BackupSchemaScreen
 import eu.kanade.presentation.more.settings.screen.debug.DebugInfoScreen
 import eu.kanade.presentation.more.settings.screen.debug.WorkerInfoScreen
 import eu.kanade.presentation.more.settings.screen.nemo.AnilistLibrarySyncScreen
+import eu.kanade.presentation.more.settings.screen.nemo.AnilistSyncSearchScreen
 import eu.kanade.presentation.more.settings.screen.nemo.SaveStreamingLinkScreen
 import eu.kanade.presentation.more.settings.screen.nemo.StreamingSitesScreen
 import eu.kanade.tachiyomi.ui.browse.extension.ExtensionFilterScreen
@@ -157,6 +158,9 @@ fun EntryProviderScope<NavKey>.appEntries() {
     }
     entry<AnilistLibrarySyncRoute> {
         AnilistLibrarySyncScreen()
+    }
+    entry<AnilistSyncSearchRoute> { route ->
+        AnilistSyncSearchScreen(route.mediaId, route.query)
     }
     entry<StreamingSitesRoute> {
         StreamingSitesScreen()

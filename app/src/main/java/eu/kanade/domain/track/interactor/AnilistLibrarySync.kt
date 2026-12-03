@@ -2,6 +2,7 @@ package eu.kanade.domain.track.interactor
 
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.manga.interactor.UpdateManga
+import eu.kanade.domain.manga.model.toSManga
 import eu.kanade.domain.track.model.AnilistListStatus
 import eu.kanade.domain.track.model.LibrarySyncChange
 import eu.kanade.domain.track.model.TitleMatcher
@@ -10,7 +11,6 @@ import eu.kanade.domain.track.service.TrackPreferences
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.data.track.anilist.AnilistListEntry
 import eu.kanade.tachiyomi.source.Source
-import eu.kanade.tachiyomi.source.model.SManga
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -27,6 +27,7 @@ import tachiyomi.domain.category.interactor.ReorderCategory
 import tachiyomi.domain.category.interactor.SetMangaCategories
 import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.domain.manga.interactor.GetLibraryManga
+import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.interactor.NetworkToLocalManga
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.track.interactor.GetTracksPerManga
@@ -45,6 +46,7 @@ class AnilistLibrarySync(
     private val trackerManager: TrackerManager,
     private val sourceManager: SourceManager,
     private val getLibraryManga: GetLibraryManga,
+    private val getManga: GetManga,
     private val getTracksPerManga: GetTracksPerManga,
     private val getCategories: GetCategories,
     private val createCategoryWithName: CreateCategoryWithName,
@@ -144,17 +146,11 @@ class AnilistLibrarySync(
         return changes
     }
 
-    /** Searches the default source for [query], for a title the automatic search could not match. */
-    suspend fun search(query: String): List<SManga> {
-        val source = defaultSource() ?: return emptyList()
-        return source.getSearchManga(1, query, source.getFilterList()).mangas
-    }
-
-    /** The change that adds [manga], which the user picked from a search, for [entry]. */
-    suspend fun pick(entry: AnilistListEntry, manga: SManga): LibrarySyncChange.Add? {
-        val source = defaultSource() ?: return null
+    /** The change that adds the manga [mangaId], which the user picked from a search, for [entry]. */
+    suspend fun pick(entry: AnilistListEntry, mangaId: Long): LibrarySyncChange.Add? {
+        val manga = getManga.await(mangaId) ?: return null
         val score = TitleMatcher.score(entry.titles, manga.title)
-        return LibrarySyncChange.Add(entry, source.id, manga, score, picked = true)
+        return LibrarySyncChange.Add(entry, manga.source, manga.toSManga(), score, picked = true)
     }
 
     private suspend fun defaultSource(): Source? {

@@ -37,7 +37,7 @@ sealed interface LibrarySyncChange {
     /** Whether it can be applied at all. */
     val applicable: Boolean get() = true
 
-    /** Adds a manga found in the default source. */
+    /** Adds a manga found in a source. */
     data class Add(
         val entry: AnilistListEntry,
         val sourceId: Long,
