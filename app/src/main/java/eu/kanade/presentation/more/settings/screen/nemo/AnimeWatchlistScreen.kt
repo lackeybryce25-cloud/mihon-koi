@@ -47,6 +47,7 @@ import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.data.track.anilist.Anilist
 import eu.kanade.tachiyomi.data.track.anilist.AnilistAnimeEntry
+import eu.kanade.tachiyomi.util.system.copyToClipboard
 import eu.kanade.tachiyomi.util.system.openInBrowser
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.CancellationException
@@ -142,7 +143,11 @@ fun AnimeWatchlistScreen() {
                         savedLinks = savedLinks,
                         contentPadding = contentPadding,
                         onEditLinks = { editing = it },
-                        onOpen = { context.openInBrowser(it) },
+                        onOpen = { address, title ->
+                            // Most sites can't be opened at a show, so the title is ready to paste into their search
+                            context.copyToClipboard(title, title)
+                            context.openInBrowser(address)
+                        },
                         onNextEpisode = viewModel::markNextEpisodeWatched,
                     )
                 }
@@ -158,7 +163,7 @@ private fun Watchlist(
     savedLinks: List<SavedStreamingLink>,
     contentPadding: PaddingValues,
     onEditLinks: (AnilistAnimeEntry) -> Unit,
-    onOpen: (String) -> Unit,
+    onOpen: (address: String, title: String) -> Unit,
     onNextEpisode: (AnilistAnimeEntry) -> Unit,
 ) {
     val byStatus = entries.groupBy { it.status }
@@ -181,7 +186,7 @@ private fun Watchlist(
                     entry = entry,
                     sites = sites,
                     savedLinks = savedLinks.filter { it.mediaId == entry.mediaId },
-                    onOpen = onOpen,
+                    onOpen = { address -> onOpen(address, entry.title) },
                     onEditLinks = { onEditLinks(entry) },
                     onNextEpisode = { onNextEpisode(entry) },
                 )
@@ -256,8 +261,8 @@ private fun AnimeRow(
                 }
                 sites.forEach { site ->
                     AssistChip(
-                        onClick = { onOpen(site.searchFor(entry.title)) },
-                        label = { Text(stringResource(MR.strings.streaming_site_search, site.name)) },
+                        onClick = { onOpen(site.address) },
+                        label = { Text(site.name) },
                     )
                 }
             }

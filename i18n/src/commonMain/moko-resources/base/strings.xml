@@ -258,13 +258,12 @@
     <string name="anime_status_completed">Completed</string>
     <string name="anime_status_dropped">Dropped</string>
     <string name="streaming_sites">Streaming sites</string>
-    <string name="streaming_sites_summary">Sites you watch on, searched from the anime watchlist</string>
+    <string name="streaming_sites_summary">Sites you watch on, opened from the anime watchlist</string>
     <string name="streaming_sites_empty">No sites yet. Add the ones you watch on.</string>
     <string name="streaming_site_add">Add site</string>
     <string name="streaming_site_name">Site name</string>
     <string name="streaming_site_address">Site address</string>
-    <string name="streaming_site_address_hint">For example https://www.crunchyroll.com. The title is searched for on that site through a web search. If the site has its own search address, put {title} where the title goes instead, for example https://example.com/search?q={title}</string>
-    <string name="streaming_site_search">Search %1$s</string>
+    <string name="streaming_site_address_hint">For example https://www.crunchyroll.com. It opens as entered, with the show\'s title copied so you can paste it into the site\'s search.</string>
     <string name="streaming_links_yours">Your links for %1$s</string>
     <string name="streaming_link_address">Page address</string>
     <string name="pref_nemo_summary">Two-way tracker sync, AniList library, anime, streaming links</string>

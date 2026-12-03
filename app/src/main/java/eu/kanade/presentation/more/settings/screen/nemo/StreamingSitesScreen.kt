@@ -31,6 +31,7 @@ import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.domain.nemo.NemoPreferences
 import eu.kanade.domain.nemo.StreamingSite
+import eu.kanade.domain.nemo.isWebAddress
 import eu.kanade.presentation.components.AppBar
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -119,7 +120,7 @@ private fun AddSiteDialog(
 ) {
     var name by remember { mutableStateOf("") }
     var address by remember { mutableStateOf("") }
-    val valid = name.isNotBlank() && StreamingSite.isValidAddress(address)
+    val valid = name.isNotBlank() && isWebAddress(address)
 
     AlertDialog(
         onDismissRequest = onDismissRequest,
