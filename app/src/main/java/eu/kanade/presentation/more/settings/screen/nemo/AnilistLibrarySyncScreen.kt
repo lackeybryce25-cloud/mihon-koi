@@ -14,6 +14,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -107,6 +108,7 @@ fun AnilistLibrarySyncScreen() {
                     state = current,
                     contentPadding = contentPadding,
                     onToggle = viewModel::toggle,
+                    onResolve = viewModel::resolve,
                     onSearch = { navigator.push(AnilistSyncSearchRoute(it.entry.track.remote_id, it.title)) },
                     onApply = viewModel::apply,
                 )
@@ -133,6 +135,7 @@ private fun Preview(
     state: AnilistLibrarySyncViewModel.State.Preview,
     contentPadding: PaddingValues,
     onToggle: (String) -> Unit,
+    onResolve: (LibrarySyncChange.Conflict, keepInApp: Boolean) -> Unit,
     onSearch: (LibrarySyncChange.Unmatched) -> Unit,
     onApply: () -> Unit,
 ) {
@@ -157,6 +160,10 @@ private fun Preview(
                 )
             }
             items(changes, key = { it.key }) { change ->
+                if (change is LibrarySyncChange.Conflict) {
+                    ConflictRow(change = change, onResolve = onResolve)
+                    return@items
+                }
                 val searchable = change as? LibrarySyncChange.Unmatched
                 ChangeRow(
                     change = change,
@@ -170,6 +177,33 @@ private fun Preview(
                         }
                     },
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ConflictRow(
+    change: LibrarySyncChange.Conflict,
+    onResolve: (LibrarySyncChange.Conflict, keepInApp: Boolean) -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Text(text = change.title, style = MaterialTheme.typography.bodyMedium)
+        Text(
+            text = stringResource(
+                MR.strings.anilist_sync_conflict_row,
+                change.inApp.categoryName,
+                change.onAnilist.categoryName,
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onClick = { onResolve(change, true) }) {
+                Text(stringResource(MR.strings.anilist_sync_conflict_keep_app))
+            }
+            TextButton(onClick = { onResolve(change, false) }) {
+                Text(stringResource(MR.strings.anilist_sync_conflict_use_anilist))
             }
         }
     }
@@ -219,6 +253,7 @@ private fun LibrarySyncChange.detail(): String? = when (this) {
         to.categoryName,
     )
     is LibrarySyncChange.Push -> stringResource(MR.strings.anilist_sync_move_row, from.categoryName, to.categoryName)
+    is LibrarySyncChange.Conflict -> null
     is LibrarySyncChange.Remove -> null
     is LibrarySyncChange.Unmatched -> stringResource(
         when (reason) {
@@ -230,6 +265,7 @@ private fun LibrarySyncChange.detail(): String? = when (this) {
 }
 
 private enum class PreviewGroup(val titleRes: StringResource) {
+    Conflict(MR.strings.anilist_sync_group_conflict),
     Add(MR.strings.anilist_sync_group_add),
     Review(MR.strings.anilist_sync_group_review),
     Link(MR.strings.anilist_sync_group_link),
@@ -242,6 +278,7 @@ private enum class PreviewGroup(val titleRes: StringResource) {
 private fun LibrarySyncChange.group(): PreviewGroup = when (this) {
     is LibrarySyncChange.Add -> if (picked || score >= TitleMatcher.CONFIDENT) PreviewGroup.Add else PreviewGroup.Review
     is LibrarySyncChange.Link -> PreviewGroup.Link
+    is LibrarySyncChange.Conflict -> PreviewGroup.Conflict
     is LibrarySyncChange.Move -> PreviewGroup.Move
     is LibrarySyncChange.Push -> PreviewGroup.Push
     is LibrarySyncChange.Remove -> PreviewGroup.Remove
@@ -289,6 +326,16 @@ class AnilistLibrarySyncViewModel(
         if (current !is State.Preview) return@update current
         val selected = if (key in current.selected) current.selected - key else current.selected + key
         current.copy(selected = selected)
+    }
+
+    /** Replaces the [conflict] with the side the user kept, ticked so it is applied. */
+    fun resolve(conflict: LibrarySyncChange.Conflict, keepInApp: Boolean) = state.update { current ->
+        if (current !is State.Preview) return@update current
+        val resolved = if (keepInApp) conflict.keepInApp() else conflict.keepOnAnilist()
+        current.copy(
+            changes = current.changes.map { if (it.key == conflict.key) resolved else it },
+            selected = current.selected + resolved.key,
+        )
     }
 
     /** Swaps the unmatched entry [mediaId] for the manga [mangaId] the user picked from a search. */

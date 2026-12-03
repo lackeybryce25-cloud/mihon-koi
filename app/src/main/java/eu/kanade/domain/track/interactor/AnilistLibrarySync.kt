@@ -127,7 +127,18 @@ class AnilistLibrarySync(
                 // Only the app moved it since the last sync.
                 local != null && lastSynced != null && remote == lastSynced && entryLibraryId != null ->
                     changes += LibrarySyncChange.Push(libraryManga.id, track, entryLibraryId, lastSynced, local)
-                // AniList changed, or both did, and AniList wins.
+                // Both moved since the last sync, so neither is overwritten until the user picks.
+                local != null && lastSynced != null && local != lastSynced && remote != lastSynced &&
+                    entryLibraryId != null ->
+                    changes += LibrarySyncChange.Conflict(
+                        mangaId = libraryManga.id,
+                        track = track,
+                        entry = entry,
+                        libraryId = entryLibraryId,
+                        inApp = local,
+                        onAnilist = remote,
+                    )
+                // AniList changed, so it wins.
                 else -> changes += LibrarySyncChange.Move(libraryManga.id, track, entry, local, remote)
             }
         }
@@ -283,7 +294,7 @@ class AnilistLibrarySync(
                         )
                         synced.remove(change.mangaId)
                     }
-                    is LibrarySyncChange.Unmatched -> Unit
+                    is LibrarySyncChange.Conflict, is LibrarySyncChange.Unmatched -> Unit
                 }
                 koiLog { "AniList sync applied ${change::class.simpleName}: ${change.title}" }
             } catch (e: CancellationException) {

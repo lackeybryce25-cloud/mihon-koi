@@ -234,6 +234,10 @@
     <string name="anilist_sync_done">%1$d changes applied</string>
     <string name="anilist_sync_done_failed">%1$d changes failed, check the log</string>
     <string name="anilist_sync_error">Could not read your AniList list: %1$s</string>
+    <string name="anilist_sync_group_conflict">Changed in both places, pick which one to keep</string>
+    <string name="anilist_sync_conflict_row">In the app: %1$s. On AniList: %2$s.</string>
+    <string name="anilist_sync_conflict_keep_app">Keep the app</string>
+    <string name="anilist_sync_conflict_use_anilist">Use AniList</string>
     <string name="anilist_sync_group_add">Add to library</string>
     <string name="anilist_sync_group_review">Possible matches, check before adding</string>
     <string name="anilist_sync_group_link">Track titles already in your library</string>

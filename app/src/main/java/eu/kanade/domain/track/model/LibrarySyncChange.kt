@@ -88,6 +88,27 @@ sealed interface LibrarySyncChange {
         override val title get() = track.title
     }
 
+    /** The status changed in the app and on AniList since the last sync, so the user picks the one that stays. */
+    data class Conflict(
+        val mangaId: Long,
+        val track: Track,
+        val entry: AnilistListEntry,
+        val libraryId: Long,
+        val inApp: AnilistListStatus,
+        val onAnilist: AnilistListStatus,
+    ) : LibrarySyncChange {
+        override val key = "conflict:$mangaId"
+        override val title get() = entry.track.title
+        override val selectedByDefault get() = false
+
+        // Nothing is applied until the user has picked a side
+        override val applicable get() = false
+
+        fun keepInApp() = Push(mangaId, track, libraryId, from = onAnilist, to = inApp)
+
+        fun keepOnAnilist() = Move(mangaId, track, entry, from = inApp, to = onAnilist)
+    }
+
     /** Moves a manga that is no longer on the AniList list to the Removed category. */
     data class Remove(
         val mangaId: Long,
