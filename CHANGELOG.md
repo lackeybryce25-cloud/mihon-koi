@@ -32,7 +32,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Support zooming in and out in the reader with Ctrl + mouse wheel ([@AntsyLich](https://github.com/AntsyLich))
 - Scroll or turn pages on their own in the reader, at a set speed, from controls in the reader menu (Settings → Reader → Auto scroll) ([@Guzmazow](https://github.com/Guzmazow), [@AntsyLich](https://github.com/AntsyLich)) ([#2291](https://github.com/mihonapp/mihon/pull/2291))
 - Mark chapters as read when a tracker reports more progress than the app has (Settings → Nemo → Two-way tracker sync)
-- Add a Nemo section to settings that holds the extra features of this fork
+- Add a Nemo section to settings, marked with a fish, that holds the extra features of this fork
 - Add a manual AniList library sync (Settings → Nemo): preview and apply changes that mirror your AniList list statuses as library categories (kept in the order Reading, Planning, Paused, Completed, Dropped), set a default source for new titles, search that source yourself for titles with no match, and send categories you moved back to AniList
 - Add an anime watchlist, in its own Watchlist tab below Browse, that lists your AniList anime with their cover art, links to the sites AniList says stream them, a countdown to each airing show's next episode with an option to sort by it, and a button to count the next episode as watched
 - Add your own streaming sites (Settings → Nemo → Streaming sites) that the anime watchlist opens as entered, with the show's title copied so you can paste it into the site's search, and links you can save for a single anime; both are included in backups

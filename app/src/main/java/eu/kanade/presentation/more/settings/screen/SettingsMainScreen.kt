@@ -33,6 +33,8 @@ import mihon.core.navigation.AboutRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.Navigator
 import mihon.core.navigation.SettingsSearchRoute
+import mihon.icons.custommaterialsymbols.CustomMaterialSymbols
+import mihon.icons.custommaterialsymbols.rounded.Fish
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.ChromeReaderMode
 import mihon.icons.materialsymbols.rounded.Code
@@ -41,7 +43,6 @@ import mihon.icons.materialsymbols.rounded.Download
 import mihon.icons.materialsymbols.rounded.Explore
 import mihon.icons.materialsymbols.rounded.Info
 import mihon.icons.materialsymbols.rounded.Palette
-import mihon.icons.materialsymbols.rounded.RocketLaunch
 import mihon.icons.materialsymbols.rounded.Search
 import mihon.icons.materialsymbols.rounded.Security
 import mihon.icons.materialsymbols.rounded.Storage
@@ -208,7 +209,7 @@ data object SettingsMainScreen : NavKey {
         Item(
             titleRes = MR.strings.pref_category_nemo,
             subtitleRes = MR.strings.pref_nemo_summary,
-            icon = MaterialSymbols.Rounded.RocketLaunch,
+            icon = CustomMaterialSymbols.Rounded.Fish,
             screen = SettingsNemoScreen,
         ),
         Item(
