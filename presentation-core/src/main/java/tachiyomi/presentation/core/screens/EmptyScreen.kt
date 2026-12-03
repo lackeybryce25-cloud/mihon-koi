@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -27,6 +28,9 @@ import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.secondaryItemAlpha
 import kotlin.random.Random
+
+/** Faces a theme shows on empty screens in place of the usual ones, or null for the usual ones. */
+val LocalEmptyScreenFaces = staticCompositionLocalOf<List<String>?> { null }
 
 data class EmptyScreenAction(
     val stringRes: StringResource,
@@ -53,7 +57,8 @@ fun EmptyScreen(
     modifier: Modifier = Modifier,
     actions: List<EmptyScreenAction>? = null,
 ) {
-    val face = remember { getRandomErrorFace() }
+    val faces = LocalEmptyScreenFaces.current ?: ErrorFaces
+    val face = remember(faces) { faces[Random.nextInt(faces.size)] }
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -112,7 +117,3 @@ private val ErrorFaces = listOf(
     " ˙ᯅ˙)",
     "(¬_¬)",
 )
-
-private fun getRandomErrorFace(): String {
-    return ErrorFaces[Random.nextInt(ErrorFaces.size)]
-}

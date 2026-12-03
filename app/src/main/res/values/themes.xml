@@ -483,6 +483,105 @@
         <item name="colorSurfaceContainerLowest">@color/tidalwave_surfaceContainerLowest</item>
     </style>
 
+    <!--== Aquatic Theme ==-->
+    <style name="Theme.Tachiyomi.Aquatic">
+        <!-- Theme Colors -->
+        <item name="colorPrimary">@color/aquatic_primary</item>
+        <item name="colorOnPrimary">@color/aquatic_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/aquatic_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/aquatic_onPrimaryContainer</item>
+        <item name="colorPrimaryInverse">@color/aquatic_inversePrimary</item>
+        <item name="colorSecondary">@color/aquatic_secondary</item>
+        <item name="colorOnSecondary">@color/aquatic_onSecondary</item>
+        <item name="colorSecondaryContainer">@color/aquatic_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/aquatic_onSecondaryContainer</item>
+        <item name="colorTertiary">@color/aquatic_tertiary</item>
+        <item name="colorOnTertiary">@color/aquatic_onTertiary</item>
+        <item name="colorTertiaryContainer">@color/aquatic_tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/aquatic_onTertiaryContainer</item>
+        <item name="android:colorBackground">@color/aquatic_background</item>
+        <item name="colorOnBackground">@color/aquatic_onBackground</item>
+        <item name="colorSurface">@color/aquatic_surface</item>
+        <item name="colorOnSurface">@color/aquatic_onSurface</item>
+        <item name="colorSurfaceVariant">@color/aquatic_surfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/aquatic_onSurfaceVariant</item>
+        <item name="elevationOverlayColor">@color/aquatic_surfaceTint</item>
+        <item name="colorSurfaceInverse">@color/aquatic_inverseSurface</item>
+        <item name="colorOnSurfaceInverse">@color/aquatic_inverseOnSurface</item>
+        <item name="colorOutline">@color/aquatic_outline</item>
+        <item name="colorSurfaceContainer">@color/aquatic_surfaceContainer</item>
+        <item name="colorSurfaceContainerHigh">@color/aquatic_surfaceContainerHigh</item>
+        <item name="colorSurfaceContainerHighest">@color/aquatic_surfaceContainerHighest</item>
+        <item name="colorSurfaceContainerLow">@color/aquatic_surfaceContainerLow</item>
+        <item name="colorSurfaceContainerLowest">@color/aquatic_surfaceContainerLowest</item>
+    </style>
+
+    <!--== Clownfish Theme ==-->
+    <style name="Theme.Tachiyomi.Clownfish">
+        <!-- Theme Colors -->
+        <item name="colorPrimary">@color/clownfish_primary</item>
+        <item name="colorOnPrimary">@color/clownfish_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/clownfish_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/clownfish_onPrimaryContainer</item>
+        <item name="colorPrimaryInverse">@color/clownfish_inversePrimary</item>
+        <item name="colorSecondary">@color/clownfish_secondary</item>
+        <item name="colorOnSecondary">@color/clownfish_onSecondary</item>
+        <item name="colorSecondaryContainer">@color/clownfish_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/clownfish_onSecondaryContainer</item>
+        <item name="colorTertiary">@color/clownfish_tertiary</item>
+        <item name="colorOnTertiary">@color/clownfish_onTertiary</item>
+        <item name="colorTertiaryContainer">@color/clownfish_tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/clownfish_onTertiaryContainer</item>
+        <item name="android:colorBackground">@color/clownfish_background</item>
+        <item name="colorOnBackground">@color/clownfish_onBackground</item>
+        <item name="colorSurface">@color/clownfish_surface</item>
+        <item name="colorOnSurface">@color/clownfish_onSurface</item>
+        <item name="colorSurfaceVariant">@color/clownfish_surfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/clownfish_onSurfaceVariant</item>
+        <item name="elevationOverlayColor">@color/clownfish_surfaceTint</item>
+        <item name="colorSurfaceInverse">@color/clownfish_inverseSurface</item>
+        <item name="colorOnSurfaceInverse">@color/clownfish_inverseOnSurface</item>
+        <item name="colorOutline">@color/clownfish_outline</item>
+        <item name="colorSurfaceContainer">@color/clownfish_surfaceContainer</item>
+        <item name="colorSurfaceContainerHigh">@color/clownfish_surfaceContainerHigh</item>
+        <item name="colorSurfaceContainerHighest">@color/clownfish_surfaceContainerHighest</item>
+        <item name="colorSurfaceContainerLow">@color/clownfish_surfaceContainerLow</item>
+        <item name="colorSurfaceContainerLowest">@color/clownfish_surfaceContainerLowest</item>
+    </style>
+
+    <!--== Glow Theme ==-->
+    <style name="Theme.Tachiyomi.Glow">
+        <!-- Theme Colors -->
+        <item name="colorPrimary">@color/glow_primary</item>
+        <item name="colorOnPrimary">@color/glow_onPrimary</item>
+        <item name="colorPrimaryContainer">@color/glow_primaryContainer</item>
+        <item name="colorOnPrimaryContainer">@color/glow_onPrimaryContainer</item>
+        <item name="colorPrimaryInverse">@color/glow_inversePrimary</item>
+        <item name="colorSecondary">@color/glow_secondary</item>
+        <item name="colorOnSecondary">@color/glow_onSecondary</item>
+        <item name="colorSecondaryContainer">@color/glow_secondaryContainer</item>
+        <item name="colorOnSecondaryContainer">@color/glow_onSecondaryContainer</item>
+        <item name="colorTertiary">@color/glow_tertiary</item>
+        <item name="colorOnTertiary">@color/glow_onTertiary</item>
+        <item name="colorTertiaryContainer">@color/glow_tertiaryContainer</item>
+        <item name="colorOnTertiaryContainer">@color/glow_onTertiaryContainer</item>
+        <item name="android:colorBackground">@color/glow_background</item>
+        <item name="colorOnBackground">@color/glow_onBackground</item>
+        <item name="colorSurface">@color/glow_surface</item>
+        <item name="colorOnSurface">@color/glow_onSurface</item>
+        <item name="colorSurfaceVariant">@color/glow_surfaceVariant</item>
+        <item name="colorOnSurfaceVariant">@color/glow_onSurfaceVariant</item>
+        <item name="elevationOverlayColor">@color/glow_surfaceTint</item>
+        <item name="colorSurfaceInverse">@color/glow_inverseSurface</item>
+        <item name="colorOnSurfaceInverse">@color/glow_inverseOnSurface</item>
+        <item name="colorOutline">@color/glow_outline</item>
+        <item name="colorSurfaceContainer">@color/glow_surfaceContainer</item>
+        <item name="colorSurfaceContainerHigh">@color/glow_surfaceContainerHigh</item>
+        <item name="colorSurfaceContainerHighest">@color/glow_surfaceContainerHighest</item>
+        <item name="colorSurfaceContainerLow">@color/glow_surfaceContainerLow</item>
+        <item name="colorSurfaceContainerLowest">@color/glow_surfaceContainerLowest</item>
+    </style>
+
     <!--== Nord Theme ==-->
     <style name="Theme.Tachiyomi.Nord">
         <!-- Theme Colors -->

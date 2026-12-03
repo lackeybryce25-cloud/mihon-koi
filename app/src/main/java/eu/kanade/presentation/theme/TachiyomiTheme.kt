@@ -5,11 +5,15 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import eu.kanade.domain.ui.model.AppTheme
+import eu.kanade.presentation.theme.colorscheme.AquaticColorScheme
 import eu.kanade.presentation.theme.colorscheme.BaseColorScheme
 import eu.kanade.presentation.theme.colorscheme.CatppuccinColorScheme
+import eu.kanade.presentation.theme.colorscheme.ClownfishColorScheme
+import eu.kanade.presentation.theme.colorscheme.GlowColorScheme
 import eu.kanade.presentation.theme.colorscheme.GreenAppleColorScheme
 import eu.kanade.presentation.theme.colorscheme.LavenderColorScheme
 import eu.kanade.presentation.theme.colorscheme.MidnightDuskColorScheme
@@ -25,6 +29,7 @@ import eu.kanade.presentation.theme.colorscheme.TokyoNightColorScheme
 import eu.kanade.presentation.theme.colorscheme.YinYangColorScheme
 import eu.kanade.presentation.theme.colorscheme.YotsubaColorScheme
 import mihon.app.di.appGraph
+import tachiyomi.presentation.core.screens.LocalEmptyScreenFaces
 
 @Composable
 fun TachiyomiTheme(
@@ -65,9 +70,23 @@ private fun BaseTachiyomiTheme(
                 isAmoled = isAmoled,
             )
         },
-        content = content,
-    )
+    ) {
+        CompositionLocalProvider(
+            LocalEmptyScreenFaces provides GlowFaces.takeIf { appTheme == AppTheme.GLOW },
+            content = content,
+        )
+    }
 }
+
+/** Calm dot-eyed faces for the Glow theme's empty screens. */
+private val GlowFaces = listOf(
+    "(・_・)",
+    "(・o・)",
+    "(・-・)",
+    "(・ω・)",
+    "(・ᴗ・)",
+    "(｡・_・｡)",
+)
 
 private fun getThemeColorScheme(
     context: Context,
@@ -102,4 +121,7 @@ private val colorSchemes: Map<AppTheme, BaseColorScheme> = mapOf(
     AppTheme.TIDAL_WAVE to TidalWaveColorScheme,
     AppTheme.YINYANG to YinYangColorScheme,
     AppTheme.YOTSUBA to YotsubaColorScheme,
+    AppTheme.AQUATIC to AquaticColorScheme,
+    AppTheme.CLOWNFISH to ClownfishColorScheme,
+    AppTheme.GLOW to GlowColorScheme,
 )

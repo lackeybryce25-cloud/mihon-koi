@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Colors for Glow theme, a pale glow-in-the-dark green with soft cream
+-->
+<resources>
+    <color name="glow_primary">#4F6B12</color>
+    <color name="glow_onPrimary">#FFFFFF</color>
+    <color name="glow_primaryContainer">#DDF5A8</color>
+    <color name="glow_onPrimaryContainer">#152000</color>
+    <color name="glow_inversePrimary">#C9F27B</color>
+    <color name="glow_secondary">#4F6B12</color>
+    <color name="glow_onSecondary">#FFFFFF</color>
+    <color name="glow_secondaryContainer">#E4EFC8</color>
+    <color name="glow_onSecondaryContainer">#171F07</color>
+    <color name="glow_tertiary">#7A6430</color>
+    <color name="glow_onTertiary">#FFFFFF</color>
+    <color name="glow_tertiaryContainer">#F8E7BC</color>
+    <color name="glow_onTertiaryContainer">#261A00</color>
+    <color name="glow_background">#FCF9EF</color>
+    <color name="glow_onBackground">#1B1C16</color>
+    <color name="glow_surface">#FCF9EF</color>
+    <color name="glow_onSurface">#1B1C16</color>
+    <color name="glow_surfaceVariant">#F1EEDF</color>
+    <color name="glow_onSurfaceVariant">#46483C</color>
+    <color name="glow_surfaceTint">#4F6B12</color>
+    <color name="glow_inverseSurface">#30312A</color>
+    <color name="glow_inverseOnSurface">#F3F1E6</color>
+    <color name="glow_outline">#76786B</color>
+    <color name="glow_surfaceContainerLowest">#FFFFFF</color>
+    <color name="glow_surfaceContainerLow">#F7F4E7</color>
+    <color name="glow_surfaceContainer">#F1EEDF</color>
+    <color name="glow_surfaceContainerHigh">#EBE8D9</color>
+    <color name="glow_surfaceContainerHighest">#E5E2D3</color>
+</resources>

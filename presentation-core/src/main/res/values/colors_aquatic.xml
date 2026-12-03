@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Colors for Aquatic theme, the sea blues and teals of the Mihon Koi logo
+-->
+<resources>
+    <color name="aquatic_primary">#00658F</color>
+    <color name="aquatic_onPrimary">#FFFFFF</color>
+    <color name="aquatic_primaryContainer">#C7E7FF</color>
+    <color name="aquatic_onPrimaryContainer">#001E2E</color>
+    <color name="aquatic_inversePrimary">#7CD0FF</color>
+    <color name="aquatic_secondary">#00658F</color>
+    <color name="aquatic_onSecondary">#FFFFFF</color>
+    <color name="aquatic_secondaryContainer">#A8F2E5</color>
+    <color name="aquatic_onSecondaryContainer">#00201C</color>
+    <color name="aquatic_tertiary">#006B5F</color>
+    <color name="aquatic_onTertiary">#FFFFFF</color>
+    <color name="aquatic_tertiaryContainer">#A8F2E5</color>
+    <color name="aquatic_onTertiaryContainer">#00201C</color>
+    <color name="aquatic_background">#F6FBFF</color>
+    <color name="aquatic_onBackground">#0B1D2A</color>
+    <color name="aquatic_surface">#F6FBFF</color>
+    <color name="aquatic_onSurface">#0B1D2A</color>
+    <color name="aquatic_surfaceVariant">#E2EEF7</color>
+    <color name="aquatic_onSurfaceVariant">#41505B</color>
+    <color name="aquatic_surfaceTint">#00658F</color>
+    <color name="aquatic_inverseSurface">#203240</color>
+    <color name="aquatic_inverseOnSurface">#EAF4FC</color>
+    <color name="aquatic_outline">#71808B</color>
+    <color name="aquatic_surfaceContainerLowest">#FFFFFF</color>
+    <color name="aquatic_surfaceContainerLow">#EEF6FC</color>
+    <color name="aquatic_surfaceContainer">#E2EEF7</color>
+    <color name="aquatic_surfaceContainerHigh">#D9E8F2</color>
+    <color name="aquatic_surfaceContainerHighest">#D1E2EE</color>
+</resources>

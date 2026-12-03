@@ -45,6 +45,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Rename titles in your library from the manga screen menu (Edit title); the new name stays when the source updates
 - Find covers for a library title from AniList, MyAnimeList and your sources and pick the one to use (tap the cover, then edit, then Find covers)
 - Rename the app to Mihon Koi with a new clownfish logo; your downloads, backups and saved pages stay in the same folder
+- Add Aquatic, Clownfish and Glow themes (Settings → Appearance); Glow uses a pale glow-in-the-dark green and cream with calm little faces on empty screens
 - Anime features are hidden until you turn them on (Settings → Nemo → Show anime features), since they are still a work in progress
 
 ### Changed

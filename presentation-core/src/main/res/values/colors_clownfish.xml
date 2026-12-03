@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ Colors for Clownfish theme, the orange, white and deep blue of the Mihon Koi logo
+-->
+<resources>
+    <color name="clownfish_primary">#A04600</color>
+    <color name="clownfish_onPrimary">#FFFFFF</color>
+    <color name="clownfish_primaryContainer">#FFDBC8</color>
+    <color name="clownfish_onPrimaryContainer">#341100</color>
+    <color name="clownfish_inversePrimary">#FFB37A</color>
+    <color name="clownfish_secondary">#A04600</color>
+    <color name="clownfish_onSecondary">#FFFFFF</color>
+    <color name="clownfish_secondaryContainer">#D6E6FF</color>
+    <color name="clownfish_onSecondaryContainer">#001C3A</color>
+    <color name="clownfish_tertiary">#0B57A4</color>
+    <color name="clownfish_onTertiary">#FFFFFF</color>
+    <color name="clownfish_tertiaryContainer">#D6E6FF</color>
+    <color name="clownfish_onTertiaryContainer">#001C3A</color>
+    <color name="clownfish_background">#FFFBF8</color>
+    <color name="clownfish_onBackground">#1F1A17</color>
+    <color name="clownfish_surface">#FFFBF8</color>
+    <color name="clownfish_onSurface">#1F1A17</color>
+    <color name="clownfish_surfaceVariant">#F6ECE6</color>
+    <color name="clownfish_onSurfaceVariant">#52443C</color>
+    <color name="clownfish_surfaceTint">#A04600</color>
+    <color name="clownfish_inverseSurface">#352F2B</color>
+    <color name="clownfish_inverseOnSurface">#FBEEE8</color>
+    <color name="clownfish_outline">#85736A</color>
+    <color name="clownfish_surfaceContainerLowest">#FFFFFF</color>
+    <color name="clownfish_surfaceContainerLow">#FCF2ED</color>
+    <color name="clownfish_surfaceContainer">#F6ECE6</color>
+    <color name="clownfish_surfaceContainerHigh">#F0E6E0</color>
+    <color name="clownfish_surfaceContainerHighest">#EAE0DA</color>
+</resources>
