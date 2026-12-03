@@ -4,10 +4,13 @@ import android.content.Context
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.presentation.theme.colorscheme.AquaticColorScheme
 import eu.kanade.presentation.theme.colorscheme.BaseColorScheme
@@ -29,6 +32,8 @@ import eu.kanade.presentation.theme.colorscheme.TokyoNightColorScheme
 import eu.kanade.presentation.theme.colorscheme.YinYangColorScheme
 import eu.kanade.presentation.theme.colorscheme.YotsubaColorScheme
 import mihon.app.di.appGraph
+import tachiyomi.presentation.core.components.LocalThemeAccent
+import tachiyomi.presentation.core.components.ThemeAccent
 import tachiyomi.presentation.core.screens.LocalEmptyScreenArt
 import tachiyomi.presentation.core.screens.LocalEmptyScreenFaces
 import tachiyomi.presentation.core.screens.LocalLoadingArt
@@ -78,13 +83,28 @@ private fun BaseTachiyomiTheme(
         // Kept across recompositions so providing new art doesn't recompose everything below
         val emptyArt = remember(appTheme, decorations) { emptyScreenArt(appTheme).takeIf { decorations } }
         val loadingArt = remember(appTheme, decorations) { loadingArt(appTheme).takeIf { decorations } }
+        val decoratedTheme = appTheme.takeIf { decorations && it in fishThemes }
+        val primary = MaterialTheme.colorScheme.primary
+        val accent = remember(decoratedTheme, primary) { themeAccent(decoratedTheme, primary) }
         CompositionLocalProvider(
             LocalEmptyScreenFaces provides GlowFaces.takeIf { decorations && appTheme == AppTheme.GLOW },
             LocalEmptyScreenArt provides emptyArt,
             LocalLoadingArt provides loadingArt,
+            LocalDecoratedTheme provides decoratedTheme,
+            LocalThemeAccent provides accent,
             content = content,
         )
     }
+}
+
+private val fishThemes = setOf(AppTheme.AQUATIC, AppTheme.CLOWNFISH, AppTheme.GLOW)
+
+/** The outline each fish theme puts around cards and buttons, and the glow Glow adds to it. */
+private fun themeAccent(appTheme: AppTheme?, primary: Color): ThemeAccent? = when (appTheme) {
+    AppTheme.AQUATIC -> ThemeAccent(color = primary.copy(alpha = 0.35f), width = 1.dp)
+    AppTheme.CLOWNFISH -> ThemeAccent(color = ClownfishOrange, width = 1.5.dp)
+    AppTheme.GLOW -> ThemeAccent(color = primary.copy(alpha = 0.7f), width = 1.dp, glow = primary)
+    else -> null
 }
 
 /** Calm dot-eyed faces for the Glow theme's empty screens. */

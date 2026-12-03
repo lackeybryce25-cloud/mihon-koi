@@ -1,0 +1,260 @@
+package eu.kanade.presentation.theme
+
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import eu.kanade.domain.ui.model.AppTheme
+import eu.kanade.presentation.more.FishLogo
+import kotlin.math.PI
+import kotlin.math.sin
+
+/** The fish theme being decorated, or null when the theme has no scenery or decorations are turned off. */
+val LocalDecoratedTheme = staticCompositionLocalOf<AppTheme?> { null }
+
+private val PondHeight = 84.dp
+private val PondCorner = 24.dp
+private val EdgeHeight = 10.dp
+
+private const val BUBBLE_RISE_MILLIS = 14_000
+private const val POND_LAP_MILLIS = 36_000
+
+/** Where a bubble starts across the width, how big it is, how many times it rises per cycle and when it starts. */
+private data class Bubble(val x: Float, val radius: Dp, val rises: Int, val phase: Float)
+
+// The rises are whole numbers so every bubble is back where it started when the cycle restarts
+private val Bubbles = listOf(
+    Bubble(x = 0.06f, radius = 3.dp, rises = 1, phase = 0.00f),
+    Bubble(x = 0.17f, radius = 5.dp, rises = 2, phase = 0.35f),
+    Bubble(x = 0.29f, radius = 2.dp, rises = 1, phase = 0.60f),
+    Bubble(x = 0.41f, radius = 4.dp, rises = 1, phase = 0.15f),
+    Bubble(x = 0.53f, radius = 6.dp, rises = 2, phase = 0.80f),
+    Bubble(x = 0.64f, radius = 3.dp, rises = 1, phase = 0.45f),
+    Bubble(x = 0.76f, radius = 4.dp, rises = 2, phase = 0.10f),
+    Bubble(x = 0.88f, radius = 2.dp, rises = 1, phase = 0.70f),
+    Bubble(x = 0.95f, radius = 5.dp, rises = 1, phase = 0.25f),
+)
+
+/** Bubbles drifting up and fading as they go, drawn in [color]. */
+@Composable
+fun BubbleField(modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary) {
+    val transition = rememberInfiniteTransition(label = "bubbles")
+    val cycle = transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(durationMillis = BUBBLE_RISE_MILLIS, easing = LinearEasing)),
+        label = "rise",
+    )
+
+    // The cycle is only read while drawing, so the bubbles move without recomposing anything
+    Canvas(modifier = modifier) {
+        Bubbles.forEach { bubble ->
+            val rise = (cycle.value * bubble.rises + bubble.phase) % 1f
+            val sway = sin((rise + bubble.phase) * 2.0 * PI).toFloat() * SWAY.toPx()
+            val center = Offset(size.width * bubble.x + sway, size.height * (1f - rise))
+            val fade = 1f - rise * rise
+            drawCircle(color.copy(alpha = FILL_ALPHA * fade), bubble.radius.toPx(), center)
+            drawCircle(
+                color = color.copy(alpha = RIM_ALPHA * fade),
+                radius = bubble.radius.toPx(),
+                center = center,
+                style = Stroke(width = 1.dp.toPx()),
+            )
+        }
+    }
+}
+
+private val SWAY = 6.dp
+private const val FILL_ALPHA = 0.14f
+private const val RIM_ALPHA = 0.45f
+
+private data class Koi(
+    val body: Color,
+    val stripes: Color,
+    val eye: Color,
+    val width: Dp,
+    val top: Dp,
+    val laps: Int,
+    val phase: Float,
+    val rightward: Boolean,
+)
+
+private val KoiOrange = Color(0xFFFF8A3D)
+private val KoiGold = Color(0xFFFFC857)
+private val KoiInk = Color(0xFF222222)
+
+@Composable
+private fun koiFor(appTheme: AppTheme): List<Koi> {
+    val colors = MaterialTheme.colorScheme
+    return remember(appTheme, colors.primary, colors.tertiary) {
+        when (appTheme) {
+            AppTheme.GLOW -> listOf(
+                Koi(colors.primary, colors.tertiary, KoiInk, 44.dp, 10.dp, laps = 1, phase = 0.00f, rightward = true),
+                Koi(colors.tertiary, colors.primary, KoiInk, 34.dp, 42.dp, laps = 2, phase = 0.50f, rightward = false),
+                Koi(colors.primary, colors.tertiary, KoiInk, 28.dp, 26.dp, laps = 1, phase = 0.70f, rightward = false),
+            )
+            AppTheme.CLOWNFISH -> listOf(
+                Koi(KoiOrange, Color.White, Color.White, 44.dp, 10.dp, laps = 1, phase = 0.00f, rightward = true),
+                Koi(Color.White, KoiOrange, KoiInk, 34.dp, 42.dp, laps = 2, phase = 0.50f, rightward = false),
+                Koi(KoiGold, Color.White, KoiInk, 28.dp, 26.dp, laps = 1, phase = 0.70f, rightward = false),
+            )
+            else -> listOf(
+                Koi(KoiOrange, Color.White, Color.White, 44.dp, 10.dp, laps = 1, phase = 0.00f, rightward = true),
+                Koi(Color.White, KoiOrange, KoiInk, 34.dp, 42.dp, laps = 2, phase = 0.50f, rightward = false),
+                Koi(KoiGold, Color.White, KoiInk, 28.dp, 26.dp, laps = 1, phase = 0.70f, rightward = false),
+            )
+        }
+    }
+}
+
+/**
+ * A pond for the top of the Anime tab, with koi swimming and bubbles rising, in the colors of the current theme.
+ * It shows nothing when the theme has no scenery or decorations are turned off.
+ */
+@Composable
+fun KoiPond(modifier: Modifier = Modifier) {
+    val appTheme = LocalDecoratedTheme.current ?: return
+    val colors = MaterialTheme.colorScheme
+    val koi = koiFor(appTheme)
+    val transition = rememberInfiniteTransition(label = "koi")
+    val lap = transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(durationMillis = POND_LAP_MILLIS, easing = LinearEasing)),
+        label = "lap",
+    )
+
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(PondHeight)
+            .clip(RoundedCornerShape(bottomStart = PondCorner, bottomEnd = PondCorner))
+            .background(Brush.verticalGradient(listOf(colors.primaryContainer, colors.surface))),
+    ) {
+        val widthPx = with(LocalDensity.current) { maxWidth.toPx() }
+
+        BubbleField(modifier = Modifier.fillMaxSize())
+        koi.forEach { fish ->
+            FishLogo(
+                modifier = Modifier
+                    .padding(top = fish.top)
+                    .width(fish.width)
+                    .then(if (appTheme == AppTheme.GLOW) Modifier.glowBehind(colors.primary) else Modifier)
+                    .graphicsLayer {
+                        val travel = widthPx + size.width
+                        val progress = (lap.value * fish.laps + fish.phase) % 1f
+                        val along = if (fish.rightward) progress else 1f - progress
+                        translationX = along * travel - size.width
+                        scaleX = if (fish.rightward) 1f else -1f
+                    },
+                bodyColor = fish.body,
+                markColor = fish.eye,
+                showMark = false,
+                stripeColor = fish.stripes,
+            )
+        }
+        PondEdge(appTheme, modifier = Modifier.align(Alignment.BottomCenter))
+    }
+}
+
+private fun Modifier.glowBehind(color: Color): Modifier = drawBehind {
+    val radius = size.maxDimension
+    drawCircle(
+        brush = Brush.radialGradient(listOf(color.copy(alpha = GLOW_ALPHA), Color.Transparent), radius = radius),
+        radius = radius,
+    )
+}
+
+private const val GLOW_ALPHA = 0.35f
+
+/** The water's edge: waves for Aquatic, clownfish stripes for Clownfish and a glowing line for Glow. */
+@Composable
+private fun PondEdge(appTheme: AppTheme, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val primary = colors.primary
+    Canvas(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(EdgeHeight),
+    ) {
+        when (appTheme) {
+            AppTheme.CLOWNFISH -> {
+                val band = STRIPE_BAND.toPx()
+                var left = 0f
+                var orange = true
+                while (left < size.width) {
+                    drawRect(
+                        color = if (orange) KoiOrange else Color.White,
+                        topLeft = Offset(left, size.height * 0.4f),
+                        size = Size(band, size.height * 0.6f),
+                    )
+                    left += band
+                    orange = !orange
+                }
+            }
+            AppTheme.GLOW -> {
+                drawRect(
+                    brush = Brush.verticalGradient(listOf(Color.Transparent, primary.copy(alpha = 0.35f))),
+                    size = size,
+                )
+                drawRect(
+                    color = primary,
+                    topLeft = Offset(0f, size.height - 2.dp.toPx()),
+                    size = Size(size.width, 2.dp.toPx()),
+                )
+            }
+            else -> {
+                val wave = Path()
+                val amplitude = size.height * 0.3f
+                wave.moveTo(0f, size.height / 2f)
+                var x = 0f
+                while (x <= size.width) {
+                    wave.lineTo(x, size.height / 2f + sin(x / WAVE_LENGTH.toPx() * 2.0 * PI).toFloat() * amplitude)
+                    x += 4.dp.toPx()
+                }
+                drawPath(wave, primary.copy(alpha = 0.6f), style = Stroke(width = 2.dp.toPx()))
+            }
+        }
+    }
+}
+
+private val STRIPE_BAND = 14.dp
+private val WAVE_LENGTH = 36.dp
+
+/** Bubbles rising behind a resting fish, for the empty screens of the Aquatic theme. */
+@Composable
+fun BubblyFish(fish: @Composable () -> Unit) {
+    Box(modifier = Modifier.width(96.dp).height(132.dp), contentAlignment = Alignment.BottomCenter) {
+        BubbleField(modifier = Modifier.fillMaxSize())
+        fish()
+    }
+}

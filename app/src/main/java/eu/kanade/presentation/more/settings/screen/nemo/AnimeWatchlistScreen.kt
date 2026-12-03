@@ -59,6 +59,7 @@ import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.AppBarTitle
 import eu.kanade.presentation.components.SearchToolbar
 import eu.kanade.presentation.more.FishLogo
+import eu.kanade.presentation.theme.KoiPond
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.data.track.anilist.Anilist
 import eu.kanade.tachiyomi.data.track.anilist.AnilistAnimeEntry
@@ -273,6 +274,8 @@ private fun AnimeContent(
     }
 
     Column(modifier = Modifier.padding(top = contentPadding.calculateTopPadding())) {
+        KoiPond()
+
         PrimaryScrollableTabRow(
             selectedTabIndex = selectedTab,
             edgePadding = 0.dp,

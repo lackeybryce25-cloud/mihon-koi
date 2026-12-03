@@ -19,12 +19,15 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.presentation.more.FishLogo
 
-private val ClownfishOrange = Color(0xFFFF7A1A)
+internal val ClownfishOrange = Color(0xFFFF7A1A)
 
 /** A resting fish in the colors of [appTheme], or null when the theme has no fish. */
 fun emptyScreenArt(appTheme: AppTheme): (@Composable () -> Unit)? {
     return when (appTheme) {
-        AppTheme.AQUATIC, AppTheme.CLOWNFISH -> {
+        AppTheme.AQUATIC -> {
+            { BubblyFish { ThemedFish(appTheme, modifier = Modifier.width(96.dp).alpha(0.6f)) } }
+        }
+        AppTheme.CLOWNFISH -> {
             { ThemedFish(appTheme, modifier = Modifier.width(96.dp).alpha(0.6f)) }
         }
         else -> null

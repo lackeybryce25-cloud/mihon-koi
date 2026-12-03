@@ -33,7 +33,8 @@ fun LazyItemScope.SectionCard(
             .padding(
                 horizontal = MaterialTheme.padding.medium,
                 vertical = MaterialTheme.padding.small,
-            ),
+            )
+            .themeAccent(MaterialTheme.shapes.extraLarge),
         shape = MaterialTheme.shapes.extraLarge,
     ) {
         Column(modifier = Modifier.padding(MaterialTheme.padding.medium)) {
