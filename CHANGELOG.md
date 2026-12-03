@@ -41,6 +41,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Share a page from your browser or another app to "Save to anime watchlist" to save it as a link for one of your shows
 - Read webtoons and manhwa as a long strip automatically, found from their tags, their source or the shape of their pages, with a short notice when it happens; a reading mode you set for a title always wins (Settings → Nemo → Auto long strip, on by default)
 - Show two pages side by side in landscape and one page in portrait by default in the high quality renderer (Dual page view → When wide)
+- Open any chapter from a chapter list in the reader menu, without leaving the reader
 - Anime features are hidden until you turn them on (Settings → Nemo → Show anime features), since they are still a work in progress
 
 ### Changed

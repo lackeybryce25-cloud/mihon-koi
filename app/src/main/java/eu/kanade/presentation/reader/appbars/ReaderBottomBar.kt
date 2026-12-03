@@ -14,6 +14,7 @@ import mihon.icons.custommaterialsymbols.CustomMaterialSymbols
 import mihon.icons.custommaterialsymbols.rounded.CropOff
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Crop
+import mihon.icons.materialsymbols.rounded.FormatListNumbered
 import mihon.icons.materialsymbols.rounded.Settings
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
@@ -27,6 +28,7 @@ fun ReaderBottomBar(
     cropEnabled: Boolean,
     onClickCropBorder: () -> Unit,
     onClickSettings: () -> Unit,
+    onClickChapterList: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -35,6 +37,13 @@ fun ReaderBottomBar(
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        IconButton(onClick = onClickChapterList) {
+            Icon(
+                imageVector = MaterialSymbols.Rounded.FormatListNumbered,
+                contentDescription = stringResource(MR.strings.chapters),
+            )
+        }
+
         IconButton(onClick = onClickReadingMode) {
             Icon(
                 imageVector = readingMode.icon,

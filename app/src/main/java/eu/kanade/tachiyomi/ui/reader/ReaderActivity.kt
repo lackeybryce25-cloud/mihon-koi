@@ -71,6 +71,7 @@ import dev.zacsweers.metro.Inject
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.presentation.reader.DisplayRefreshHost
 import eu.kanade.presentation.reader.OrientationSelectDialog
+import eu.kanade.presentation.reader.ReaderChapterListDialog
 import eu.kanade.presentation.reader.ReaderContentOverlay
 import eu.kanade.presentation.reader.ReaderNavigationOverlay
 import eu.kanade.presentation.reader.ReaderNavigationOverlayState
@@ -342,6 +343,17 @@ class ReaderActivity : BaseActivity() {
                             menuToggleToast?.cancel()
                             menuToggleToast = toast(stringRes)
                         },
+                    )
+                }
+                is ReaderViewModel.Dialog.ChapterList -> {
+                    ReaderChapterListDialog(
+                        chapters = viewModel.getReaderChapters(),
+                        currentChapterId = state.currentChapter?.chapter?.id,
+                        onClickChapter = { chapter ->
+                            onDismissRequest()
+                            lifecycleScope.launch { viewModel.loadChapterFromList(chapter.chapter.id) }
+                        },
+                        onDismissRequest = onDismissRequest,
                     )
                 }
                 is ReaderViewModel.Dialog.PageActions -> {
@@ -731,6 +743,7 @@ class ReaderActivity : BaseActivity() {
                 menuToggleToast = toast(if (enabled) MR.strings.on else MR.strings.off)
             },
             onClickSettings = viewModel::openSettingsDialog,
+            onClickChapterList = viewModel::openChapterListDialog,
         )
     }
 

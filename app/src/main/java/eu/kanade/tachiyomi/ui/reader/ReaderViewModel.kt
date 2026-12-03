@@ -997,6 +997,22 @@ class ReaderViewModel(
         mutableState.update { it.copy(dialog = Dialog.Settings) }
     }
 
+    fun openChapterListDialog() {
+        mutableState.update { it.copy(dialog = Dialog.ChapterList) }
+    }
+
+    /** The chapters the reader can open, in reading order. */
+    fun getReaderChapters(): List<ReaderChapter> {
+        return if (::chapterList.isInitialized) chapterList else emptyList()
+    }
+
+    /** Opens the chapter [chapterId], picked from the chapter list, where it was last left. */
+    suspend fun loadChapterFromList(chapterId: Long) {
+        val chapter = getReaderChapters().firstOrNull { it.chapter.id == chapterId } ?: return
+        if (chapter == getCurrentChapter()) return
+        loadAdjacent(chapter)
+    }
+
     fun closeDialog() {
         mutableState.update { it.copy(dialog = null) }
     }
@@ -1177,6 +1193,7 @@ class ReaderViewModel(
         data object Settings : Dialog
         data object ReadingModeSelect : Dialog
         data object OrientationModeSelect : Dialog
+        data object ChapterList : Dialog
         data class PageActions(val page: ReaderPage) : Dialog
     }
 
