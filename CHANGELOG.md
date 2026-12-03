@@ -49,6 +49,8 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Anime features are hidden until you turn them on (Settings → Nemo → Show anime features), since they are still a work in progress
 
 ### Changed
+- Install as its own app, Mihon Koi, next to Mihon instead of replacing it; restore a backup to bring your library across
+- Turn off the in-app update check, since it only knew about Mihon's releases
 - Use a new decoder for images Android can't decode itself, like AVIF, JPEG XL and HEIF, and support JPEG 2000 images ([@wwww-wwww](https://github.com/wwww-wwww)) ([#3786](https://github.com/mihonapp/mihon/pull/3786))
 - Keep online chapters cached for a day instead of up to a size limit ([@AntsyLich](https://github.com/AntsyLich))
 - Apply the reader's grayscale and inverted colors to pages only, not to transition, loading and error pages ([@AntsyLich](https://github.com/AntsyLich))
