@@ -14,6 +14,7 @@ import eu.kanade.tachiyomi.data.backup.create.BackupCreator
 import eu.kanade.tachiyomi.data.backup.create.BackupOptions
 import eu.kanade.tachiyomi.data.backup.restore.BackupRestoreWorker
 import eu.kanade.tachiyomi.data.backup.restore.RestoreOptions
+import eu.kanade.tachiyomi.data.nemo.NewEpisodeWorker
 import eu.kanade.tachiyomi.util.system.launchOrToast
 import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.tachiyomi.util.system.workManager
@@ -88,6 +89,17 @@ data object SettingsNemoScreen : SearchableSettings {
                         preference = nemoPreferences.showAnime,
                         title = stringResource(MR.strings.pref_nemo_show_anime),
                         subtitle = stringResource(MR.strings.pref_nemo_show_anime_summary),
+                    ),
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = nemoPreferences.episodeAlerts,
+                        title = stringResource(MR.strings.pref_nemo_episode_alerts),
+                        subtitle = stringResource(MR.strings.pref_nemo_episode_alerts_summary),
+                        visible = showAnime,
+                        onValueChanged = {
+                            // The new value is only stored once this returns, so the task is set up from it
+                            NewEpisodeWorker.setupTask(context, enabled = it)
+                            true
+                        },
                     ),
                     Preference.PreferenceItem.TextPreference(
                         title = stringResource(MR.strings.streaming_sites),

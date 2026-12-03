@@ -16,6 +16,15 @@ class NemoPreferences(
     /** Anime features are still being built, so they stay out of the way until the user asks for them. */
     val showAnime: Preference<Boolean> = preferenceStore.getBoolean("pref_nemo_show_anime", false)
 
+    /** Whether a notification comes when a show being watched airs its next episode. */
+    val episodeAlerts: Preference<Boolean> = preferenceStore.getBoolean("pref_nemo_episode_alerts", true)
+
+    /** The episodes the last check expected, so the next check knows which ones aired. Not part of backups. */
+    val episodeSnapshot: Preference<Set<String>> = preferenceStore.getStringSet(
+        Preference.appStateKey("pref_nemo_episode_snapshot"),
+        emptySet(),
+    )
+
     /** Whether library updates leave out the categories of AniList statuses with nothing left to wait for. */
     val skipFinishedInUpdates: Preference<Boolean> = preferenceStore.getBoolean(
         "pref_nemo_skip_finished_in_updates",
