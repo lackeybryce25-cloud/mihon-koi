@@ -49,6 +49,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Press and hold the app icon for shortcuts to Continue reading and to the Anime tab
 - Show a Based on Mihon line with its version in About, linking to the Mihon project
 - Draw the fish with the Japanese character み as a sharp shape in the colors of the current theme on the More and About screens, so it no longer clashes with other themes
+- Use the fish with the Japanese character み, sharp at any size, as the start up logo
 - Reset a library title to its source from Edit title: the source's own title comes back and a custom cover is removed so the source's cover shows again
 - Find covers for a library title from AniList, MyAnimeList and your sources and pick the one to use (tap the cover, then edit, then Find covers)
 - Rename the app to Mihon Koi with a new clownfish logo; your downloads, backups and saved pages stay in the same folder
