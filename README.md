@@ -21,6 +21,8 @@ This fork is built for one person's use. It is not affiliated with the Mihon pro
 
 Debug builds come from GitHub Actions. Open the latest run of [Build debug APK](https://github.com/lackeybryce25-cloud/nemohon/actions/workflows/build_debug_apk.yml) on the `nemo-features` branch and download the `nemohon-debug-apks` artifact.
 
+The app installs as `io.github.lackeybryce25cloud.mihonkoi`, separate from Mihon. To move over from another build, make a backup there and restore it here. There is no in-app update check, so install new builds by hand.
+
 ## What this fork adds
 
 <div align="left">
