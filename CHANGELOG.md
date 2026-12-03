@@ -60,7 +60,6 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Use the fish with the Japanese character み, sharp at any size, as the start up logo
 - Use a fish silhouette as the small notification icon
 - Give the Aquatic and Clownfish themes a fish on empty screens and a swimming fish while loading, and keep calm faces in Glow, with a Theme decorations switch in Appearance to turn it off. The reader is never decorated
-- Show a small fish beside the Anime title
 - Reset a library title to its source from Edit title: the source's own title comes back and a custom cover is removed so the source's cover shows again
 - Find covers for a library title from AniList, MyAnimeList and your sources and pick the one to use (tap the cover, then edit, then Find covers)
 - Rename the app to Mihon Koi with a new clownfish logo; your downloads, backups and saved pages stay in the same folder
