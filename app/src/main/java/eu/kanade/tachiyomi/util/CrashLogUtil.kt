@@ -19,6 +19,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.offsetAt
 import kotlinx.datetime.toLocalDateTime
+import tachiyomi.core.common.util.system.KOI_LOG_TAG
 import kotlin.time.Clock
 
 @Inject
@@ -39,7 +40,9 @@ class CrashLogUtil(
             exception?.let { file.appendText("$it\n\n") }
 
             val logPriority = if (networkPreferences.verboseLogging.get()) "V" else "E"
-            Runtime.getRuntime().exec("logcat *:$logPriority -d -v year -v zone -f ${file.absolutePath}").waitFor()
+            Runtime.getRuntime()
+                .exec("logcat *:$logPriority $KOI_LOG_TAG:I -d -v year -v zone -f ${file.absolutePath}")
+                .waitFor()
 
             val uri = file.getUriCompat(context)
             withContext(Dispatchers.Main) { context.startActivityOrToast(uri.toShareIntent(context, "text/plain")) }

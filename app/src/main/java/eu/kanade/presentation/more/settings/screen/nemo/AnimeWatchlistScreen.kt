@@ -84,6 +84,7 @@ import mihon.icons.materialsymbols.rounded.FilterList
 import mihon.icons.materialsymbols.rounded.Refresh
 import mihon.icons.materialsymbols.rounded.Schedule
 import tachiyomi.core.common.preference.toggle
+import tachiyomi.core.common.util.system.koiLog
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.FastScrollLazyVerticalGrid
@@ -522,6 +523,7 @@ class AnimeWatchlistViewModel(
 
     fun setChipChoice(choice: ChipChoice) {
         nemoPreferences.chipChoices.set(nemoPreferences.chipChoices.get().withChipChoice(choice))
+        koiLog { "Streaming chip for anime ${choice.mediaId} on ${choice.address}: hidden=${choice.hidden}" }
     }
 
     fun saveLink(link: SavedStreamingLink) {
@@ -573,6 +575,10 @@ class AnimeWatchlistViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 anilist.updateAnimeEntry(updated)
+                koiLog {
+                    "Saved ${updated.title} on AniList: status ${updated.status}, " +
+                        "episodes ${updated.progress}, score ${updated.score}"
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

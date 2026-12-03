@@ -4,6 +4,7 @@ import dev.zacsweers.metro.Inject
 import eu.kanade.domain.track.model.AnilistListStatus
 import eu.kanade.domain.track.service.TrackPreferences
 import eu.kanade.tachiyomi.data.track.TrackerManager
+import tachiyomi.core.common.util.system.koiLog
 import tachiyomi.domain.category.interactor.CreateCategoryWithName
 import tachiyomi.domain.category.interactor.GetCategories
 import tachiyomi.domain.category.interactor.ReorderCategory
@@ -45,6 +46,7 @@ class MoveToStatusCategory(
         if (updated.toSet() == current.toSet()) return
 
         setMangaCategories.await(track.mangaId, updated)
+        koiLog { "Status category: manga ${track.mangaId} moved to ${status.categoryName}" }
         rememberStatus(track.mangaId, status)
         orderCategories()
     }

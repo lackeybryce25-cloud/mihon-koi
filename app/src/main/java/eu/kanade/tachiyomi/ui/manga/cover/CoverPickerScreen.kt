@@ -64,6 +64,7 @@ import mihon.domain.manga.model.toDomainManga
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import tachiyomi.core.common.i18n.stringResource
+import tachiyomi.core.common.util.system.koiLog
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.interactor.NetworkToLocalManga
@@ -280,6 +281,7 @@ class CoverPickerViewModel(
                 logcat(LogPriority.WARN, e) { "Could not search $origin for covers" }
                 emptyList()
             }
+            koiLog { "Cover finder: $origin gave ${covers.size} covers" }
             state.update { current ->
                 current.copy(
                     covers = (current.covers + covers).distinctBy { it.url },

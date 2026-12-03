@@ -21,6 +21,7 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import logcat.LogPriority
 import mihon.domain.manga.model.toDomainManga
+import tachiyomi.core.common.util.system.koiLog
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.category.interactor.CreateCategoryWithName
 import tachiyomi.domain.category.interactor.DeleteCategory
@@ -155,6 +156,10 @@ class AnilistLibrarySync(
         changes += untrackedChanges
 
         writeFoundMatches(untrackedChanges.filterIsInstance<LibrarySyncChange.Add>().map(FoundMatch::of))
+        koiLog {
+            val counts = changes.groupingBy { it::class.simpleName }.eachCount()
+            "AniList sync plan: ${entries.size} on AniList, ${library.size} in library, changes $counts"
+        }
         return changes
     }
 
@@ -280,6 +285,7 @@ class AnilistLibrarySync(
                     }
                     is LibrarySyncChange.Unmatched -> Unit
                 }
+                koiLog { "AniList sync applied ${change::class.simpleName}: ${change.title}" }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
