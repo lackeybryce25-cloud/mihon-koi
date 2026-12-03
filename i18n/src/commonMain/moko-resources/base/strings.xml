@@ -1211,6 +1211,15 @@
     <string name="widget_nothing_reading">Nothing to continue</string>
     <string name="widget_airing_row">%1$s, episode %2$d, %3$s</string>
     <string name="widget_description">Airing soon, continue reading and your reading streak</string>
+    <string name="pref_nemo_living_pond">Living pond</string>
+    <string name="pref_nemo_living_pond_summary">A pond above the library. In Reading each title is a fish you can tap, drag and feed; the other categories get an aquarium</string>
+    <string name="pref_nemo_pond_eggs">Your own pond easter eggs</string>
+    <string name="pref_nemo_pond_eggs_summary">Pairs like \"berserk = flames, frieren = halo\". Names: %s. Write none to clear them</string>
+    <string name="pref_category_pond">Library pond</string>
+    <string name="pond_collapse">Hide the pond</string>
+    <string name="pond_expand">Show the pond</string>
+    <string name="pond_collapsed">Pond</string>
+    <string name="pond_more_fish">+%1$d more</string>
     <string name="pref_nemo_offline_companion">Offline companion</string>
     <string name="pref_nemo_offline_companion_summary">Once a day on Wi-Fi, download the next unread chapters of what you are reading</string>
     <string name="pref_nemo_offline_chapter_count">Chapters to keep ready for each title</string>

@@ -9,11 +9,13 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -33,6 +35,7 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.domain.ui.model.AppTheme
@@ -44,11 +47,11 @@ import kotlin.math.sin
 val LocalDecoratedTheme = staticCompositionLocalOf<AppTheme?> { null }
 
 private val PondHeight = 84.dp
-private val PondCorner = 24.dp
+internal val PondCorner = 24.dp
 private val EdgeHeight = 10.dp
 
 private const val BUBBLE_RISE_MILLIS = 14_000
-private const val POND_LAP_MILLIS = 36_000
+internal const val POND_LAP_MILLIS = 36_000
 
 /** Where a bubble starts across the width, how big it is, how many times it rises per cycle and when it starts. */
 private data class Bubble(val x: Float, val radius: Dp, val rises: Int, val phase: Float)
@@ -99,7 +102,7 @@ private val SWAY = 6.dp
 private const val FILL_ALPHA = 0.14f
 private const val RIM_ALPHA = 0.45f
 
-private data class Koi(
+internal data class Koi(
     val body: Color,
     val stripes: Color,
     val eye: Color,
@@ -112,12 +115,12 @@ private data class Koi(
     val face: String? = null,
 )
 
-private val KoiOrange = Color(0xFFFF8A3D)
-private val KoiGold = Color(0xFFFFC857)
-private val KoiInk = Color(0xFF222222)
+internal val KoiOrange = Color(0xFFFF8A3D)
+internal val KoiGold = Color(0xFFFFC857)
+internal val KoiInk = Color(0xFF222222)
 
 @Composable
-private fun koiFor(appTheme: AppTheme): List<Koi> {
+internal fun koiFor(appTheme: AppTheme): List<Koi> {
     val colors = MaterialTheme.colorScheme
     return remember(appTheme, colors.primary, colors.tertiary) {
         when (appTheme) {
@@ -140,13 +143,22 @@ private fun koiFor(appTheme: AppTheme): List<Koi> {
     }
 }
 
+/** A title one of the koi carries as a label, in the colors of its cover when they are known. */
+data class PondLabel(val title: String, val body: Color? = null, val stripes: Color? = null)
+
 /**
- * A pond for the top of the Anime tab, with koi swimming and bubbles rising, in the colors of the current theme.
- * It shows nothing when the theme has no scenery or decorations are turned off.
+ * A pond with koi swimming and bubbles rising, in the colors of the current theme. The first koi carry [labels],
+ * and [waterTint] colors the water. It shows nothing when [appTheme] is null, which by default is when the theme has
+ * no scenery or decorations are turned off.
  */
 @Composable
-fun KoiPond(modifier: Modifier = Modifier) {
-    val appTheme = LocalDecoratedTheme.current ?: return
+fun KoiPond(
+    modifier: Modifier = Modifier,
+    labels: List<PondLabel> = emptyList(),
+    waterTint: Color? = null,
+    appTheme: AppTheme? = LocalDecoratedTheme.current,
+) {
+    if (appTheme == null) return
     val colors = MaterialTheme.colorScheme
     val koi = koiFor(appTheme)
     val transition = rememberInfiniteTransition(label = "koi")
@@ -166,44 +178,65 @@ fun KoiPond(modifier: Modifier = Modifier) {
     ) {
         val widthPx = with(LocalDensity.current) { maxWidth.toPx() }
 
+        if (waterTint != null) Box(modifier = Modifier.fillMaxSize().background(waterTint))
         BubbleField(modifier = Modifier.fillMaxSize())
-        koi.forEach { fish ->
-            val swim = Modifier
-                .padding(top = fish.top)
-                .then(if (appTheme == AppTheme.GLOW) Modifier.glowBehind(colors.primary) else Modifier)
-                .graphicsLayer {
-                    val travel = widthPx + size.width
-                    val progress = (lap.value * fish.laps + fish.phase) % 1f
-                    val along = if (fish.rightward) progress else 1f - progress
-                    translationX = along * travel - size.width
+        koi.forEachIndexed { index, fish ->
+            val label = labels.getOrNull(index)
+            val body = label?.body ?: fish.body
+            val stripes = label?.stripes ?: fish.stripes
+            Column(
+                modifier = Modifier
+                    .padding(top = fish.top)
+                    .graphicsLayer {
+                        val travel = widthPx + size.width
+                        val progress = (lap.value * fish.laps + fish.phase) % 1f
+                        val along = if (fish.rightward) progress else 1f - progress
+                        translationX = along * travel - size.width
+                    },
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                val look = Modifier
+                    .then(if (appTheme == AppTheme.GLOW) Modifier.glowBehind(colors.primary) else Modifier)
                     // The fish is drawn facing left, and the faces look the same both ways
-                    if (fish.face == null) scaleX = if (fish.rightward) -1f else 1f
+                    .graphicsLayer { if (fish.face == null && fish.rightward) scaleX = -1f }
+                if (fish.face != null) {
+                    Text(
+                        text = fish.face,
+                        modifier = look,
+                        color = body,
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontSize = with(LocalDensity.current) { fish.width.toSp() * FACE_SIZE_RATIO },
+                            shadow = Shadow(color = colors.primary, blurRadius = FACE_GLOW_BLUR),
+                        ),
+                    )
+                } else {
+                    FishLogo(
+                        modifier = look.width(fish.width),
+                        bodyColor = body,
+                        markColor = fish.eye,
+                        showMark = false,
+                        stripeColor = stripes,
+                    )
                 }
-            if (fish.face != null) {
-                Text(
-                    text = fish.face,
-                    modifier = swim,
-                    color = fish.body,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontSize = with(LocalDensity.current) { fish.width.toSp() * FACE_SIZE_RATIO },
-                        shadow = Shadow(color = colors.primary, blurRadius = FACE_GLOW_BLUR),
-                    ),
-                )
-            } else {
-                FishLogo(
-                    modifier = swim.width(fish.width),
-                    bodyColor = fish.body,
-                    markColor = fish.eye,
-                    showMark = false,
-                    stripeColor = fish.stripes,
-                )
+                if (label != null) {
+                    Text(
+                        text = label.title,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.onPrimaryContainer,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.widthIn(max = LabelWidth),
+                    )
+                }
             }
         }
         PondEdge(appTheme, modifier = Modifier.align(Alignment.BottomCenter))
     }
 }
 
-private fun Modifier.glowBehind(color: Color): Modifier = drawBehind {
+internal val LabelWidth = 84.dp
+
+internal fun Modifier.glowBehind(color: Color): Modifier = drawBehind {
     val radius = size.maxDimension
     drawCircle(
         brush = Brush.radialGradient(listOf(color.copy(alpha = GLOW_ALPHA), Color.Transparent), radius = radius),
@@ -217,7 +250,7 @@ private const val FACE_GLOW_BLUR = 18f
 
 /** The water's edge: waves for Aquatic, clownfish stripes for Clownfish and a glowing line for Glow. */
 @Composable
-private fun PondEdge(appTheme: AppTheme, modifier: Modifier = Modifier) {
+internal fun PondEdge(appTheme: AppTheme, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val primary = colors.primary
     Canvas(

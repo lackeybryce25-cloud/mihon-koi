@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import eu.kanade.core.preference.PreferenceMutableState
+import eu.kanade.presentation.theme.LibraryPond
 import eu.kanade.tachiyomi.ui.library.LibraryItem
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -57,6 +58,18 @@ fun LibraryContent(
 
         val scope = rememberCoroutineScope()
         var isRefreshing by remember(pagerState.currentPage) { mutableStateOf(false) }
+
+        // The pond steps aside while searching or selecting, when the list needs the room
+        if (searchQuery.isNullOrEmpty() && selection.isEmpty()) {
+            val pondCategory = categories.getOrNull(pagerState.currentPage)
+            val pondItems = pondCategory?.let(getItemsForCategory).orEmpty()
+            val pondManga = remember(pondItems) { pondItems.map { it.libraryManga } }
+            LibraryPond(
+                category = pondCategory,
+                manga = pondManga,
+                onOpenManga = onClickManga,
+            )
+        }
 
         if (showPageTabs && categories.isNotEmpty() && (categories.size > 1 || !categories.first().isSystemCategory)) {
             LaunchedEffect(categories) {

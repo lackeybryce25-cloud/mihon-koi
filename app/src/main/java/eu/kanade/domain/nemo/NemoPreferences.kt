@@ -25,6 +25,27 @@ class NemoPreferences(
     /** How many unread chapters the offline companion keeps downloaded for each title. */
     val offlineChapterCount: Preference<Int> = preferenceStore.getInt("pref_nemo_offline_chapter_count", 5)
 
+    /** Whether the library shows a pond: the living pond for Reading and the aquarium for the other categories. */
+    val livingPond: Preference<Boolean> = preferenceStore.getBoolean("pref_nemo_living_pond", false)
+
+    /** Whether the library pond is folded away to a thin strip. */
+    val livingPondCollapsed: Preference<Boolean> = preferenceStore.getBoolean("pref_nemo_living_pond_collapsed", false)
+
+    /** The user's own pond easter eggs, as `keyword = name` pairs. */
+    val pondEggs: Preference<String> = preferenceStore.getString("pref_nemo_pond_eggs", "")
+
+    /** Where the user dragged each fish of the living pond, as `id|x|y` with x and y from 0 to 1. Not in backups. */
+    val pondPositions: Preference<Set<String>> = preferenceStore.getStringSet(
+        Preference.appStateKey("pref_nemo_pond_positions"),
+        emptySet(),
+    )
+
+    /** The colors read from each cover, as `id|cover version|body|stripes`, so it is read once. Not in backups. */
+    val pondColors: Preference<Set<String>> = preferenceStore.getStringSet(
+        Preference.appStateKey("pref_nemo_pond_colors"),
+        emptySet(),
+    )
+
     /** The episodes the last check expected, so the next check knows which ones aired. Not part of backups. */
     val episodeSnapshot: Preference<Set<String>> = preferenceStore.getStringSet(
         Preference.appStateKey("pref_nemo_episode_snapshot"),

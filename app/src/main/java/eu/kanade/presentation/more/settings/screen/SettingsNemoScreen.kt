@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import eu.kanade.domain.nemo.PondEggNames
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.tachiyomi.data.backup.create.BackupCreateWorker
 import eu.kanade.tachiyomi.data.backup.create.BackupCreator
@@ -43,6 +44,7 @@ data object SettingsNemoScreen : SearchableSettings {
         val nemoPreferences = remember { context.appGraph.nemoPreferences }
         val showAnime by nemoPreferences.showAnime.collectAsState()
         val offlineCompanion by nemoPreferences.offlineCompanion.collectAsState()
+        val livingPond by nemoPreferences.livingPond.collectAsState()
         val sourceManager = remember { context.appGraph.sourceManager }
 
         val saveSettings = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/*")) {
@@ -81,6 +83,22 @@ data object SettingsNemoScreen : SearchableSettings {
                         preference = nemoPreferences.autoLongStrip,
                         title = stringResource(MR.strings.pref_nemo_auto_long_strip),
                         subtitle = stringResource(MR.strings.pref_nemo_auto_long_strip_summary),
+                    ),
+                ),
+            ),
+            Preference.PreferenceGroup(
+                title = stringResource(MR.strings.pref_category_pond),
+                preferenceItems = listOf(
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = nemoPreferences.livingPond,
+                        title = stringResource(MR.strings.pref_nemo_living_pond),
+                        subtitle = stringResource(MR.strings.pref_nemo_living_pond_summary),
+                    ),
+                    Preference.PreferenceItem.EditTextPreference(
+                        preference = nemoPreferences.pondEggs,
+                        title = stringResource(MR.strings.pref_nemo_pond_eggs),
+                        subtitle = stringResource(MR.strings.pref_nemo_pond_eggs_summary, PondEggNames.joinToString()),
+                        visible = livingPond,
                     ),
                 ),
             ),
