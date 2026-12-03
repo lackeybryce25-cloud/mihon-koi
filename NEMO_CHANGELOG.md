@@ -24,6 +24,7 @@ Changes made in this fork on top of Mihon. Upstream changes are in [CHANGELOG.md
 - Show a Based on Mihon line with its version in About, linking to the Mihon project
 - Draw the fish with the Japanese character み as a sharp shape in the colors of the current theme on the More and About screens, so it no longer clashes with other themes
 - Use the fish with the Japanese character み, sharp at any size, as the start up logo
+- Use a fish silhouette as the small notification icon
 - Reset a library title to its source from Edit title: the source's own title comes back and a custom cover is removed so the source's cover shows again
 - Find covers for a library title from AniList, MyAnimeList and your sources (tap the cover, then edit, then Find covers).
 - Aquatic, Clownfish and Glow themes (Settings, Appearance). Glow uses a pale glow-in-the-dark green and cream with calm little faces on empty screens.
