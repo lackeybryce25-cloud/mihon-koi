@@ -12,6 +12,7 @@ import mihon.graphql.anilist.AniListGetAnimeListQuery
 import mihon.graphql.anilist.AniListGetCurrentUserQuery
 import mihon.graphql.anilist.AniListGetLibMangaQuery
 import mihon.graphql.anilist.AniListGetMangaDetailsQuery
+import mihon.graphql.anilist.AniListGetYearEntriesQuery
 import mihon.graphql.anilist.AniListSearchMangaQuery
 import mihon.graphql.anilist.fragment.MangaFragment
 import mihon.graphql.anilist.fragment.MangaListEntryFragment
@@ -181,6 +182,19 @@ internal fun AniListGetAnimeListQuery.Entry.toAnimeEntry(): AnilistAnimeEntry {
             AnilistAnimeEntry.NextEpisode(number = it.episode, airsAt = Instant.fromEpochSeconds(it.airingAt.toLong()))
         },
         streamingLinks = links,
+    )
+}
+
+internal fun AniListGetYearEntriesQuery.Entry.toYearEntry(isAnime: Boolean): AnilistYearEntry {
+    return AnilistYearEntry(
+        isAnime = isAnime,
+        progress = progress ?: 0,
+        score = score?.toInt() ?: 0,
+        startedAt = toLocalDateOrNull(startedAt?.year, startedAt?.month, startedAt?.day),
+        completedAt = toLocalDateOrNull(completedAt?.year, completedAt?.month, completedAt?.day),
+        episodes = media?.episodes,
+        duration = media?.duration,
+        genres = media?.genres.orEmpty().filterNotNull(),
     )
 }
 

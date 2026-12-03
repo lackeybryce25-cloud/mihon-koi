@@ -220,6 +220,10 @@ class Anilist(
         api.updateMangaStatus(libraryId, status)
     }
 
+    suspend fun getYearEntries(): List<AnilistYearEntry> {
+        return api.getYearEntries(getUsername().toInt())
+    }
+
     suspend fun getAnimeList(): List<AnilistAnimeEntry> {
         return api.getAnimeList(getUsername().toInt())
     }

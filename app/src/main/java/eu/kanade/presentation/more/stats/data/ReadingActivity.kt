@@ -60,7 +60,7 @@ data class ReadingActivity(
             return streak
         }
 
-        private fun longestStreak(days: Set<LocalDate>): Int {
+        internal fun longestStreak(days: Set<LocalDate>): Int {
             return days
                 .filter { it.minus(1, DateTimeUnit.DAY) !in days }
                 .maxOfOrNull { first ->

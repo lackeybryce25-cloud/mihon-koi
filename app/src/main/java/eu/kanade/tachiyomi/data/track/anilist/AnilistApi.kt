@@ -24,6 +24,7 @@ import mihon.graphql.anilist.AniListGetCurrentUserQuery
 import mihon.graphql.anilist.AniListGetLibMangaQuery
 import mihon.graphql.anilist.AniListGetMangaDetailsQuery
 import mihon.graphql.anilist.AniListGetMangaListQuery
+import mihon.graphql.anilist.AniListGetYearEntriesQuery
 import mihon.graphql.anilist.AniListSearchMangaQuery
 import mihon.graphql.anilist.AniListUpdateAnimeMutation
 import mihon.graphql.anilist.AniListUpdateAnimeProgressMutation
@@ -31,6 +32,7 @@ import mihon.graphql.anilist.AniListUpdateMangaMutation
 import mihon.graphql.anilist.AniListUpdateMangaStatusMutation
 import mihon.graphql.anilist.type.FuzzyDateInput
 import mihon.graphql.anilist.type.MediaSeason
+import mihon.graphql.anilist.type.MediaType
 import okhttp3.OkHttpClient
 import tachiyomi.core.common.util.system.logcat
 import kotlin.time.Duration.Companion.minutes
@@ -229,6 +231,36 @@ class AnilistApi(
             page.lists.orEmpty().filterNotNull()
                 .flatMap { it.entries.orEmpty().filterNotNull() }
                 .forEach { entries[it.id] = it.toAnimeEntry() }
+            hasNextChunk = page.hasNextChunk == true
+            chunk++
+        } while (hasNextChunk)
+
+        return entries.values.toList()
+    }
+
+    /** Every anime and manga entry on the user's lists, which the year in review sorts into years. */
+    suspend fun getYearEntries(userId: Int): List<AnilistYearEntry> {
+        return getYearEntries(userId, MediaType.ANIME) + getYearEntries(userId, MediaType.MANGA)
+    }
+
+    private suspend fun getYearEntries(userId: Int, type: MediaType): List<AnilistYearEntry> {
+        val entries = mutableMapOf<Int, AnilistYearEntry>()
+        var chunk = 1
+        var hasNextChunk: Boolean
+        do {
+            val page = graphQlClient
+                .query(AniListGetYearEntriesQuery(user_id = userId, type = type, chunk = chunk))
+                .execute()
+                .dataOrElse(
+                    errorLog = "AniList: Failed to get the lists for the year in review",
+                    default = { null },
+                ) { it.MediaListCollection }
+                ?: throw Exception("Failed to get the AniList lists")
+
+            // Custom lists repeat entries, so key them by entry id.
+            page.lists.orEmpty().filterNotNull()
+                .flatMap { it.entries.orEmpty().filterNotNull() }
+                .forEach { entries[it.id] = it.toYearEntry(isAnime = type == MediaType.ANIME) }
             hasNextChunk = page.hasNextChunk == true
             chunk++
         } while (hasNextChunk)

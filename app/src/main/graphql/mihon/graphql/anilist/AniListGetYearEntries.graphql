@@ -1,0 +1,37 @@
+query AniListGetYearEntries(
+  $user_id: Int!,
+  $type: MediaType!,
+  $chunk: Int!,
+) {
+  MediaListCollection(
+    userId: $user_id,
+    type: $type,
+    chunk: $chunk,
+    perChunk: 200,
+    forceSingleCompletedList: true,
+  ) {
+    hasNextChunk
+    lists {
+      entries {
+        id
+        progress
+        score(format: POINT_100)
+        startedAt {
+          year
+          month
+          day
+        }
+        completedAt {
+          year
+          month
+          day
+        }
+        media {
+          episodes
+          duration
+          genres
+        }
+      }
+    }
+  }
+}
