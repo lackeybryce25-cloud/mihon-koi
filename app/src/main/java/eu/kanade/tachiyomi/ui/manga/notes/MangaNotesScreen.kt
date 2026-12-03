@@ -14,6 +14,12 @@ import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ManualViewModelAssistedFactoryKey
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
+import eu.kanade.domain.nemo.DiaryEntry
+import eu.kanade.domain.nemo.NemoPreferences
+import eu.kanade.domain.nemo.diaryOf
+import eu.kanade.domain.nemo.mangaDiarySubject
+import eu.kanade.domain.nemo.withDiaryEntry
+import eu.kanade.domain.nemo.withoutDiaryEntry
 import eu.kanade.presentation.manga.MangaNotesScreen
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -21,10 +27,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import mihon.core.metro.AppCoroutineScope
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaNotesRoute
 import mihon.core.navigation.MangaRoute
+import tachiyomi.core.common.util.system.koiLog
+import tachiyomi.domain.chapter.interactor.GetChaptersByMangaId
 import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.interactor.UpdateMangaNotes
 import tachiyomi.domain.manga.model.Manga
@@ -55,6 +64,9 @@ fun MangaNotesScreen(mangaId: Long) {
         state = state,
         navigateUp = navigator::pop,
         onUpdate = viewModel::updateNotes,
+        onAddEntry = viewModel::addEntry,
+        onEditEntry = viewModel::editEntry,
+        onDeleteEntry = viewModel::deleteEntry,
     )
 }
 
@@ -63,7 +75,9 @@ class MangaNotesViewModel(
     @Assisted private val mangaId: Long,
     @AppCoroutineScope private val appScope: CoroutineScope,
     private val getManga: GetManga,
+    private val getChaptersByMangaId: GetChaptersByMangaId,
     private val updateMangaNotes: UpdateMangaNotes,
+    private val nemoPreferences: NemoPreferences,
 ) : ViewModel() {
 
     val state: StateFlow<State?>
@@ -78,7 +92,8 @@ class MangaNotesViewModel(
                 mangaMissing.value = true
                 return@launch
             }
-            state.value = State(manga, manga.notes)
+            val diary = nemoPreferences.diaryEntries.get().diaryOf(manga.diarySubject())
+            state.value = State(manga, manga.notes, diary)
         }
     }
 
@@ -102,9 +117,47 @@ class MangaNotesViewModel(
         }
     }
 
+    fun addEntry(text: String) {
+        val manga = state.value?.manga ?: return
+        if (text.isBlank()) return
+
+        appScope.launch {
+            val chapters = getChaptersByMangaId.await(manga.id)
+            val progress = chapters.filter { it.read && it.isRecognizedNumber }.maxOfOrNull { it.chapterNumber }
+            val entry = DiaryEntry(
+                subject = manga.diarySubject(),
+                id = System.currentTimeMillis(),
+                text = text,
+                progress = progress,
+            )
+            koiLog { "Diary: added an entry for manga ${manga.id} at chapter $progress" }
+            // On Main like the other changes, so two quick changes cannot overwrite each other
+            withContext(Dispatchers.Main.immediate) { updateDiary { it.withDiaryEntry(entry) } }
+        }
+    }
+
+    fun editEntry(entry: DiaryEntry, text: String) {
+        if (text.isBlank()) return
+        updateDiary { it.withDiaryEntry(entry.copy(text = text)) }
+    }
+
+    fun deleteEntry(entry: DiaryEntry) {
+        updateDiary { it.withoutDiaryEntry(entry) }
+    }
+
+    private fun updateDiary(change: (Set<String>) -> Set<String>) {
+        val manga = state.value?.manga ?: return
+        val updated = change(nemoPreferences.diaryEntries.get())
+        nemoPreferences.diaryEntries.set(updated)
+        state.update { it?.copy(diary = updated.diaryOf(manga.diarySubject())) }
+    }
+
+    private fun Manga.diarySubject() = mangaDiarySubject(source, url)
+
     @Immutable
     data class State(
         val manga: Manga,
         val notes: String,
+        val diary: List<DiaryEntry>,
     )
 }
