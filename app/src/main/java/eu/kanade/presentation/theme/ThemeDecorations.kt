@@ -62,7 +62,8 @@ private fun ThemedFish(appTheme: AppTheme, modifier: Modifier = Modifier) {
 @Composable
 private fun SwimmingFish(appTheme: AppTheme) {
     val transition = rememberInfiniteTransition(label = "swimming fish")
-    // Runs 0 to 2: the first half swims right, the second swims back facing the other way
+    // Runs 0 to 2: the first half swims right, the second swims back facing the other way. The fish is drawn
+    // facing left, so it is flipped while it swims right.
     val lap by transition.animateFloat(
         initialValue = 0f,
         targetValue = 2f,
@@ -70,7 +71,7 @@ private fun SwimmingFish(appTheme: AppTheme) {
         label = "lap",
     )
     val position = if (lap < 1f) lap else 2f - lap
-    val facing = if (lap < 1f) 1f else -1f
+    val facing = if (lap < 1f) -1f else 1f
 
     Box(modifier = Modifier.width(120.dp), contentAlignment = Alignment.CenterStart) {
         ThemedFish(

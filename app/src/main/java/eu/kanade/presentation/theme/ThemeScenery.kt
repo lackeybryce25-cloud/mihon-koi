@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -28,6 +29,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
@@ -106,6 +108,8 @@ private data class Koi(
     val laps: Int,
     val phase: Float,
     val rightward: Boolean,
+    /** Glow swims a face instead of a fish. */
+    val face: String? = null,
 )
 
 private val KoiOrange = Color(0xFFFF8A3D)
@@ -118,9 +122,9 @@ private fun koiFor(appTheme: AppTheme): List<Koi> {
     return remember(appTheme, colors.primary, colors.tertiary) {
         when (appTheme) {
             AppTheme.GLOW -> listOf(
-                Koi(colors.primary, colors.tertiary, KoiInk, 44.dp, 10.dp, laps = 1, phase = 0.00f, rightward = true),
-                Koi(colors.tertiary, colors.primary, KoiInk, 34.dp, 42.dp, laps = 2, phase = 0.50f, rightward = false),
-                Koi(colors.primary, colors.tertiary, KoiInk, 28.dp, 26.dp, laps = 1, phase = 0.70f, rightward = false),
+                Koi(colors.primary, colors.tertiary, KoiInk, 44.dp, 10.dp, 1, 0.00f, rightward = true, GlowFaces[0]),
+                Koi(colors.tertiary, colors.primary, KoiInk, 34.dp, 42.dp, 2, 0.50f, rightward = false, GlowFaces[4]),
+                Koi(colors.primary, colors.tertiary, KoiInk, 28.dp, 26.dp, 1, 0.70f, rightward = false, GlowFaces[5]),
             )
             AppTheme.CLOWNFISH -> listOf(
                 Koi(KoiOrange, Color.White, Color.White, 44.dp, 10.dp, laps = 1, phase = 0.00f, rightward = true),
@@ -164,23 +168,36 @@ fun KoiPond(modifier: Modifier = Modifier) {
 
         BubbleField(modifier = Modifier.fillMaxSize())
         koi.forEach { fish ->
-            FishLogo(
-                modifier = Modifier
-                    .padding(top = fish.top)
-                    .width(fish.width)
-                    .then(if (appTheme == AppTheme.GLOW) Modifier.glowBehind(colors.primary) else Modifier)
-                    .graphicsLayer {
-                        val travel = widthPx + size.width
-                        val progress = (lap.value * fish.laps + fish.phase) % 1f
-                        val along = if (fish.rightward) progress else 1f - progress
-                        translationX = along * travel - size.width
-                        scaleX = if (fish.rightward) 1f else -1f
-                    },
-                bodyColor = fish.body,
-                markColor = fish.eye,
-                showMark = false,
-                stripeColor = fish.stripes,
-            )
+            val swim = Modifier
+                .padding(top = fish.top)
+                .then(if (appTheme == AppTheme.GLOW) Modifier.glowBehind(colors.primary) else Modifier)
+                .graphicsLayer {
+                    val travel = widthPx + size.width
+                    val progress = (lap.value * fish.laps + fish.phase) % 1f
+                    val along = if (fish.rightward) progress else 1f - progress
+                    translationX = along * travel - size.width
+                    // The fish is drawn facing left, and the faces look the same both ways
+                    if (fish.face == null) scaleX = if (fish.rightward) -1f else 1f
+                }
+            if (fish.face != null) {
+                Text(
+                    text = fish.face,
+                    modifier = swim,
+                    color = fish.body,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontSize = with(LocalDensity.current) { fish.width.toSp() * FACE_SIZE_RATIO },
+                        shadow = Shadow(color = colors.primary, blurRadius = FACE_GLOW_BLUR),
+                    ),
+                )
+            } else {
+                FishLogo(
+                    modifier = swim.width(fish.width),
+                    bodyColor = fish.body,
+                    markColor = fish.eye,
+                    showMark = false,
+                    stripeColor = fish.stripes,
+                )
+            }
         }
         PondEdge(appTheme, modifier = Modifier.align(Alignment.BottomCenter))
     }
@@ -195,6 +212,8 @@ private fun Modifier.glowBehind(color: Color): Modifier = drawBehind {
 }
 
 private const val GLOW_ALPHA = 0.35f
+private const val FACE_SIZE_RATIO = 0.5f
+private const val FACE_GLOW_BLUR = 18f
 
 /** The water's edge: waves for Aquatic, clownfish stripes for Clownfish and a glowing line for Glow. */
 @Composable

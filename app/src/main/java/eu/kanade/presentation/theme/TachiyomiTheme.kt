@@ -108,7 +108,7 @@ private fun themeAccent(appTheme: AppTheme?, primary: Color): ThemeAccent? = whe
 }
 
 /** Calm dot-eyed faces for the Glow theme's empty screens. */
-private val GlowFaces = listOf(
+internal val GlowFaces = listOf(
     "(・_・)",
     "(・o・)",
     "(・-・)",
