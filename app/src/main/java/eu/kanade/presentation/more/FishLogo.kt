@@ -7,7 +7,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
@@ -22,6 +24,7 @@ fun FishLogo(
     bodyColor: Color = MaterialTheme.colorScheme.primary,
     markColor: Color = MaterialTheme.colorScheme.onPrimary,
     showMark: Boolean = true,
+    stripeColor: Color? = null,
 ) {
     val body = remember { PathParser().parsePathString(BODY).toPath() }
     val mark = remember { PathParser().parsePathString(MARK).toPath() }
@@ -30,6 +33,13 @@ fun FishLogo(
         val factor = size.width / WIDTH
         scale(factor, factor, pivot = Offset.Zero) {
             drawPath(body, bodyColor)
+            if (stripeColor != null) {
+                clipPath(body) {
+                    STRIPES.forEach { (left, width) ->
+                        drawRect(stripeColor, topLeft = Offset(left, 0f), size = Size(width, HEIGHT))
+                    }
+                }
+            }
             drawCircle(markColor, radius = EYE_RADIUS, center = Offset(EYE_X, EYE_Y))
             if (showMark) {
                 translate(MARK_LEFT, MARK_TOP) {
@@ -50,6 +60,9 @@ private const val EYE_RADIUS = 3f
 private const val MARK_LEFT = 30f
 private const val MARK_TOP = 21f
 private const val MARK_SCALE = 0.28f
+
+/** Left edge and width of the bands on a clownfish. */
+private val STRIPES = listOf(44f to 9f, 72f to 7f)
 
 private const val BODY =
     "M10,40 C22,16 50,8 74,14 C88,18 98,30 102,40 L116,24 C112,32 110,36 110,40 C110,44 112,48 116,56 L10" +

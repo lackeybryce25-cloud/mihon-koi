@@ -29,7 +29,9 @@ import eu.kanade.presentation.theme.colorscheme.TokyoNightColorScheme
 import eu.kanade.presentation.theme.colorscheme.YinYangColorScheme
 import eu.kanade.presentation.theme.colorscheme.YotsubaColorScheme
 import mihon.app.di.appGraph
+import tachiyomi.presentation.core.screens.LocalEmptyScreenArt
 import tachiyomi.presentation.core.screens.LocalEmptyScreenFaces
+import tachiyomi.presentation.core.screens.LocalLoadingArt
 
 @Composable
 fun TachiyomiTheme(
@@ -42,6 +44,7 @@ fun TachiyomiTheme(
     BaseTachiyomiTheme(
         appTheme = appTheme ?: uiPreferences.appTheme.get(),
         isAmoled = amoled ?: uiPreferences.themeDarkAmoled.get(),
+        decorations = uiPreferences.themeDecorations.get(),
         content = content,
     )
 }
@@ -51,12 +54,13 @@ fun TachiyomiPreviewTheme(
     appTheme: AppTheme = AppTheme.DEFAULT,
     isAmoled: Boolean = false,
     content: @Composable () -> Unit,
-) = BaseTachiyomiTheme(appTheme, isAmoled, content)
+) = BaseTachiyomiTheme(appTheme, isAmoled, decorations = true, content = content)
 
 @Composable
 private fun BaseTachiyomiTheme(
     appTheme: AppTheme,
     isAmoled: Boolean,
+    decorations: Boolean,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
@@ -71,8 +75,13 @@ private fun BaseTachiyomiTheme(
             )
         },
     ) {
+        // Kept across recompositions so providing new art doesn't recompose everything below
+        val emptyArt = remember(appTheme, decorations) { emptyScreenArt(appTheme).takeIf { decorations } }
+        val loadingArt = remember(appTheme, decorations) { loadingArt(appTheme).takeIf { decorations } }
         CompositionLocalProvider(
-            LocalEmptyScreenFaces provides GlowFaces.takeIf { appTheme == AppTheme.GLOW },
+            LocalEmptyScreenFaces provides GlowFaces.takeIf { decorations && appTheme == AppTheme.GLOW },
+            LocalEmptyScreenArt provides emptyArt,
+            LocalLoadingArt provides loadingArt,
             content = content,
         )
     }

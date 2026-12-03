@@ -334,6 +334,8 @@
     <string name="theme_aquatic">Aquatic</string>
     <string name="theme_clownfish">Clownfish</string>
     <string name="theme_glow">Glow</string>
+    <string name="pref_theme_decorations">Theme decorations</string>
+    <string name="pref_theme_decorations_summary">Fish on empty screens and while loading in Aquatic and Clownfish, faces in Glow. Never in the reader</string>
     <string name="pref_dark_theme_pure_black">Pure black dark mode</string>
     <string name="pref_relative_format">Relative timestamps</string>
     <!-- "Today" instead of "2023-12-31" -->

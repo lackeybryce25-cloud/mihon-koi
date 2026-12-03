@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.items
@@ -66,6 +68,7 @@ import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.AppBarTitle
 import eu.kanade.presentation.components.SearchToolbar
+import eu.kanade.presentation.more.FishLogo
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.data.track.anilist.Anilist
 import eu.kanade.tachiyomi.data.track.anilist.AnilistAnimeEntry
@@ -170,7 +173,13 @@ fun AnimeWatchlistScreen(navigateUp: (() -> Unit)?) {
             SearchToolbar(
                 searchQuery = searchQuery,
                 onChangeSearchQuery = { searchQuery = it },
-                titleContent = { AppBarTitle(stringResource(MR.strings.anime_watchlist)) },
+                titleContent = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        FishLogo(modifier = Modifier.width(28.dp), showMark = false)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        AppBarTitle(stringResource(MR.strings.anime_watchlist))
+                    }
+                },
                 navigateUp = navigateUp,
                 actions = {
                     AppBarActions(

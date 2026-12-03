@@ -129,6 +129,7 @@ import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.screens.LoadingScreen
+import tachiyomi.presentation.core.screens.LocalLoadingArt
 import tachiyomi.presentation.core.util.collectAsState
 import kotlin.time.Duration.Companion.seconds
 
@@ -268,7 +269,10 @@ class ReaderActivity : BaseActivity() {
                 }
 
                 if (isLoadingViewer) {
-                    LoadingScreen()
+                    // The reader stays plain, so no theme art here
+                    CompositionLocalProvider(LocalLoadingArt provides null) {
+                        LoadingScreen()
+                    }
                     return@Box
                 }
 

@@ -95,6 +95,15 @@ data object SettingsAppearanceScreen : SearchableSettings {
                         true
                     },
                 ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.themeDecorations,
+                    title = stringResource(MR.strings.pref_theme_decorations),
+                    subtitle = stringResource(MR.strings.pref_theme_decorations_summary),
+                    onValueChanged = {
+                        (context as? Activity)?.let { ActivityCompat.recreate(it) }
+                        true
+                    },
+                ),
             ),
         )
     }

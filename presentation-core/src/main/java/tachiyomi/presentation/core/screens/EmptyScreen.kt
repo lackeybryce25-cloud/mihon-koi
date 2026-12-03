@@ -32,6 +32,9 @@ import kotlin.random.Random
 /** Faces a theme shows on empty screens in place of the usual ones, or null for the usual ones. */
 val LocalEmptyScreenFaces = staticCompositionLocalOf<List<String>?> { null }
 
+/** Art a theme draws on empty screens instead of a face, or null for the usual face. */
+val LocalEmptyScreenArt = staticCompositionLocalOf<(@Composable () -> Unit)?> { null }
+
 data class EmptyScreenAction(
     val stringRes: StringResource,
     val icon: ImageVector,
@@ -67,12 +70,17 @@ fun EmptyScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-            Text(
-                text = face,
-                modifier = Modifier.secondaryItemAlpha(),
-                style = MaterialTheme.typography.displayMedium,
-            )
+        val art = LocalEmptyScreenArt.current
+        if (art != null) {
+            art()
+        } else {
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Text(
+                    text = face,
+                    modifier = Modifier.secondaryItemAlpha(),
+                    style = MaterialTheme.typography.displayMedium,
+                )
+            }
         }
 
         Text(
