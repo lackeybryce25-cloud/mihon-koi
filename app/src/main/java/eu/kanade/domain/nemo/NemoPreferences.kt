@@ -31,6 +31,9 @@ class NemoPreferences(
         emptySet(),
     )
 
+    /** The shows airing soonest, kept for the home screen widget. Not part of backups. */
+    val airingSoon: Preference<String> = preferenceStore.getString(Preference.appStateKey("pref_nemo_airing_soon"), "")
+
     /** Whether library updates leave out the categories of AniList statuses with nothing left to wait for. */
     val skipFinishedInUpdates: Preference<Boolean> = preferenceStore.getBoolean(
         "pref_nemo_skip_finished_in_updates",

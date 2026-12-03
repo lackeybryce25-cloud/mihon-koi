@@ -1,5 +1,6 @@
 package eu.kanade.presentation.more.settings.screen.nemo
 
+import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -68,6 +69,7 @@ import eu.kanade.presentation.theme.KoiPond
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.data.track.anilist.Anilist
 import eu.kanade.tachiyomi.data.track.anilist.AnilistAnimeEntry
+import eu.kanade.tachiyomi.glance.KoiWidget
 import eu.kanade.tachiyomi.util.system.copyToClipboard
 import eu.kanade.tachiyomi.util.system.openInBrowser
 import eu.kanade.tachiyomi.util.system.toast
@@ -487,6 +489,7 @@ internal val STATUS_ORDER: List<Pair<Long, StringResource>> = listOf(
 @ViewModelKey
 @ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())
 class AnimeWatchlistViewModel(
+    private val context: Context,
     private val trackerManager: TrackerManager,
     private val nemoPreferences: NemoPreferences,
 ) : ViewModel() {
@@ -569,7 +572,9 @@ class AnimeWatchlistViewModel(
         state.value = State.Loading
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                state.value = State.Ready(anilist.getAnimeList())
+                val anime = anilist.getAnimeList()
+                KoiWidget.refreshAiring(context, anime)
+                state.value = State.Ready(anime)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

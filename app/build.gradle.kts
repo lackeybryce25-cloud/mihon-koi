@@ -260,6 +260,7 @@ dependencies {
 
     // Job scheduling
     implementation(libs.androidx.work)
+    implementation(libs.androidx.glance.appWidget)
 
     // RxJava
     implementation(libs.rxJava)

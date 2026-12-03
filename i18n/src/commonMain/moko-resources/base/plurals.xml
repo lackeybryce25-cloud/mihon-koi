@@ -128,4 +128,12 @@
         <item quantity="one">%1$d update failed</item>
         <item quantity="other">%1$d updates failed</item>
     </plurals>
+    <plurals name="widget_streak">
+        <item quantity="one">%1$d day reading streak</item>
+        <item quantity="other">%1$d day reading streak</item>
+    </plurals>
+    <plurals name="widget_reading_row">
+        <item quantity="one">%1$s, %2$d unread</item>
+        <item quantity="other">%1$s, %2$d unread</item>
+    </plurals>
 </resources>

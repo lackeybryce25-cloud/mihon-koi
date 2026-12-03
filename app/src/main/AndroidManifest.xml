@@ -225,6 +225,18 @@
         </activity>
 
         <receiver
+            android:name=".glance.KoiWidgetReceiver"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/koi_widget_info" />
+        </receiver>
+
+        <receiver
             android:name=".data.notification.NotificationReceiver"
             android:exported="false" />
 

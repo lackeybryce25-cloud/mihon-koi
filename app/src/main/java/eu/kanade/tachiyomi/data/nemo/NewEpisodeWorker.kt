@@ -14,6 +14,7 @@ import eu.kanade.domain.nemo.checkEpisodes
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.data.notification.Notifications
+import eu.kanade.tachiyomi.glance.KoiWidget
 import eu.kanade.tachiyomi.util.system.notify
 import eu.kanade.tachiyomi.util.system.workManager
 import kotlinx.coroutines.CancellationException
@@ -40,7 +41,9 @@ class NewEpisodeWorker(private val context: Context, workerParams: WorkerParamet
         }
 
         return try {
-            val check = checkEpisodes(preferences.episodeSnapshot.get(), anilist.getAnimeList(), Clock.System.now())
+            val anime = anilist.getAnimeList()
+            KoiWidget.refreshAiring(context, anime)
+            val check = checkEpisodes(preferences.episodeSnapshot.get(), anime, Clock.System.now())
             preferences.episodeSnapshot.set(check.snapshot)
             koiLog { "Episode alerts: ${check.aired.size} aired, ${check.snapshot.size} still to come" }
             if (check.aired.isNotEmpty()) {

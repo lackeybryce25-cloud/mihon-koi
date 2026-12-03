@@ -1205,6 +1205,12 @@
     <string name="channel_new_episodes">New episodes</string>
     <string name="episode_alert_one">%1$s: episode %2$d is out</string>
     <string name="pref_nemo_episode_alerts">New episode alerts</string>
+    <string name="widget_airing_soon">Airing soon</string>
+    <string name="widget_nothing_airing">Nothing airing soon</string>
+    <string name="widget_continue_reading">Continue reading</string>
+    <string name="widget_nothing_reading">Nothing to continue</string>
+    <string name="widget_airing_row">%1$s, episode %2$d, %3$s</string>
+    <string name="widget_description">Airing soon, continue reading and your reading streak</string>
     <string name="pref_nemo_offline_companion">Offline companion</string>
     <string name="pref_nemo_offline_companion_summary">Once a day on Wi-Fi, download the next unread chapters of what you are reading</string>
     <string name="pref_nemo_offline_chapter_count">Chapters to keep ready for each title</string>
