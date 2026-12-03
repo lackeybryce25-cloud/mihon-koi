@@ -46,11 +46,18 @@ import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.domain.nemo.AnimeDisplayMode
 import eu.kanade.domain.nemo.ChipChoice
+import eu.kanade.domain.nemo.DiaryEntry
 import eu.kanade.domain.nemo.NemoPreferences
 import eu.kanade.domain.nemo.SavedStreamingLink
 import eu.kanade.domain.nemo.StreamingSite
+import eu.kanade.domain.nemo.animeDiarySubject
+import eu.kanade.domain.nemo.animeNoteOf
+import eu.kanade.domain.nemo.diaryOf
 import eu.kanade.domain.nemo.isWebAddress
+import eu.kanade.domain.nemo.withAnimeNote
 import eu.kanade.domain.nemo.withChipChoice
+import eu.kanade.domain.nemo.withDiaryEntry
+import eu.kanade.domain.nemo.withoutDiaryEntry
 import eu.kanade.presentation.components.AdaptiveSheet
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
@@ -112,6 +119,8 @@ fun AnimeWatchlistScreen(navigateUp: (() -> Unit)?) {
     val displayMode by viewModel.displayMode.collectAsState()
     val columns by viewModel.columns.collectAsState()
     val chipChoices by viewModel.chipChoices.collectAsState()
+    val animeNotes by viewModel.animeNotes.collectAsState()
+    val diaryEntries by viewModel.diaryEntries.collectAsState()
     var searchQuery by rememberSaveable { mutableStateOf<String?>(null) }
     var openedLibraryId by rememberSaveable { mutableStateOf<Long?>(null) }
     var editing by remember { mutableStateOf<AnilistAnimeEntry?>(null) }
@@ -158,6 +167,12 @@ fun AnimeWatchlistScreen(navigateUp: (() -> Unit)?) {
             onChoice = viewModel::setChipChoice,
             onEditLinks = { editing = opened },
             onNextEpisode = { viewModel.markNextEpisodeWatched(opened) },
+            notes = animeNotes.animeNoteOf(opened.mediaId),
+            diary = diaryEntries.diaryOf(animeDiarySubject(opened.mediaId)),
+            onNotesChange = { viewModel.setNotes(opened.mediaId, it) },
+            onAddDiaryEntry = { viewModel.addDiaryEntry(opened, it) },
+            onEditDiaryEntry = viewModel::editDiaryEntry,
+            onDeleteDiaryEntry = viewModel::deleteDiaryEntry,
             onSave = viewModel::saveEntry,
             onRemove = {
                 viewModel.removeEntry(opened)
@@ -489,8 +504,40 @@ class AnimeWatchlistViewModel(
         .map { decodeSavedLinks(it) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, decodeSavedLinks(nemoPreferences.savedStreamingLinks.get()))
 
+    val animeNotes: StateFlow<Set<String>> = nemoPreferences.animeNotes.changes()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, nemoPreferences.animeNotes.get())
+
+    val diaryEntries: StateFlow<Set<String>> = nemoPreferences.diaryEntries.changes()
+        .stateIn(viewModelScope, SharingStarted.Eagerly, nemoPreferences.diaryEntries.get())
+
     init {
         load()
+    }
+
+    fun setNotes(mediaId: Long, text: String) {
+        nemoPreferences.animeNotes.set(nemoPreferences.animeNotes.get().withAnimeNote(mediaId, text))
+    }
+
+    fun addDiaryEntry(entry: AnilistAnimeEntry, text: String) {
+        if (text.isBlank()) return
+
+        val diaryEntry = DiaryEntry(
+            subject = animeDiarySubject(entry.mediaId),
+            id = System.currentTimeMillis(),
+            text = text,
+            progress = entry.progress.takeIf { it > 0 }?.toDouble(),
+        )
+        koiLog { "Diary: added an entry for anime ${entry.mediaId} at episode ${diaryEntry.progress}" }
+        nemoPreferences.diaryEntries.set(nemoPreferences.diaryEntries.get().withDiaryEntry(diaryEntry))
+    }
+
+    fun editDiaryEntry(entry: DiaryEntry, text: String) {
+        if (text.isBlank()) return
+        nemoPreferences.diaryEntries.set(nemoPreferences.diaryEntries.get().withDiaryEntry(entry.copy(text = text)))
+    }
+
+    fun deleteDiaryEntry(entry: DiaryEntry) {
+        nemoPreferences.diaryEntries.set(nemoPreferences.diaryEntries.get().withoutDiaryEntry(entry))
     }
 
     fun load() {

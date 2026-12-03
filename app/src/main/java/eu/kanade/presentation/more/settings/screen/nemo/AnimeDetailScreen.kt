@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,6 +39,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.domain.nemo.ChipChoice
+import eu.kanade.domain.nemo.DiaryEntry
 import eu.kanade.domain.nemo.SavedStreamingLink
 import eu.kanade.domain.nemo.StreamingSite
 import eu.kanade.domain.nemo.hostOf
@@ -45,6 +47,7 @@ import eu.kanade.domain.nemo.isChipHidden
 import eu.kanade.presentation.components.AdaptiveSheet
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
+import eu.kanade.presentation.components.DiaryPanel
 import eu.kanade.presentation.manga.components.MangaCover
 import eu.kanade.presentation.track.TrackDateSelector
 import eu.kanade.presentation.track.TrackScoreSelector
@@ -81,6 +84,12 @@ fun AnimeDetailScreen(
     onChoice: (ChipChoice) -> Unit,
     onEditLinks: () -> Unit,
     onNextEpisode: () -> Unit,
+    notes: String,
+    diary: List<DiaryEntry>,
+    onNotesChange: (String) -> Unit,
+    onAddDiaryEntry: (String) -> Unit,
+    onEditDiaryEntry: (DiaryEntry, String) -> Unit,
+    onDeleteDiaryEntry: (DiaryEntry) -> Unit,
     onSave: (AnilistAnimeEntry) -> Unit,
     onRemove: () -> Unit,
     onBack: () -> Unit,
@@ -140,6 +149,15 @@ fun AnimeDetailScreen(
                 onNextEpisode = onNextEpisode,
                 onSave = onSave,
             )
+            AnimeJournal(
+                mediaId = entry.mediaId,
+                notes = notes,
+                diary = diary,
+                onNotesChange = onNotesChange,
+                onAddEntry = onAddDiaryEntry,
+                onEditEntry = onEditDiaryEntry,
+                onDeleteEntry = onDeleteDiaryEntry,
+            )
         }
         val watch: @Composable () -> Unit = {
             AnimeWatchSites(
@@ -172,6 +190,50 @@ fun AnimeDetailScreen(
                 }
             }
         }
+    }
+}
+
+/** Notes and the diary of one anime, both kept in the app only. */
+@Composable
+private fun AnimeJournal(
+    mediaId: Long,
+    notes: String,
+    diary: List<DiaryEntry>,
+    onNotesChange: (String) -> Unit,
+    onAddEntry: (String) -> Unit,
+    onEditEntry: (DiaryEntry, String) -> Unit,
+    onDeleteEntry: (DiaryEntry) -> Unit,
+) {
+    // The saved notes only seed the field, so typing is never overwritten by the preference coming back
+    var notesText by remember(mediaId) { mutableStateOf(notes) }
+    var draft by rememberSaveable(mediaId) { mutableStateOf("") }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(text = stringResource(MR.strings.anime_notes_title), style = MaterialTheme.typography.titleMedium)
+        OutlinedTextField(
+            value = notesText,
+            onValueChange = {
+                notesText = it
+                onNotesChange(it)
+            },
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text(text = stringResource(MR.strings.anime_notes_hint)) },
+            minLines = 3,
+        )
+        Text(
+            text = stringResource(MR.strings.anime_diary_title),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+        DiaryPanel(
+            entries = diary,
+            progressUnit = MR.strings.diary_progress_episode,
+            draft = draft,
+            onDraftChange = { draft = it },
+            onAdd = onAddEntry,
+            onEdit = onEditEntry,
+            onDelete = onDeleteEntry,
+        )
     }
 }
 
