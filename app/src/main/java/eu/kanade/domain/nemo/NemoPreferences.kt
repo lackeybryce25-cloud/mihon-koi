@@ -43,6 +43,12 @@ class NemoPreferences(
     /** Chips the user hid or brought back for single anime, as [ChipChoice.encode]. */
     val chipChoices: Preference<Set<String>> = preferenceStore.getStringSet("pref_nemo_chip_choices", emptySet())
 
+    /** Diary entries for manga and anime, as [DiaryEntry.encode]. */
+    val diaryEntries: Preference<Set<String>> = preferenceStore.getStringSet("pref_nemo_diary_entries", emptySet())
+
+    /** Notes for single anime, as [AnimeNote.encode]. */
+    val animeNotes: Preference<Set<String>> = preferenceStore.getStringSet("pref_nemo_anime_notes", emptySet())
+
     val watchlistSortByAiring: Preference<Boolean> = preferenceStore.getBoolean(
         "pref_nemo_watchlist_sort_by_airing",
         false,
