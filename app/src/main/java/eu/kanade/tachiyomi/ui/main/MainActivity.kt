@@ -73,6 +73,7 @@ import androidx.navigation3.runtime.result.rememberResultEventBus
 import androidx.navigation3.runtime.result.rememberResultEventBusNavEntryDecorator
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.base.BasePreferences
+import eu.kanade.domain.nemo.findWebAddress
 import eu.kanade.domain.source.interactor.GetIncognitoState
 import eu.kanade.presentation.components.AdaptiveSheet
 import eu.kanade.presentation.components.AppStateBanners
@@ -91,6 +92,7 @@ import eu.kanade.tachiyomi.ui.home.TopLevelRoute
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.isBenchmarkBuildType
 import eu.kanade.tachiyomi.util.system.isNavigationBarNeedsScrim
+import eu.kanade.tachiyomi.util.system.toast
 import eu.kanade.tachiyomi.util.system.updaterEnabled
 import eu.kanade.tachiyomi.util.view.setComposeContent
 import kotlinx.coroutines.CancellationException
@@ -123,6 +125,7 @@ import mihon.core.navigation.NavigatorDisplay
 import mihon.core.navigation.NewUpdateRoute
 import mihon.core.navigation.OnboardingRoute
 import mihon.core.navigation.RestoreBackupRoute
+import mihon.core.navigation.SaveStreamingLinkRoute
 import mihon.core.navigation.SupportUsRoute
 import mihon.core.navigation.TrackInfoDialogRoute
 import mihon.core.navigation.appEntries
@@ -684,6 +687,15 @@ class MainActivity : BaseActivity() {
                 }
                 null
             }
+            INTENT_SAVE_STREAMING_LINK -> {
+                val address = findWebAddress(intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty())
+                if (address != null) {
+                    navigator.push(SaveStreamingLinkRoute(address))
+                } else {
+                    toast(MR.strings.streaming_link_share_no_address)
+                }
+                null
+            }
             INTENT_SEARCH -> {
                 val query = intent.getStringExtra(INTENT_SEARCH_QUERY)
                 if (!query.isNullOrEmpty()) {
@@ -726,6 +738,7 @@ class MainActivity : BaseActivity() {
         const val INTENT_SEARCH = "eu.kanade.tachiyomi.SEARCH"
         const val INTENT_SEARCH_QUERY = "query"
         const val INTENT_SEARCH_FILTER = "filter"
+        const val INTENT_SAVE_STREAMING_LINK = "eu.kanade.tachiyomi.SAVE_STREAMING_LINK"
     }
 }
 

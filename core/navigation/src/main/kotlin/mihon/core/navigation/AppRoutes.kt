@@ -148,6 +148,9 @@ data object SettingsSearchRoute : NavKey
 data object StreamingSitesRoute : NavKey
 
 @Serializable
+data class SaveStreamingLinkRoute(val address: String) : NavKey
+
+@Serializable
 data object WorkerInfoRoute : NavKey {
     const val TITLE = "Worker info"
 }

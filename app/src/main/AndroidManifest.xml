@@ -152,6 +152,19 @@
         </activity>
 
         <activity
+            android:name=".ui.nemo.ShareStreamingLinkActivity"
+            android:exported="true"
+            android:label="@string/streaming_link_share_label"
+            android:launchMode="singleTask"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
+        <activity
             android:name=".ui.reader.ReaderActivity"
             android:exported="false"
             android:launchMode="singleTask">

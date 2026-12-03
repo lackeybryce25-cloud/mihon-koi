@@ -266,6 +266,11 @@
     <string name="streaming_site_address_hint">For example https://www.crunchyroll.com. It opens as entered, with the show\'s title copied so you can paste it into the site\'s search.</string>
     <string name="streaming_links_yours">Your links for %1$s</string>
     <string name="streaming_link_address">Page address</string>
+    <string name="streaming_link_share_label">Save to anime watchlist</string>
+    <string name="streaming_link_share_no_address">The shared text has no web address</string>
+    <string name="streaming_link_save_title">Save link to a show</string>
+    <string name="streaming_link_save_pick">Pick the show this page is for</string>
+    <string name="streaming_link_saved">Saved to %1$s</string>
     <string name="pref_nemo_summary">Two-way tracker sync, AniList library, anime, streaming links</string>
     <string name="pref_browse_summary">Sources, extensions, global search</string>
     <string name="pref_backup_summary">Manual &amp; automatic backups, storage space</string>

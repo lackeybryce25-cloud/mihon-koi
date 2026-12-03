@@ -23,4 +23,18 @@ class StreamingSiteTest {
         isWebAddress("crunchyroll.com") shouldBe false
         isWebAddress("https://example.com/a b") shouldBe false
     }
+
+    @Test
+    fun `the address is found in shared text`() {
+        findWebAddress("Watch Frieren on Example\nhttps://example.com/series/frieren") shouldBe
+            "https://example.com/series/frieren"
+        findWebAddress("No link here") shouldBe null
+    }
+
+    @Test
+    fun `a site is named after its domain`() {
+        siteNameOf("https://www.crunchyroll.com/series/frieren") shouldBe "Crunchyroll"
+        siteNameOf("https://m.youtube.com/watch?v=1") shouldBe "Youtube"
+        siteNameOf("https://localhost:8080/show") shouldBe "Localhost"
+    }
 }

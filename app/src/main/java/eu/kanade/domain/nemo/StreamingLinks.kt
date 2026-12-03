@@ -45,6 +45,19 @@ fun isWebAddress(address: String): Boolean {
     return isWeb && hasSite && address.none { it.isWhitespace() }
 }
 
+/** The first web address in [text], since apps often share a page as its title followed by the address. */
+fun findWebAddress(text: String): String? {
+    return text.split(Regex("\\s+")).firstOrNull { isWebAddress(it) }
+}
+
+/** A name for the site at [address], such as Crunchyroll for https://www.crunchyroll.com/series/1. */
+fun siteNameOf(address: String): String {
+    val host = address.substringAfter("://").substringBefore('/').substringBefore('?').substringBefore(':')
+    val labels = host.split('.')
+    val name = if (labels.size >= 2) labels[labels.size - 2] else host
+    return name.replaceFirstChar { it.uppercase() }
+}
+
 private const val SEPARATOR = "\t"
 
 private fun String.singleLine(): String = trim().replace(Regex("\\s+"), " ")
