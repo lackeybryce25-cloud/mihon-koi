@@ -110,6 +110,14 @@ fun AboutScreen() {
                 )
             }
 
+            item {
+                TextPreferenceWidget(
+                    title = stringResource(MR.strings.based_on_mihon),
+                    subtitle = "Mihon v${BuildConfig.VERSION_NAME.substringBefore('-')}",
+                    onPreferenceClick = { uriHandler.openUri("https://github.com/mihonapp/mihon") },
+                )
+            }
+
             if (updaterEnabled) {
                 item {
                     TextPreferenceWidget(
