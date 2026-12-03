@@ -144,9 +144,10 @@ class ReaderPreferences(
         false,
     )
 
+    // Two pages fit a landscape screen and one fits a portrait screen, so the layout follows the screen by default
     val dualPageView: Preference<DualPageView> = preferenceStore.getEnum(
         "pref_dual_page_view",
-        DualPageView.NEVER,
+        DualPageView.WIDE,
     )
 
     // endregion
