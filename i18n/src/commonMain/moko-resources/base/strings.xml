@@ -248,6 +248,7 @@
     <string name="anilist_sync_unmatched_search_failed">The search failed</string>
     <string name="anime_watchlist">Anime watchlist</string>
     <string name="label_watchlist">Watchlist</string>
+    <string name="action_edit_title">Edit title</string>
     <string name="pref_nemo_show_anime">Show anime features</string>
     <string name="pref_nemo_auto_long_strip">Auto long strip</string>
     <string name="pref_nemo_auto_long_strip_summary">Read webtoons and manhwa as a long strip, found from their tags, their source or the shape of their pages. A reading mode you set for a title always wins.</string>

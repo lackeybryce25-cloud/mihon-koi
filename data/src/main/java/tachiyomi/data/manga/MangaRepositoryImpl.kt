@@ -256,6 +256,7 @@ class MangaRepositoryImpl(
             mangaUpdates.forEach { value ->
                 with(value) {
                     database.mangaQueries.update(
+                        remoteTitle = title,
                         userFavoriteAtSet = isSet(::favoriteAt),
                         userFavoriteAt = favoriteAt,
                         stateChapterLastUpdate = lastUpdate,

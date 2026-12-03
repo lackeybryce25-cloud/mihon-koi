@@ -42,6 +42,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Read webtoons and manhwa as a long strip automatically, found from their tags, their source or the shape of their pages, with a short notice when it happens; a reading mode you set for a title always wins (Settings → Nemo → Auto long strip, on by default)
 - Show two pages side by side in landscape and one page in portrait by default in the high quality renderer (Dual page view → When wide)
 - Open any chapter from a chapter list in the reader menu, without leaving the reader
+- Rename titles in your library from the manga screen menu (Edit title); the new name stays when the source updates
 - Anime features are hidden until you turn them on (Settings → Nemo → Show anime features), since they are still a work in progress
 
 ### Changed

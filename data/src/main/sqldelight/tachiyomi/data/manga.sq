@@ -217,6 +217,7 @@ RETURNING id;
 
 update:
 UPDATE manga SET
+    remote_title = coalesce(:remoteTitle, remote_title),
     -- NULL is a real value here (not in the library), which coalesce cannot write
     user_favorite_at = CASE WHEN :userFavoriteAtSet THEN :userFavoriteAt ELSE user_favorite_at END,
     user_notes = coalesce(:userNotes, user_notes),

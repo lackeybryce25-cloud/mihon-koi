@@ -1070,6 +1070,7 @@ class MangaViewModel(
         data object RemoveFromLibrary : Dialog
         data object SettingsSheet : Dialog
         data object FullCover : Dialog
+        data class EditTitle(val manga: Manga) : Dialog
     }
 
     fun dismissDialog() {
@@ -1086,6 +1087,21 @@ class MangaViewModel(
 
     fun showCoverDialog() {
         dialog.value = Dialog.FullCover
+    }
+
+    fun showEditTitleDialog() {
+        val manga = successState?.manga ?: return
+        dialog.value = Dialog.EditTitle(manga)
+    }
+
+    /** Renames the manga in the library and its download folder, which source updates leave alone for favorites. */
+    fun editTitle(manga: Manga, title: String) {
+        val newTitle = title.trim()
+        if (newTitle.isEmpty() || newTitle == manga.title) return
+        viewModelScope.launch(Dispatchers.IO) {
+            downloadManager.renameManga(manga, newTitle)
+            updateManga.awaitUpdateTitle(manga.id, newTitle)
+        }
     }
 
     fun showMigrateDialog(duplicate: Manga) {

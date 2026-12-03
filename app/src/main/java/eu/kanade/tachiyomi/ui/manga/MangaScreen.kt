@@ -27,6 +27,7 @@ import eu.kanade.presentation.manga.DuplicateMangaDialog
 import eu.kanade.presentation.manga.EditCoverAction
 import eu.kanade.presentation.manga.MangaScreen
 import eu.kanade.presentation.manga.components.DeleteChaptersDialog
+import eu.kanade.presentation.manga.components.EditTitleDialog
 import eu.kanade.presentation.manga.components.MangaCoverDialog
 import eu.kanade.presentation.manga.components.ScanlatorFilterDialog
 import eu.kanade.presentation.manga.components.SetIntervalDialog
@@ -165,6 +166,7 @@ fun MangaScreen(
             navigator.push(MigrationConfigRoute(successState.manga.id))
         }.takeIf { successState.manga.favorite },
         onEditNotesClicked = { navigator.push(MangaNotesRoute(mangaId = successState.manga.id)) },
+        onEditTitleClicked = viewModel::showEditTitleDialog.takeIf { successState.manga.favorite },
         onMultiBookmarkClicked = viewModel::bookmarkChapters,
         onMultiMarkAsReadClicked = viewModel::markChaptersRead,
         onMarkPreviousAsReadClicked = viewModel::markPreviousChapterRead,
@@ -271,6 +273,13 @@ fun MangaScreen(
             } else {
                 LoadingScreen(Modifier.systemBarsPadding())
             }
+        }
+        is MangaViewModel.Dialog.EditTitle -> {
+            EditTitleDialog(
+                title = dialog.manga.title,
+                onConfirm = { viewModel.editTitle(dialog.manga, it) },
+                onDismissRequest = onDismissRequest,
+            )
         }
         is MangaViewModel.Dialog.SetFetchInterval -> {
             SetIntervalDialog(

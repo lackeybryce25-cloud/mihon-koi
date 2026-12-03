@@ -58,6 +58,11 @@ class UpdateManga(
     }
 
     @IgnorableReturnValue
+    suspend fun awaitUpdateTitle(mangaId: Long, newTitle: String): Boolean {
+        return mangaRepository.update(MangaUpdate(mangaId) { title = newTitle })
+    }
+
+    @IgnorableReturnValue
     suspend fun awaitUpdateCoverLastModified(mangaId: Long): Boolean {
         return mangaRepository.update(
             MangaUpdate(mangaId) {
