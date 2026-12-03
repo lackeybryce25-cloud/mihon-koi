@@ -35,7 +35,8 @@ The app installs as `io.github.lackeybryce25cloud.mihonkoi`, separate from Mihon
 * Skip finished categories in updates: Planning, Completed and Dropped are not checked for new chapters, so library updates finish sooner.
 * Default sorting: after a sync, Reading is sorted by last read and Planning by title, until you pick another sort.
 * Rename titles: Edit title is in the manga screen menu. The new name stays when the source updates.
-* Cover finder: tap the cover, then edit, then Find covers. It searches AniList, MyAnimeList and your sources, and you pick the one to use.
+* Cover finder: tap the cover, then edit, then Find covers. It searches AniList, MyAnimeList, MangaDex and your sources, and you pick the one to use. MangaDex lists every Japanese and English volume cover, English first, and each cover shows its size in pixels.
+* Reset to source: Edit title has a button that brings back the source's title and removes a custom cover.
 
 ### Reader
 * Auto long strip: webtoons and manhwa open in long strip mode, based on their tags, their source or the shape of their pages. A short notice appears when it happens, and a reading mode you set yourself always wins.
@@ -44,12 +45,15 @@ The app installs as `io.github.lackeybryce25cloud.mihonkoi`, separate from Mihon
 
 ### Anime
 Hidden until you turn it on under Settings, Nemo, Show anime features, because it is still a work in progress.
-* The Anime tab sits below Browse. It shows your AniList anime with cover art, links to the sites that stream them and a countdown to each airing show's next episode. You can sort by airing time and tap a button to count the next episode as watched.
+* The Anime tab sits below Browse and is laid out like the library: a cover grid with a countdown badge, tabs for each AniList status, search, sorting by airing time and the library display options. Tap a show for its streaming links and a button to count the next episode as watched.
+* Press and hold a streaming link to hide it for that show. A site-wide link is hidden on its own when the show has a saved link on the same website, and Hidden sites brings it back.
 * Your own streaming sites open as you entered them, and the show's title is copied so you can paste it into the site's search. Links saved for a single show work the same way. Both are included in backups.
 * Share a page from your browser or another app to Save to anime watchlist, then pick which show it belongs to.
 
 ### Look
-* The app is renamed Mihon Koi, with a clownfish logo, and the Nemo settings are marked with a fish.
+* The app is renamed Mihon Koi, with a clownfish logo, and the Nemo settings are marked with a fish. The fish with the character み is drawn as a shape in the colors of your theme on the More screen, in About and at start up, and a fish silhouette is the notification icon.
+* Aquatic and Clownfish put a fish on empty screens and swim one while loading. Theme decorations in Appearance turns this off, and the reader is never decorated.
+* Press and hold the app icon for shortcuts to Continue reading and Anime. About shows the Mihon version this fork is based on.
 * Themes under Settings, Appearance: Aquatic, Clownfish and Glow. Glow is pale glow-in-the-dark green and cream, with small calm faces on empty screens.
 
 ### Fork basics
