@@ -1,0 +1,32 @@
+# Nemo changelog
+
+Changes made in this fork on top of Mihon. Upstream changes are in [CHANGELOG.md](./CHANGELOG.md).
+
+## [Unreleased]
+
+### Added
+- Nemo section in settings, marked with a fish, that holds the extra features of this fork.
+- Two-way tracker sync: chapters are marked as read when a tracker reports more progress than the app has (Settings, Nemo, Two-way tracker sync).
+- Manual AniList library sync (Settings, Nemo): preview and apply changes that mirror your AniList list statuses as library categories, set a default source for new titles, search your sources yourself for titles with no match, and send categories you moved back to AniList. Categories are kept in the order Reading, Planning, Paused, Completed, Dropped.
+- Reading is sorted by last read and Planning by title after a sync, until you pick another sort.
+- Faster repeat AniList syncs that reuse the matches found last time and still search for titles that were not found (Settings, Nemo, Faster repeat syncs, on by default).
+- Planning, Completed and Dropped categories are left out of library updates (Settings, Nemo, on by default).
+- Anime watchlist in its own Watchlist tab below Browse, with cover art, links to streaming sites, a countdown to the next episode, a sort by airing time and a button to count the next episode as watched.
+- Your own streaming sites (Settings, Nemo, Streaming sites) that open as entered, with the show's title copied so you can paste it into the site's search.
+- Links saved for a single anime, and sharing a page from your browser or another app to Save to anime watchlist. Both are included in backups.
+- Automatic long strip reading for webtoons and manhwa, found from their tags, their source or the shape of their pages, with a short notice when it happens (Settings, Nemo, Auto long strip, on by default). A reading mode you set for a title always wins.
+- Chapter list in the reader menu to open any chapter without leaving the reader.
+- Rename titles in your library from the manga screen menu (Edit title); the new name stays when the source updates.
+- Find covers for a library title from AniList, MyAnimeList and your sources (tap the cover, then edit, then Find covers).
+- Aquatic, Clownfish and Glow themes (Settings, Appearance). Glow uses a pale glow-in-the-dark green and cream with calm little faces on empty screens.
+
+### Changed
+- App renamed to Mihon Koi with a new clownfish logo. Your downloads, backups and saved pages stay in the same folder.
+- Mihon Koi installs as its own app next to Mihon, so it no longer replaces an earlier build. Restore a backup to bring your library across.
+- The in-app update check is turned off, since it only knew about Mihon's releases.
+- Dual page view shows two pages side by side in landscape and one page in portrait by default in the high quality renderer.
+- Anime features are hidden until you turn them on (Settings, Nemo, Show anime features), since they are still a work in progress.
+
+### Fixed
+- A title you moved to another category is no longer moved back by the next AniList library sync when it already matched AniList before its first sync.
+- The first page of a chapter shows in the middle of the screen in dual page view.
