@@ -18,12 +18,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import coil3.network.NetworkHeaders
+import coil3.network.httpHeaders
+import coil3.request.ImageRequest
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
@@ -134,6 +138,7 @@ private fun CoverGrid(
     enabled: Boolean,
     onClick: (CoverPickerViewModel.Cover) -> Unit,
 ) {
+    val context = LocalContext.current
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 120.dp),
         contentPadding = PaddingValues(12.dp),
@@ -149,7 +154,8 @@ private fun CoverGrid(
         }
         items(covers, key = { it.url }) { cover ->
             Column(modifier = Modifier.clickable(enabled = enabled) { onClick(cover) }) {
-                MangaCover.Book(data = cover.image, contentDescription = cover.title)
+                val model = remember(cover) { context.coverModel(cover) }
+                MangaCover.Book(data = model, contentDescription = cover.title)
                 Text(
                     text = cover.origin,
                     style = MaterialTheme.typography.labelMedium,
@@ -175,6 +181,15 @@ private fun CoverGrid(
             }
         }
     }
+}
+
+/** A cover that needs its own request headers is loaded through a request that carries them. */
+private fun Context.coverModel(cover: CoverPickerViewModel.Cover): Any {
+    if (cover.headers.size == 0) return cover.image
+    val headers = NetworkHeaders.Builder()
+        .apply { cover.headers.forEach { (name, value) -> add(name, value) } }
+        .build()
+    return ImageRequest.Builder(this).data(cover.image).httpHeaders(headers).build()
 }
 
 @AssistedInject
@@ -236,7 +251,13 @@ class CoverPickerViewModel(
                 val title = cover.volume
                     ?.let { context.stringResource(MR.strings.cover_picker_volume, it, language) }
                     ?: context.stringResource(MR.strings.cover_picker_cover, language)
-                Cover(image = cover.url, url = cover.url, title = title, origin = MANGADEX)
+                Cover(
+                    image = cover.url,
+                    url = cover.url,
+                    title = title,
+                    origin = MANGADEX,
+                    headers = MangaDexCovers.HEADERS,
+                )
             }
         }
     }
@@ -319,7 +340,7 @@ class CoverPickerViewModel(
     private suspend fun requestFor(cover: Cover): Pair<OkHttpClient, Request> {
         val source = (cover.image as? Manga)?.let { sourceManager.get(it.source) as? HttpSource }
         val client = source?.client ?: networkHelper.client
-        val request = if (source != null) GET(cover.url, source.headers) else GET(cover.url)
+        val request = if (source != null) GET(cover.url, source.headers) else GET(cover.url, cover.headers)
         return client to request
     }
 
@@ -352,12 +373,14 @@ class CoverPickerViewModel(
 
     /**
      * @property image what the cover is loaded from: a source's manga, so its own headers are used, or an address.
+     * @property headers sent with an address, for sites that block the app's browser user agent.
      */
     data class Cover(
         val image: Any,
         val url: String,
         val title: String,
         val origin: String,
+        val headers: Headers = Headers.headersOf(),
     )
 
     data class State(

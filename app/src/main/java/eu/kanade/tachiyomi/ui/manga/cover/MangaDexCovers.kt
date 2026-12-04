@@ -16,7 +16,7 @@ object MangaDexCovers {
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    /** MangaDex sends requests with a browser user agent to a bot check, so the API gets one that names the app. */
+    /** MangaDex sends API and image requests with a browser user agent to a bot check, so they name the app instead. */
     val HEADERS: Headers = Headers.headersOf("User-Agent", "MihonKoi cover finder")
 
     /** Languages offered, in the order they are shown. */
