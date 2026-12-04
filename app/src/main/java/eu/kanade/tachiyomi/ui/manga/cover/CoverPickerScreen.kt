@@ -236,7 +236,7 @@ class CoverPickerViewModel(
                 val title = cover.volume
                     ?.let { context.stringResource(MR.strings.cover_picker_volume, it, language) }
                     ?: context.stringResource(MR.strings.cover_picker_cover, language)
-                Cover(image = cover.thumbnailUrl, url = cover.url, title = title, origin = MANGADEX)
+                Cover(image = cover.url, url = cover.url, title = title, origin = MANGADEX)
             }
         }
     }

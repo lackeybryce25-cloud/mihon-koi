@@ -10,7 +10,6 @@ data class MangaDexCover(
     val volume: String?,
     val language: String,
     val url: String,
-    val thumbnailUrl: String,
 )
 
 object MangaDexCovers {
@@ -56,7 +55,6 @@ object MangaDexCovers {
                     volume = cover.attributes.volume?.takeIf { it.isNotBlank() },
                     language = language,
                     url = url,
-                    thumbnailUrl = "$url.$THUMBNAIL_WIDTH.jpg",
                 )
             }
             .sortedWith(
@@ -94,5 +92,4 @@ object MangaDexCovers {
     private const val UPLOADS = "https://uploads.mangadex.org/covers"
     private const val SEARCH_LIMIT = 5
     private const val COVER_LIMIT = 100
-    private const val THUMBNAIL_WIDTH = 256
 }
