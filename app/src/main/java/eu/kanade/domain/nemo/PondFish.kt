@@ -15,6 +15,7 @@ data class PondFish(
     val hasNewChapters: Boolean,
     /** Whether every chapter is read, which gives its fish gold fins. */
     val caughtUp: Boolean,
+    val spec: PondSpec,
     val egg: PondEgg,
 )
 
@@ -47,6 +48,7 @@ fun List<LibraryManga>.toPondSchool(
                     latestUpload != null &&
                     (lastRead == null || latestUpload > lastRead),
                 caughtUp = total > 0 && libraryManga.unreadCount == 0L,
+                spec = pondSpecFor(libraryManga.id),
                 egg = pondEggFor(
                     title = manga.title,
                     genres = manga.genre.orEmpty(),

@@ -67,6 +67,13 @@ class PondFishTest {
     }
 
     @Test
+    fun `gives each fish the spec of its title`() {
+        val fish = listOf(title(7), title(8)).school().fish
+
+        fish.forEach { it.spec shouldBe pondSpecFor(it.mangaId) }
+    }
+
+    @Test
     fun `knows which categories are living`() {
         isLivingPondCategory("Reading") shouldBe true
         isLivingPondCategory(" reading ") shouldBe true
