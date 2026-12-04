@@ -131,7 +131,7 @@ fun LibraryPond(
     Box(modifier = modifier.fillMaxWidth()) {
         when {
             collapsed -> CollapsedPond(onExpand = { preferences.livingPondCollapsed.set(false) })
-            living -> LivingPond(appTheme, manga, streak, onOpenManga)
+            living -> LivingPond(appTheme, manga, streak, resumes, onOpenManga)
             else -> Aquarium(appTheme, category, manga, labelPicks, onOpenManga)
         }
         if (!collapsed) {
@@ -265,14 +265,21 @@ private val LabelledCategories = listOf(
  * water feeds them.
  */
 @Composable
-private fun LivingPond(appTheme: AppTheme, manga: List<LibraryManga>, streak: Int, onOpenManga: (Long) -> Unit) {
+private fun LivingPond(
+    appTheme: AppTheme,
+    manga: List<LibraryManga>,
+    streak: Int,
+    resumes: Int,
+    onOpenManga: (Long) -> Unit,
+) {
     val context = LocalContext.current
     val preferences = remember { context.appGraph.nemoPreferences }
     val colors = MaterialTheme.colorScheme
     val eggsText by preferences.pondEggs.collectAsState()
     val customEggs = remember(eggsText) { parseCustomEggs(eggsText) }
 
-    val moment = remember(streak) {
+    // The day and the hour are read again when the app comes back, so night and holiday looks don't go stale
+    val moment = remember(streak, resumes) {
         val now = LocalDateTime.now()
         PondMoment(today = now.toLocalDate(), hour = now.hour, streak = streak)
     }
