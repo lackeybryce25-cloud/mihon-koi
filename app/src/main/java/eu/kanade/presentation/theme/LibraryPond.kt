@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -306,6 +307,7 @@ private fun LivingPond(appTheme: AppTheme, manga: List<LibraryManga>, onOpenMang
     val food = remember { mutableStateListOf<Food>() }
     var feedings by remember { mutableIntStateOf(0) }
     val upsideDown = moment.isUpsideDownDay
+    val faces = swimmerFaces(appTheme)
 
     BoxWithConstraints(
         modifier = Modifier
@@ -353,6 +355,7 @@ private fun LivingPond(appTheme: AppTheme, manga: List<LibraryManga>, onOpenMang
                     glow = glow,
                     feedings = feedings,
                     upsideDown = upsideDown,
+                    face = faces?.get(fish.mangaId.mod(faces.size)),
                     glowTheme = appTheme == AppTheme.GLOW,
                     onOpen = { onOpenManga(fish.mangaId) },
                     onDrag = { amount ->
@@ -404,6 +407,7 @@ private fun LivingFish(
     glow: State<Float>,
     feedings: Int,
     upsideDown: Boolean,
+    face: String?,
     glowTheme: Boolean,
     onOpen: () -> Unit,
     onDrag: (Offset) -> Unit,
@@ -458,6 +462,8 @@ private fun LivingFish(
         Box(
             modifier = Modifier
                 .width(width)
+                // A face is only as tall as its text, so it gets the room a fish would
+                .then(if (face == null) Modifier else Modifier.height(width * FISH_ASPECT))
                 .then(
                     when {
                         fish.hasNewChapters -> Modifier.pulsingGlow(colors.tertiary) { glow.value }
@@ -466,20 +472,34 @@ private fun LivingFish(
                     },
                 )
                 .graphicsLayer {
-                    // The fish is drawn facing left, so it turns round while drifting right
-                    val turn = (drift.value + phase) * 2f * PI.toFloat()
-                    scaleX = if (cos(turn) > 0f) -1f else 1f
-                    if (upsideDown) scaleY = -1f
+                    // The fish is drawn facing left, so it turns round while drifting right. Faces look the same
+                    // both ways and stay upright, so they can still be read.
+                    if (face == null) {
+                        val turn = (drift.value + phase) * 2f * PI.toFloat()
+                        scaleX = if (cos(turn) > 0f) -1f else 1f
+                        if (upsideDown) scaleY = -1f
+                    }
                     if (fish.egg.ghost) alpha = GHOST_ALPHA
                 },
+            contentAlignment = Alignment.Center,
         ) {
-            FishLogo(
-                modifier = Modifier.fillMaxWidth(),
-                bodyColor = body,
-                markColor = KoiInk,
-                showMark = false,
-                stripeColor = stripes,
-            )
+            if (face == null) {
+                FishLogo(
+                    modifier = Modifier.fillMaxWidth(),
+                    bodyColor = body,
+                    markColor = KoiInk,
+                    showMark = false,
+                    stripeColor = stripes,
+                )
+            } else {
+                SwimmerFace(
+                    face = face,
+                    width = width,
+                    color = body,
+                    modifier = Modifier.wrapContentSize(unbounded = true),
+                    sizeRatio = LIVING_FACE_RATIO,
+                )
+            }
             PondEggCanvas(
                 fish = fish,
                 bodyColor = body,
@@ -543,6 +563,7 @@ private val MAX_FISH = 56.dp
 private val DRIFT_DISTANCE = 6.dp
 private val FoodSize = 6.dp
 private const val FISH_ASPECT = 80f / 120f
+private const val LIVING_FACE_RATIO = 0.4f
 private const val AQUARIUM_LABELS = 3
 private const val DIM_WATER = 0.12f
 private const val GOLD_WATER = 0.18f

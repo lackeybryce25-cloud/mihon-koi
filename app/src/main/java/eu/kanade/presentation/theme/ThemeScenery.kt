@@ -232,15 +232,7 @@ fun KoiPond(
                     // The fish is drawn facing left, and the faces look the same both ways
                     .graphicsLayer { if (fish.face == null && fish.rightward) scaleX = -1f }
                 if (fish.face != null) {
-                    Text(
-                        text = fish.face,
-                        modifier = look,
-                        color = body,
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontSize = with(LocalDensity.current) { fish.width.toSp() * FACE_SIZE_RATIO },
-                            shadow = Shadow(color = colors.primary, blurRadius = FACE_GLOW_BLUR),
-                        ),
-                    )
+                    SwimmerFace(face = fish.face, width = fish.width, color = body, modifier = look)
                 } else {
                     FishLogo(
                         modifier = look.width(fish.width),
@@ -267,6 +259,33 @@ fun KoiPond(
 }
 
 internal val LabelWidth = 84.dp
+
+/**
+ * The faces a theme swims in place of fish, or null when it swims fish. A theme that swims something else adds its
+ * own list here, and both the pond at the top of Anime and the living pond pick it up.
+ */
+internal fun swimmerFaces(appTheme: AppTheme?): List<String>? = GlowFaces.takeIf { appTheme == AppTheme.GLOW }
+
+/** A face swimming in place of a fish, about as wide as a fish of [width] and glowing in the theme's color. */
+@Composable
+internal fun SwimmerFace(
+    face: String,
+    width: Dp,
+    color: Color,
+    modifier: Modifier = Modifier,
+    sizeRatio: Float = FACE_SIZE_RATIO,
+) {
+    Text(
+        text = face,
+        modifier = modifier,
+        color = color,
+        softWrap = false,
+        style = MaterialTheme.typography.titleMedium.copy(
+            fontSize = with(LocalDensity.current) { width.toSp() * sizeRatio },
+            shadow = Shadow(color = MaterialTheme.colorScheme.primary, blurRadius = FACE_GLOW_BLUR),
+        ),
+    )
+}
 
 internal fun Modifier.glowBehind(color: Color): Modifier = drawBehind {
     val radius = size.maxDimension
