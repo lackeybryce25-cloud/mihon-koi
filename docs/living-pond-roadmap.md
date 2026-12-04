@@ -280,11 +280,40 @@ Risk: low to medium, mostly look and timing.
 ### Phase 9: later and optional (not planned in detail)
 
 Parked until the earlier phases are tested and settled:
-* More themes with their own water, fish and easter eggs.
+* More themes with their own water, fish and easter eggs (Phase 10 plans the first one).
 * The taste profile and recommendations.
 * Release rhythm and the other pond information ideas.
 * Real art files, if that ever happens.
 * The rest of the idea bank (section 12).
+
+### Phase 10: new themes, starting with space (large, last)
+
+Comes after everything above, because a theme reuses the pond's parts and only makes sense once those are settled.
+It is a plan for the first new theme, with the others kept as ideas.
+
+Space theme
+* Look: a dark sky in place of water, a slow starfield in place of bubbles, and planets drifting at different speeds
+  behind the swimmers. A shooting star now and then, and a ringed planet or a moon at the edge in place of the wave
+  line.
+* Swimmers: small ships, satellites, astronauts or comets in place of fish. They use the same seam as Glow's faces
+  (`swimmerFaces` in `ThemeScenery.kt`), extended to drawn shapes where a character is not enough.
+* Easter eggs: the existing accessory and aura slots keep working, with space versions (a helmet in place of a hat,
+  a comet trail in place of a sparkle). The title and calendar rules that pick them stay the same.
+* Life and rewards: stages, hibernation, pellets, level and visitors map onto the space version (a pellet becomes
+  fuel, a visitor is a passing comet or a UFO). The rules do not change, only what is drawn.
+* Colors: a dark scheme with its own light variant, and cover colors still tint each swimmer.
+
+Other themes kept as ideas only: a night forest with fireflies, falling sakura petals, a retro arcade, a deep sea
+with glowing creatures, and winter with snow. Each needs the same pieces as space.
+
+What a theme needs, so the first one is built once
+* An entry in `AppTheme` and its color scheme, and a place in the list of decorated themes.
+* A background and an edge (`BubbleField` and `PondEdge` take the theme) and its own empty and loading art.
+* A swimmer list per theme: faces, or drawn shapes, with whole-number laps.
+* Its setting under Theme decorations, so it can be turned off.
+
+Done when: the theme shows in both ponds and the empty screens, can be turned off, and does not slow the library.
+Risk: medium. It adds many looks that only a phone can judge, and the starfield must stay light.
 
 ## 6. Pellet and feeding decisions in one place
 
@@ -327,6 +356,10 @@ Each has a default so a phase can start without waiting.
 14. Which day is the golden koi's? Default: seeded per month, between the 1st and the 28th.
 15. Do you want the callback gallery? Default: yes. It is the only practical way to check every callback.
 16. Which titles do you actually read? Callbacks for those come first. Send a list and the first batch is built from it.
+17. Is space the first new theme, and which of the other ideas in Phase 10 come after it? Default: space first, the
+    rest stay ideas.
+18. Do space swimmers use text faces like Glow, or drawn shapes? Default: drawn shapes, since ships and planets do not
+    read well as text.
 
 ## 9. Risks and how they are covered
 
