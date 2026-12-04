@@ -305,6 +305,22 @@ private fun LivingPond(
         )
     }
 
+    // Titles that left the library would keep a place, and the saved places would fill up with them
+    LaunchedEffect(byId) {
+        val absent = homes.keys.filter { it !in byId }
+        if (absent.isEmpty()) return@LaunchedEffect
+
+        // A title that is only in another category still keeps its place
+        val inLibrary = runCatching { context.appGraph.getFavorites.await().mapTo(HashSet<Long>()) { it.id } }
+            .getOrNull()
+            ?: return@LaunchedEffect
+        val gone = absent.filter { it !in inLibrary }
+        if (gone.isEmpty()) return@LaunchedEffect
+
+        gone.forEach { id -> homes.remove(id) }
+        saveHomes()
+    }
+
     val transition = rememberInfiniteTransition(label = "living pond")
     val drift = transition.animateFloat(
         initialValue = 0f,
