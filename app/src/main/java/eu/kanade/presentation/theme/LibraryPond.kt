@@ -41,6 +41,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -110,14 +111,13 @@ fun LibraryPond(
 
     // Outside the fish themes the pond still shows, in the theme's own colors
     val appTheme = LocalDecoratedTheme.current ?: AppTheme.DEFAULT
-    // Each category keeps the titles it labels while the library is open, so swiping back finds the same ones
     val labelPicks = remember { mutableMapOf<Long, List<Long>>() }
 
     Box(modifier = modifier.fillMaxWidth()) {
         when {
             collapsed -> CollapsedPond(onExpand = { preferences.livingPondCollapsed.set(false) })
             isLivingPondCategory(category.name) -> LivingPond(appTheme, manga, onOpenManga)
-            else -> Aquarium(appTheme, category, manga, labelPicks)
+            else -> Aquarium(appTheme, category, manga, labelPicks, onOpenManga)
         }
         if (!collapsed) {
             IconButton(
@@ -162,34 +162,56 @@ private fun CollapsedPond(onExpand: () -> Unit) {
     }
 }
 
-/** The plain pond for the categories that aren't being read, with a few of their titles carried by the koi. */
+/**
+ * The plain pond for the categories that aren't being read, with a few of their titles carried by the koi. A koi that
+ * swims off the edge comes back carrying another title, and tapping one opens its title.
+ */
 @Composable
 private fun Aquarium(
     appTheme: AppTheme,
     category: Category,
     manga: List<LibraryManga>,
     labelPicks: MutableMap<Long, List<Long>>,
+    onOpenManga: (Long) -> Unit,
 ) {
     val labelled = LabelledCategories.any { it.equals(category.name.trim(), ignoreCase = true) }
     val byId = manga.associateBy { it.id }
-    val picks = if (labelled) {
-        val kept = labelPicks[category.id]?.filter { it in byId }
-        if (kept.isNullOrEmpty()) {
-            manga.shuffled().take(AQUARIUM_LABELS).map { it.id }.also { labelPicks[category.id] = it }
+    val picks = remember(category.id, manga) {
+        val picked = if (labelled) {
+            val kept = labelPicks[category.id]?.filter { it in byId }
+            if (kept.isNullOrEmpty()) manga.shuffled().take(AQUARIUM_LABELS).map { it.id } else kept
         } else {
-            kept
+            emptyList()
         }
-    } else {
-        emptyList()
+        picked.toMutableStateList()
     }
+    // Each category keeps the titles it labels while the library is open, so swiping back finds the same ones
+    if (labelled) labelPicks[category.id] = picks.toList()
 
     val labels = picks.mapNotNull { id -> byId[id]?.manga }.map { title ->
         key(title.id) {
             val coverColors by rememberCoverColors(title)
-            PondLabel(title = title.title, body = coverColors?.first, stripes = coverColors?.second)
+            PondLabel(
+                mangaId = title.id,
+                title = title.title,
+                body = coverColors?.first,
+                stripes = coverColors?.second,
+                onOpen = { onOpenManga(title.id) },
+            )
         }
     }
-    KoiPond(labels = labels, waterTint = waterTintFor(category.name), appTheme = appTheme)
+    KoiPond(
+        labels = labels,
+        onLapped = { slot ->
+            val nextTitle = manga.filter { it.id !in picks }.randomOrNull()
+            if (nextTitle != null && slot in picks.indices) {
+                picks[slot] = nextTitle.id
+                labelPicks[category.id] = picks.toList()
+            }
+        },
+        waterTint = waterTintFor(category.name),
+        appTheme = appTheme,
+    )
 }
 
 private fun waterTintFor(categoryName: String): Color? {
