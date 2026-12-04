@@ -1,5 +1,6 @@
 package eu.kanade.presentation.theme
 
+import android.content.Context
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -38,7 +39,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -59,6 +59,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import eu.kanade.domain.nemo.PondFish
 import eu.kanade.domain.nemo.PondMoment
 import eu.kanade.domain.nemo.isLivingPondCategory
@@ -113,10 +115,23 @@ fun LibraryPond(
     val appTheme = LocalDecoratedTheme.current ?: AppTheme.DEFAULT
     val labelPicks = remember { mutableMapOf<Long, List<Long>>() }
 
+    // The streak comes from the whole history, so it is read once while the library is open and again when the app
+    // comes back, and not each time the pond is shown
+    var streak by remember { mutableIntStateOf(0) }
+    var resumes by remember { mutableIntStateOf(0) }
+    var loadedAt by remember { mutableIntStateOf(-1) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { resumes++ }
+    val living = isLivingPondCategory(category.name)
+    LaunchedEffect(living, resumes) {
+        if (!living || loadedAt == resumes) return@LaunchedEffect
+        streak = loadStreak(context)
+        loadedAt = resumes
+    }
+
     Box(modifier = modifier.fillMaxWidth()) {
         when {
             collapsed -> CollapsedPond(onExpand = { preferences.livingPondCollapsed.set(false) })
-            isLivingPondCategory(category.name) -> LivingPond(appTheme, manga, onOpenManga)
+            living -> LivingPond(appTheme, manga, streak, onOpenManga)
             else -> Aquarium(appTheme, category, manga, labelPicks, onOpenManga)
         }
         if (!collapsed) {
@@ -160,6 +175,19 @@ private fun CollapsedPond(onExpand: () -> Unit) {
             )
         }
     }
+}
+
+/** The reading streak in days, or 0 when the history can't be read. */
+private suspend fun loadStreak(context: Context): Int = withContext(Dispatchers.IO) {
+    // A streak is only decoration, so a history that can't be read just means no sparkles
+    runCatching {
+        val zone = TimeZone.currentSystemDefault()
+        ReadingActivity.from(
+            history = context.appGraph.getHistory.subscribe("").first(),
+            today = Clock.System.now().toLocalDateTime(zone).date,
+            zone = zone,
+        ).currentStreak
+    }.getOrDefault(0)
 }
 
 /**
@@ -237,26 +265,13 @@ private val LabelledCategories = listOf(
  * water feeds them.
  */
 @Composable
-private fun LivingPond(appTheme: AppTheme, manga: List<LibraryManga>, onOpenManga: (Long) -> Unit) {
+private fun LivingPond(appTheme: AppTheme, manga: List<LibraryManga>, streak: Int, onOpenManga: (Long) -> Unit) {
     val context = LocalContext.current
     val preferences = remember { context.appGraph.nemoPreferences }
     val colors = MaterialTheme.colorScheme
     val eggsText by preferences.pondEggs.collectAsState()
     val customEggs = remember(eggsText) { parseCustomEggs(eggsText) }
 
-    val streak by produceState(initialValue = 0) {
-        value = withContext(Dispatchers.IO) {
-            // A streak is only decoration, so a history that can't be read just means no sparkles
-            runCatching {
-                val zone = TimeZone.currentSystemDefault()
-                ReadingActivity.from(
-                    history = context.appGraph.getHistory.subscribe("").first(),
-                    today = Clock.System.now().toLocalDateTime(zone).date,
-                    zone = zone,
-                ).currentStreak
-            }.getOrDefault(0)
-        }
-    }
     val moment = remember(streak) {
         val now = LocalDateTime.now()
         PondMoment(today = now.toLocalDate(), hour = now.hour, streak = streak)
