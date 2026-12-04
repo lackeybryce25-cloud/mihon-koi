@@ -29,7 +29,7 @@ What is missing, which this roadmap is about:
 ## 2. Principles
 
 1. Off by default and fail quietly. The pond may never stop a chapter from being read or saved.
-2. Derive, don't store. Store only what cannot be worked out again: where a fish was dragged to, and the pellet balance with its daily claim marker. Looks, life stages and rewards that depend on reading history are worked out from data the app already keeps.
+2. Derive, don't store. Store only what cannot be worked out again: where a fish was dragged to, the pellet balance with its daily claim marker, and the highest pond level reached. Looks, life stages and rewards that depend on reading history are worked out from data the app already keeps.
 3. The same title always makes the same fish. Looks come from fixed rules and the manga id, never from a random pick.
 4. Pure logic first. Anything that decides a look or a reward is a plain function that CI can test with no phone.
 5. Drawing stays thin. The drawing code only draws what the data says, so device testing is spent on how it looks.
@@ -45,7 +45,7 @@ These are the choices that cause rework when changed later. Each has a recommend
 | What a fish look is seeded from | The manga id | Titles can be renamed, so a title seed would change the fish. Ids do not change. A restored backup can reassign ids, so fish may differ after a restore, and that is accepted |
 | How the seed becomes numbers | One small fixed mixing function we own | `Random` and `hashCode` are not guaranteed to stay the same between versions, and a changed result would reshuffle every pond |
 | Part ids | Dotted lowercase, such as `body.koi`, `tail.fan`, `pattern.speckles` | Ids end up in saved data and logs, so they are never renamed once shipped. A part can be retired but its id stays reserved |
-| What is saved | Homes (existing), the pellet balance, and the day and number of pellets already claimed | Everything else is worked out again each time, so a rule change never needs a data fix. If per fish memory is ever wanted (happiness, a nickname), that is the one thing that would need saving, and it waits until then |
+| What is saved | Homes (existing), the pellet balance, the day and number of pellets already claimed, and the highest pond level reached | Everything else is worked out again each time, so a rule change never needs a data fix. If per fish memory is ever wanted (happiness, a nickname), that is the one thing that would need saving, and it waits until then |
 | Format changes | A changed format gets a new setting key and the old key is read once and dropped | No version field to maintain, and an old build never misreads a new value |
 | Fish cap | 15 fish stays the hard limit | The variety work must not raise the drawing cost per fish beyond a fixed budget (section 7) |
 | Pellet source | The reading history the app already keeps, read when the pond opens. No change to the reader | History is written only by the reader, so bulk marks and tracker syncs never count, and a failure can only mean no pellets, never a lost chapter |
@@ -119,7 +119,11 @@ Goal: fish stop looking alike.
   is an open decision (section 8).
 * Traits from the seed: length, fatness, tail style, fin size, eye size.
 * Patterns drawn over the body in cover colors: patches, speckles, a head dot, stripes, a two tone split.
-* Life stage from reading history: a small fry for a new title, an elder with long fins for a long running one.
+* Life stage, derived each time from reading progress: a baby fish (a small fry with a large head and short fins) for a
+  title you have barely started, an adult for most, and an elder with long fins for a long running series you are far
+  into. Size already grows with progress, so a baby fish visibly grows as you read. Draft thresholds are in section 8.
+* A new fish gets a short pop of bubbles the first time it appears while the pond is open. This is remembered only for
+  the current session, so nothing extra is saved and nothing plays at app start.
 * Genres may bias the species, but the seed always breaks ties, so a fish never changes between launches.
 
 Tests: CI tests that a spec is stable, that every combination names real catalog entries, and that no trait leaves the
@@ -137,6 +141,9 @@ Goal: feeding feels like feeding.
 * Which fish is nearest is worked out from the same home and drift math the drawing uses, as a plain function of time.
   That needs no per frame state, so the pond keeps reading animation only in the drawing step.
 * A drag always wins over a food chase, and a chase ends when the pellet is gone.
+* A light haptic tick when a fish eats. It uses the system's own touch feedback, so the phone's haptics setting is
+  followed, and there is no new setting of ours unless you want one (section 8). At most one tick per fish eating,
+  and no more than a few per second, so a feeding frenzy does not buzz.
 * No hunger, scores or limits.
 
 Tests: CI tests for picking the nearest fish and for the offset math (ends back at zero).
@@ -182,13 +189,84 @@ read and see no change, run a tracker sync and see no change, restart the app an
 Done when: the count is right in all of those cases.
 Risk: low. Nothing in the reading or saving path changes.
 
-### Phase 5: later and optional (not planned in detail)
+### Phase 5: rest and the life of a title (small)
+
+Goal: the pond shows where each title is in its life, using only data the app already has. Nothing new is saved.
+* Hibernation: a fish whose title has not been read for a long time (draft: 90 days) rests low in the water, dimmer and
+  almost still, with the sleep marks the sleep cap already uses. Reading the title wakes it. Because the pond holds the
+  15 most recently read titles, a dormant fish shows only when you have fewer than 15 active ones, or when pinned.
+* Baby and elder looks come from Phase 2. This phase only adds the rest state and checks the whole life cycle together:
+  new title, baby, adult, elder, hibernating, awake again.
+
+Tests: CI tests for the stage rules (boundaries, a title with no reading, a title with an unknown chapter count).
+Phone check: a long untouched title rests, and wakes after you read it. Stages change at the expected progress.
+Done when: all stages look right on at least three real libraries.
+Risk: low. Everything is worked out from last read time and progress.
+
+### Phase 6: the farewell and the Completed aquarium (medium)
+
+Goal: finishing a series feels like something.
+* When a title leaves the Reading pond because it became Completed, its fish swims off past the edge, once, the next
+  time the pond is shown. This is detected by comparing with the fish shown last, kept in memory for the session only.
+  If the app was closed in between, no farewell plays, which is accepted.
+* The Completed aquarium prefers the most recently finished titles for its three labeled koi, so the fish you just
+  sent off turns up there. Recently finished comes from the reading history, so no new data is stored.
+* The aquarium stays decorative: no reaction to food, as decided in section 8.
+
+Tests: CI tests for which titles count as just finished, and for the choice of labels (recent first, no repeats, fewer
+than three finished titles).
+Phone check: finish a series, return to the library, and see the farewell once. Open Completed and find its title.
+Done when: it plays once per finished title and never replays when the pond is reopened.
+Risk: low to medium. The detection must not misfire when categories change for other reasons, such as an AniList
+sync moving many titles at once. A sync that moves several titles plays at most a short capped set of farewells.
+
+### Phase 7: pond level, plants and decorations (medium)
+
+Goal: a reason to keep reading, shown as a pond that grows.
+* A pond level comes from your lifetime chapters read. The level is worked out each time, but the highest level ever
+  reached is saved as one small number, so the level never drops if you remove titles or clear history.
+* What counts as a lifetime chapter is an open decision (section 8). The default is the total of read chapters across
+  your library, which includes chapters a tracker sync marked read. The alternative, counting history entries, is
+  harder to inflate but can be wiped by clearing history.
+* Decorations unlock at levels: pebbles, seaweed, a lily pad, a rock arch, coral, a lantern and a sunken ship are the
+  draft list. Which spot each takes is fixed by a seed, so the pond looks the same every time.
+* Decorations are drawn behind the fish, never intercept taps, and are capped (draft: six at once) to stay inside the
+  performance budget.
+* Level up is shown once, with a short effect, using the same in-session memory as other one time effects.
+
+Tests: CI tests for the level curve (boundaries, never negative, never decreasing with the saved mark), and for
+decoration placement being stable and inside the pond.
+Phone check: the level and decorations match your chapter count, survive a restart, and do not slow the library.
+Done when: a level rise appears once and decorations stay put.
+Risk: medium for look and performance, low for data. One new saved number.
+
+### Phase 8: visitors (medium)
+
+Goal: the pond has things happen without you doing anything.
+* A turtle visits on Saturdays and Sundays, a jellyfish drifts through at night (draft: 10 pm to 5 am, the same
+  hours as the sleep cap), and a golden koi appears on one day each month.
+* All three are decided from the date and time alone, so nothing is saved. The golden koi day for a month is picked
+  by the same fixed seeding function used elsewhere (draft: a day from 1 to 28), so it is the same all day and for
+  every open of the pond that day.
+* A visitor crosses the pond now and then and rests out of the way of taps. Tapping one gives a small reaction, such as
+  a heart, and nothing else. It gives no reward unless you decide it should (section 8).
+* At most one visitor at a time, to stay inside the budget.
+
+Tests: CI tests for the visitor rules (weekend days, night boundaries, the golden koi day is stable for a month and
+differs between months, and is always a valid day).
+Phone check: change the phone's date and time to see each visitor, and confirm none appears on an ordinary weekday
+afternoon.
+Done when: each visitor shows in the right window and never overlaps another.
+Risk: low to medium, mostly look and timing.
+
+### Phase 9: later and optional (not planned in detail)
 
 Parked until the earlier phases are tested and settled:
 * More themes with their own water, fish and easter eggs.
 * The taste profile and recommendations.
 * Release rhythm and the other pond information ideas.
 * Real art files, if that ever happens.
+* The rest of the idea bank (section 12).
 
 ## 6. Pellet and feeding decisions in one place
 
@@ -205,6 +283,7 @@ The pond is read as light but has not been measured on a phone. Phase 1 adds the
 * At most 15 fish drawn at once.
 * No new objects created per frame. Paths are built once per spec and reused.
 * Animation is read only in the drawing step, as it is now.
+* At most six decorations and one visitor at a time, drawn behind the fish and never taking taps.
 * A phase that makes scrolling the library stutter on your phone does not ship until it is fixed.
 * If needed later: pause animation when the app is in the background, and slow it for fish far from the center.
 
@@ -219,6 +298,15 @@ Each has a default so a phase can start without waiting.
 5. Where the pellet count shows. Default: beside the water and on the folded bar.
 6. Does the reaction apply to the aquarium too? Default: no, the aquarium stays decorative.
 7. Should some fish be pinned so they stay in the pond whatever you read? Default: not yet, revisit after Phase 0.
+8. Baby fish below what progress, and elder above what? Default: baby under 15 percent, elder over 85 percent of a
+   series of at least 100 chapters.
+9. How long until a fish hibernates? Default: 90 days without reading.
+10. Is there a setting for haptics, or does the phone's own haptics setting decide? Default: the phone decides.
+11. What counts as a lifetime chapter for the pond level? Default: read chapters across the library.
+12. The level curve and the decoration list. Default: levels at 0, 100, 250, 500, 1,000, 2,000, 4,000 and 8,000
+    chapters, with the decorations in Phase 7 unlocking one per level.
+13. Does tapping a visitor, especially the golden koi, give a pellet? Default: no.
+14. Which day is the golden koi's? Default: seeded per month, between the 1st and the 28th.
 
 ## 9. Risks and how they are covered
 
@@ -231,6 +319,8 @@ Each has a default so a phase can start without waiting.
 | Slower library scrolling | The budget in section 7, with phone checks every phase |
 | Saved data becomes unreadable | New key for a changed format, old key read once |
 | Too much untested work at once | One phase at a time, each tested before the next |
+| The pond gets crowded and slow | Fixed caps on fish, decorations and visitors, and phone checks every phase |
+| A level that drops or a farewell that replays | A saved high water mark for the level, session memory for one time effects |
 
 ## 10. Working rules for each phase
 
@@ -276,9 +366,10 @@ the code as it stands. Finding 2 is a design question. The rest are gaps in this
 What the review did not find: a reason to change the phase order, the pellet design, or the part ids and seeding choices
 in section 3.
 
-## 12. Idea bank (parked, not planned)
+## 12. Idea bank
 
-Nothing here is scheduled. These are candidates for after Phase 4, grouped by what they add.
+Items marked (Phase N) were chosen on December 4 and are now planned above. The rest are parked candidates for after
+those phases, grouped by what they add.
 
 Touch and play
 * Tap a fish for a small card (progress, next chapter, a Continue button) with long press to open, instead of opening
@@ -286,26 +377,26 @@ Touch and play
 * Pet a fish for a wiggle. Tap the empty water for a ripple.
 * A light or lure you drag that fish follow.
 * Tilt the phone to make a gentle current, shake for scattered food.
-* Haptics on feeding and on a fish eating.
+* Haptics on a fish eating (Phase 3).
 
 Life in the pond
-* A new title is born as a fry when you add it, and grows as you read.
-* Finishing a series sends the fish to the Completed aquarium, with a short farewell animation.
+* A new title is born as a fry when you add it, and grows as you read (Phases 2 and 5).
+* Finishing a series sends the fish to the Completed aquarium, with a short farewell animation (Phase 6).
 * Shy fish hide, bold fish lead, a fish that is well past due rises to the surface.
 * Fish from the same franchise or author school together.
-* Titles untouched for a long time hibernate, resting low and dimmer.
+* Titles untouched for a long time hibernate, resting low and dimmer (Phase 5).
 * Fish brightness or a happy face from your tracker score.
 * A feeding frenzy when several pellets are spent in a row.
 
 Surroundings
 * Day and night from your real clock, weather, seasons.
-* Plants and rocks that grow with your total chapters, decorations unlocked by milestones.
-* Visitors: a turtle on weekends, a jellyfish at night, a rare golden koi once a month.
+* Plants and rocks that grow with your total chapters, decorations unlocked by milestones (Phase 7).
+* Visitors: a turtle on weekends, a jellyfish at night, a rare golden koi once a month (Phase 8).
 
 Collecting and goals
 * A collection book of species, with new ones unlocked by the genres you read.
 * A weekly reading goal shown as the pond filling or brightening.
-* A pond level from lifetime chapters, with a title for each level.
+* A pond level from lifetime chapters (Phase 7), with a title for each level.
 
 Sharing and surfaces
 * A photo mode with a frame, and a shareable pond card.
