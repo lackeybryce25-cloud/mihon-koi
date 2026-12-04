@@ -29,7 +29,7 @@ What is missing, which this roadmap is about:
 ## 2. Principles
 
 1. Off by default and fail quietly. The pond may never stop a chapter from being read or saved.
-2. Derive, don't store. Store only what cannot be worked out again: where a fish was dragged to, and the pellet count.
+2. Derive, don't store. Store only what cannot be worked out again: where a fish was dragged to, and the pellet balance with its daily claim marker. Looks, life stages and rewards that depend on reading history are worked out from data the app already keeps.
 3. The same title always makes the same fish. Looks come from fixed rules and the manga id, never from a random pick.
 4. Pure logic first. Anything that decides a look or a reward is a plain function that CI can test with no phone.
 5. Drawing stays thin. The drawing code only draws what the data says, so device testing is spent on how it looks.
@@ -45,10 +45,10 @@ These are the choices that cause rework when changed later. Each has a recommend
 | What a fish look is seeded from | The manga id | Titles can be renamed, so a title seed would change the fish. Ids do not change. A restored backup can reassign ids, so fish may differ after a restore, and that is accepted |
 | How the seed becomes numbers | One small fixed mixing function we own | `Random` and `hashCode` are not guaranteed to stay the same between versions, and a changed result would reshuffle every pond |
 | Part ids | Dotted lowercase, such as `body.koi`, `tail.fan`, `pattern.speckles` | Ids end up in saved data and logs, so they are never renamed once shipped. A part can be retired but its id stays reserved |
-| What is saved | Homes (existing) and the pellet count | Everything else is worked out again each time, so a rule change never needs a data fix |
+| What is saved | Homes (existing), the pellet balance, and the day and number of pellets already claimed | Everything else is worked out again each time, so a rule change never needs a data fix. If per fish memory is ever wanted (happiness, a nickname), that is the one thing that would need saving, and it waits until then |
 | Format changes | A changed format gets a new setting key and the old key is read once and dropped | No version field to maintain, and an old build never misreads a new value |
 | Fish cap | 15 fish stays the hard limit | The variety work must not raise the drawing cost per fish beyond a fixed budget (section 7) |
-| Pellet hook | One place: the reader's chapter completion | Bulk marks and tracker syncs would otherwise hand out hundreds of pellets |
+| Pellet source | The reading history the app already keeps, read when the pond opens. No change to the reader | History is written only by the reader, so bulk marks and tracker syncs never count, and a failure can only mean no pellets, never a lost chapter |
 | Gating | Everything stays behind Living pond, off by default | A bug can only affect people who turned it on |
 
 ## 4. Target design, small on purpose
@@ -136,28 +136,39 @@ Risk: movement shares code with drag and saved homes. This is why it comes after
 
 ### Phase 4: pellets from reading (medium)
 
-Goal: reading feeds the pond.
-Draft rules, to be confirmed in section 8:
-* One pellet each time a chapter is newly finished in the reader.
-* Not in incognito mode. Not for bulk marks, marking from the chapter list, notifications, or tracker syncs.
-* A chapter pays once. Re-reading it pays nothing.
+Goal: reading feeds the pond, without touching the reader.
+
+How it works: when the pond opens, it counts the distinct chapters with a reading history entry today, the same data
+the streak already reads. Any not yet claimed today turn into pellets.
+* The app keeps one history row per chapter, and only the reader writes it. Bulk marking, marking from the chapter
+  list and tracker syncs never create one, so none of them pay.
+* A chapter can pay once per day, because it has one row. Re-reading the same chapter again that day pays nothing more.
+* Two small stored values track the claim: the day, and how many pellets were already given for it. A new day resets
+  the count.
 * The balance is capped (draft: 10) and shows beside the pond. Enabling the pond starts you with a few (draft: 3).
 * The balance is a single stored number that is not included in backups.
+* If the history cannot be read, the pond simply gives no pellets and logs one line.
 
-How it is hooked: the reader already has one place that runs when a chapter is completed,
-`updateChapterProgressOnComplete` in `ReaderViewModel.kt`. Two facts about it matter for the design:
-* It runs every time the last page is reached, including on a chapter that is already read, so the rule must know the
-  chapter was unread before. The reader updates the read flag just before it, so the previous state has to be captured
-  at that point, and this is the part to build with the most care.
-* It runs inside the reader's save path. The pellet award must be wrapped so that any failure is caught and logged, and
-  can never block saving progress.
+Known limits, accepted:
+* History records a chapter when you open it, not strictly when you finish it, so a chapter you only started today
+  can pay. The cap keeps this harmless.
+* Clearing your history lowers today's count. Pellets already claimed stay.
+* Pellets appear when the pond is next shown, not the instant a chapter ends. That is also when you can use them.
+* The day changes at local midnight.
 
-Tests: CI tests for the award rule as a pure function (new chapter pays, re-read does not, incognito does not, cap
-holds, never negative).
-Phone check: read a chapter and see the count rise once, re-read it and see no change, mark a whole series read and see
-no change, run a tracker sync and see no change, restart the app and see the count kept.
+Rejected alternative: awarding in the reader's chapter completion code (`updateChapterProgressOnComplete` in
+`ReaderViewModel.kt`). That code runs every time the last page is reached, including on chapters already read, and it
+sits inside the path that saves progress. It would be more exact but touches the one area that must never break, so it
+is kept only as a fallback if the history approach proves too loose.
+
+Simpler fallback if even this is too much: a flat allowance of one pellet per day, with no link to reading.
+
+Tests: CI tests for the claim rule as a pure function (count today, already claimed, new day, cap, never negative,
+unreadable history).
+Phone check: read a chapter, open the pond and see one new pellet, open it again and see no change, mark a whole series
+read and see no change, run a tracker sync and see no change, restart the app and see the balance kept.
 Done when: the count is right in all of those cases.
-Risk: this is the only phase that touches reading. It is kept to one small guarded call.
+Risk: low. Nothing in the reading or saving path changes.
 
 ### Phase 5: later and optional (not planned in detail)
 
@@ -191,7 +202,7 @@ Each has a default so a phase can start without waiting.
 
 1. Species list for Phase 2. Default: koi, goldfish, carp, pufferfish, angelfish, catfish.
 2. Do genres influence species? Default: lightly, with the seed deciding ties.
-3. Pellet cap and starting balance. Default: 10 and 3.
+3. Pellet cap and starting balance. Default: 10 and 3. Also whether the source is reading history (default) or a flat daily pellet.
 4. Do taps need a pellet? Default: yes (section 6).
 5. Where the pellet count shows. Default: beside the water and on the folded bar.
 6. Does the reaction apply to the aquarium too? Default: no, the aquarium stays decorative.
@@ -202,8 +213,8 @@ Each has a default so a phase can start without waiting.
 | --- | --- |
 | Rebuilding working code breaks the pond | Phase 1 must look identical, checked side by side |
 | Fish reshuffle after an update | Fixed seeding function we own, covered by CI tests |
-| Rewards become farmable | One hook, newly finished chapters only, a cap, no bulk or sync |
-| A pond bug affects reading | Guarded call that logs and moves on, plus the off by default setting |
+| Rewards become farmable | History only (reader written), once per chapter per day, a cap, no bulk or sync |
+| A pond bug affects reading | The pond never writes to reading data, and it is off by default |
 | Slower library scrolling | The budget in section 7, with phone checks every phase |
 | Saved data becomes unreadable | New key for a changed format, old key read once |
 | Too much untested work at once | One phase at a time, each tested before the next |
