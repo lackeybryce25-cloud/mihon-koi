@@ -97,6 +97,14 @@ Goal: add the structure and change nothing you can see.
 * Build cached drawing paths once per spec. Some paths in `PondEggArt.kt` appear to be rebuilt on every frame, and this
   is the moment to stop that.
 * Add the debug log line for a part that is missing, so a problem shows in your log and not as a crash.
+* Leave `FishLogo` itself unchanged. It is also drawn on the More screen, in About and at start up, so the pond gets
+  its own body drawing and no other screen can regress.
+* Load the reading history summary once and share it, instead of reading every history row each time the pond appears
+  (section 11, finding 1).
+* Drop saved homes for titles no longer in the library, so the 300 limit cannot fill with dead entries and block new
+  ones (finding 3).
+* Re-read the clock when the app resumes, so night and holiday looks and the pellet day do not go stale (finding 4).
+* Make every fish tap area at least 48 dp and give each fish a spoken description (finding 5).
 
 Tests: CI unit tests for seeding (same id gives the same spec, different ids differ, extreme ids do not fail), and a
 check that the catalog has an entry for every id a spec can name.
@@ -126,6 +134,8 @@ Risk: more drawing per fish. Keep to the budget in section 7, and add species on
 Goal: feeding feels like feeding.
 * When a pellet is dropped, the one or two nearest fish swim to it, nibble it and show a short heart. The others stay.
 * The movement is a temporary offset from the fish's home. It never writes a saved position.
+* Which fish is nearest is worked out from the same home and drift math the drawing uses, as a plain function of time.
+  That needs no per frame state, so the pond keeps reading animation only in the drawing step.
 * A drag always wins over a food chase, and a chase ends when the pellet is gone.
 * No hunger, scores or limits.
 
@@ -148,6 +158,8 @@ the streak already reads. Any not yet claimed today turn into pellets.
 * The balance is capped (draft: 10) and shows beside the pond. Enabling the pond starts you with a few (draft: 3).
 * The balance is a single stored number that is not included in backups.
 * If the history cannot be read, the pond simply gives no pellets and logs one line.
+* Today's count comes from a lean query (distinct chapters read since local midnight), not from loading every history
+  row, and it runs once per day change or app resume, not on every swipe between categories.
 
 Known limits, accepted:
 * History records a chapter when you open it, not strictly when you finish it, so a chapter you only started today
@@ -206,6 +218,7 @@ Each has a default so a phase can start without waiting.
 4. Do taps need a pellet? Default: yes (section 6).
 5. Where the pellet count shows. Default: beside the water and on the folded bar.
 6. Does the reaction apply to the aquarium too? Default: no, the aquarium stays decorative.
+7. Should some fish be pinned so they stay in the pond whatever you read? Default: not yet, revisit after Phase 0.
 
 ## 9. Risks and how they are covered
 
@@ -226,3 +239,78 @@ Each has a default so a phase can start without waiting.
 * CI (compile, format check, unit tests) must be green. Behavior and look are only confirmed on a phone, and any
   logs are read from the Dump crash logs file.
 * A phase that finds a bug in an earlier one stops and fixes it first.
+
+## 11. Review findings
+
+A second pass over the plan and the current code, with what each finding changes. Findings 1, 3, 4 and 5 are gaps in
+the code as it stands. Finding 2 is a design question. The rest are gaps in this plan.
+
+1. History is read in full every time. `LivingPond` loads every history row with its manga, chapter and cover details
+   to work out the streak, each time the pond is composed, which includes every swipe between categories. On a long
+   history this is wasteful, and the pellet phase would add a second reader of the same data. Fix: one shared summary
+   loaded once and refreshed on app resume, with a lean query for today's chapters (Phase 1 and Phase 4).
+2. Held fish are the 15 most recently read. As you read, a fish you placed carefully can drop out of the pond when
+   another title overtakes it, and a different fish appears. Decision needed (section 8): should some fish be pinned.
+3. Saved homes are capped at 300 but never pruned. After enough titles have rotated through, new drags could stop
+   saving. Fix: prune homes for titles that left the library (Phase 1).
+4. The clock is read once. Night and holiday looks, and later the pellet day, can stay wrong while the library stays
+   open across midnight. Fix: refresh on resume (Phase 1).
+5. Tap areas are small. The smallest fish is 28 dp wide, under the usual 48 dp touch size, and fish have no spoken
+   description for screen readers. Fix in Phase 1. A reduce motion check also belongs here: if the phone's animations
+   are turned off, the pond should show still fish and still work.
+6. `FishLogo` is shared. Changing it for the pond would change other screens. Fix: leave it alone (Phase 1).
+7. Variety is hard to get right without seeing it. Species and patterns drawn in code are easy to get ugly, and the
+   phone is the only place they can currently be seen. Mitigation: before porting each new shape to the app, draw it as
+   an image sheet from the same numbers and look at it, so most mistakes die before they reach your phone.
+8. Costumes versus identity. Same title, same fish should mean the species, build and pattern. Holiday hats, night caps
+   and the growth with progress are meant to change over time. The plan treats identity, state and costume as three
+   separate layers so a rule change in one cannot reshuffle the others.
+9. Accessory colors are fixed. A red Santa hat on a red fish, or a sky colored cap on a blue cover, can vanish. Fix when
+   accessories move behind anchors: give each accessory an outline or a contrast choice against the body color.
+10. A first run with zero pellets can look broken. Taps do nothing. Fix: the starting balance, and a small hint the
+    first time.
+11. An empty Reading category. The pond for a library with nothing in Reading is untested. Check in Phase 0.
+12. Phase size. Phase 2 (several species and patterns) is the largest. It should ship species one at a time, each with
+    its own phone check.
+
+What the review did not find: a reason to change the phase order, the pellet design, or the part ids and seeding choices
+in section 3.
+
+## 12. Idea bank (parked, not planned)
+
+Nothing here is scheduled. These are candidates for after Phase 4, grouped by what they add.
+
+Touch and play
+* Tap a fish for a small card (progress, next chapter, a Continue button) with long press to open, instead of opening
+  at once.
+* Pet a fish for a wiggle. Tap the empty water for a ripple.
+* A light or lure you drag that fish follow.
+* Tilt the phone to make a gentle current, shake for scattered food.
+* Haptics on feeding and on a fish eating.
+
+Life in the pond
+* A new title is born as a fry when you add it, and grows as you read.
+* Finishing a series sends the fish to the Completed aquarium, with a short farewell animation.
+* Shy fish hide, bold fish lead, a fish that is well past due rises to the surface.
+* Fish from the same franchise or author school together.
+* Titles untouched for a long time hibernate, resting low and dimmer.
+* Fish brightness or a happy face from your tracker score.
+* A feeding frenzy when several pellets are spent in a row.
+
+Surroundings
+* Day and night from your real clock, weather, seasons.
+* Plants and rocks that grow with your total chapters, decorations unlocked by milestones.
+* Visitors: a turtle on weekends, a jellyfish at night, a rare golden koi once a month.
+
+Collecting and goals
+* A collection book of species, with new ones unlocked by the genres you read.
+* A weekly reading goal shown as the pond filling or brightening.
+* A pond level from lifetime chapters, with a title for each level.
+
+Sharing and surfaces
+* A photo mode with a frame, and a shareable pond card.
+* A small pond on the home screen widget.
+* Sound and ambient audio, off by default.
+
+Each of these must still obey the principles in section 2, and each starts with a short entry in this document before
+any code.
