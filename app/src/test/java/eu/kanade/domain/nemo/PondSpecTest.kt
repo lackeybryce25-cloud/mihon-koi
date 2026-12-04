@@ -26,6 +26,13 @@ class PondSpecTest {
     }
 
     @Test
+    fun `gives every species a fair share of a library`() {
+        val counts = (1L..600L).groupingBy { pondSpecFor(it).species }.eachCount()
+
+        PondSpecies.all.forEach { species -> (counts.getValue(species) > 60) shouldBe true }
+    }
+
+    @Test
     fun `names a known species for any id`() {
         val ids = listOf(0L, 1L, -1L, Long.MAX_VALUE, Long.MIN_VALUE, 123_456_789_012L)
 

@@ -49,6 +49,7 @@ Changes made in this fork on top of Mihon. Upstream changes are in [CHANGELOG.md
 - Reset a library title to its source from Edit title: the source's own title comes back and a custom cover is removed so the source's cover shows again
 - Find covers for a library title from AniList, MyAnimeList and your sources (tap the cover, then edit, then Find covers).
 - Aquatic, Clownfish and Glow themes (Settings, Appearance). Glow uses a pale glow-in-the-dark green and cream with calm little faces on empty screens.
+- Fish in the living pond come in more kinds: goldfish, pufferfish, angelfish, clownfish and betta join the koi, and each title keeps its own
 
 ### Changed
 - App renamed to Mihon Koi with a new clownfish logo. Your downloads, backups and saved pages stay in the same folder.

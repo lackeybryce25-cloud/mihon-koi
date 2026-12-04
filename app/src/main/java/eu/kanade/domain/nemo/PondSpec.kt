@@ -3,8 +3,13 @@ package eu.kanade.domain.nemo
 /** The part ids of the pond's fish bodies. An id ends up in logs, so it is never renamed once shipped. */
 object PondSpecies {
     const val KOI = "body.koi"
+    const val GOLDFISH = "body.goldfish"
+    const val PUFFERFISH = "body.pufferfish"
+    const val ANGELFISH = "body.angelfish"
+    const val CLOWNFISH = "body.clownfish"
+    const val BETTA = "body.betta"
 
-    val all = listOf(KOI)
+    val all = listOf(KOI, GOLDFISH, PUFFERFISH, ANGELFISH, CLOWNFISH, BETTA)
 }
 
 /** What a title's fish is, which stays the same however it is dressed or grown. */
