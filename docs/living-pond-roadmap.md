@@ -202,7 +202,7 @@ Each has a default so a phase can start without waiting.
 
 1. Species list for Phase 2. Default: koi, goldfish, carp, pufferfish, angelfish, catfish.
 2. Do genres influence species? Default: lightly, with the seed deciding ties.
-3. Pellet cap and starting balance. Default: 10 and 3. Also whether the source is reading history (default) or a flat daily pellet.
+3. Pellet cap and starting balance. Default: 10 and 3. The source is decided: reading history, one pellet per chapter. The flat daily pellet stays only as a fallback.
 4. Do taps need a pellet? Default: yes (section 6).
 5. Where the pellet count shows. Default: beside the water and on the folded bar.
 6. Does the reaction apply to the aquarium too? Default: no, the aquarium stays decorative.
