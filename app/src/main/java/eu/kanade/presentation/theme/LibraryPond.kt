@@ -54,6 +54,11 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -457,6 +462,7 @@ private fun LivingFish(
     val currentOnOpen by rememberUpdatedState(onOpen)
     val currentOnDrag by rememberUpdatedState(onDrag)
     val currentOnDragEnd by rememberUpdatedState(onDragEnd)
+    val newChaptersDescription = stringResource(MR.strings.pond_fish_new_chapters)
     val coverColors by rememberCoverColors(manga.manga)
     val art = remember(fish.spec.species) { PondCatalog.artFor(fish.spec.species) }
     val palette = koiFor(AppTheme.DEFAULT)
@@ -486,6 +492,15 @@ private fun LivingFish(
                 translationY = cos(turn * 2f) * driftPx / 2f
                 scaleX = swell.value
                 scaleY = swell.value
+            }
+            // The title is read out by its label, and a screen reader can open it without the tap
+            .semantics(mergeDescendants = true) {
+                role = Role.Button
+                if (fish.hasNewChapters) stateDescription = newChaptersDescription
+                onClick {
+                    currentOnOpen()
+                    true
+                }
             }
             .pointerInput(fish.mangaId) { detectTapGestures { currentOnOpen() } }
             .pointerInput(fish.mangaId) {
