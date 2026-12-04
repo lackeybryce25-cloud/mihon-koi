@@ -115,8 +115,9 @@ Risk: this touches working code. The identical look check is the safety net.
 ### Phase 2: fish variety (medium)
 
 Goal: fish stop looking alike.
-* Species, one at a time, each its own catalog entry: koi, goldfish, carp, pufferfish, angelfish, catfish. The final list
-  is an open decision (section 8).
+* Species, one at a time, each its own catalog entry, in the batches listed in section 13. Batch 1 is koi, goldfish,
+  pufferfish, angelfish, clownfish and betta. Later batches only start once the earlier one looks right on your phone.
+* Koi and goldfish get real sub types as patterns and traits, not new silhouettes (section 13).
 * Traits from the seed: length, fatness, tail style, fin size, eye size.
 * Patterns drawn over the body in cover colors: patches, speckles, a head dot, stripes, a two tone split.
 * Life stage, derived each time from reading progress: a baby fish (a small fry with a large head and short fins) for a
@@ -132,6 +133,23 @@ Phone check: a library of mixed titles looks varied but still readable, labels s
 the pond still feels smooth.
 Done when: you like the look of at least three real libraries.
 Risk: more drawing per fish. Keep to the budget in section 7, and add species one at a time so a slowdown can be traced.
+
+### Phase 2b: manga and anime callbacks (small per batch, repeated)
+
+Goal: every fish feels like its title, through small recognizable nods.
+* The callback catalog in section 14 is built in batches of about ten. Each batch is one commit with its tests.
+* Callbacks add an item, an aura, a pattern, an eye style or a small quirk. They never change the species, so the
+  silhouette stays the fish's own and the two layers combine instead of clashing.
+* A callback gallery in Settings, Library pond shows every callback on a sample fish with its name. It is how you
+  check a batch without owning every title, and later it can double as the list of things to discover.
+* Before a batch goes to your phone, its new shapes are drawn as an image sheet and checked by eye (section 11,
+  finding 7).
+
+Tests: CI tests that every catalog entry names real parts, that no word belongs to two entries, that matching is by
+whole words, and that every fish still gets at most one item, one aura, one pattern, one eye style and one quirk.
+Phone check: open the gallery, scan each entry, then confirm two or three real titles from your library match.
+Done when: a batch looks right in the gallery and on real titles, and the pond stays smooth.
+Risk: low for logic, medium for how many small drawings must look good. Batches stay small for that reason.
 
 ### Phase 3: fish react to food (medium)
 
@@ -291,7 +309,7 @@ The pond is read as light but has not been measured on a phone. Phase 1 adds the
 
 Each has a default so a phase can start without waiting.
 
-1. Species list for Phase 2. Default: koi, goldfish, carp, pufferfish, angelfish, catfish.
+1. Species list for Phase 2. Default: the batches in section 13, starting with batch 1.
 2. Do genres influence species? Default: lightly, with the seed deciding ties.
 3. Pellet cap and starting balance. Default: 10 and 3. The source is decided: reading history, one pellet per chapter. The flat daily pellet stays only as a fallback.
 4. Do taps need a pellet? Default: yes (section 6).
@@ -307,6 +325,8 @@ Each has a default so a phase can start without waiting.
     chapters, with the decorations in Phase 7 unlocking one per level.
 13. Does tapping a visitor, especially the golden koi, give a pellet? Default: no.
 14. Which day is the golden koi's? Default: seeded per month, between the 1st and the 28th.
+15. Do you want the callback gallery? Default: yes. It is the only practical way to check every callback.
+16. Which titles do you actually read? Callbacks for those come first. Send a list and the first batch is built from it.
 
 ## 9. Risks and how they are covered
 
@@ -405,3 +425,199 @@ Sharing and surfaces
 
 Each of these must still obey the principles in section 2, and each starts with a short entry in this document before
 any code.
+
+Added December 4 and parked: a callback checklist that shows how many callbacks your library has found, with hidden
+ones shown as question marks. It builds on the gallery in Phase 2b and on the collection book idea.
+
+## 13. Species catalog
+
+Chosen for two things: a silhouette that is clearly different at a glance on a small fish, and a shape that can be
+drawn well with a handful of paths. Difficulty is the effort to draw it and animate its swim.
+
+Batch 1, easy and distinct
+| Species | What makes it recognizable | Difficulty | Natural lean |
+| --- | --- | --- | --- |
+| Koi | The current fish, with patch patterns | Done | Any |
+| Goldfish | Round body, big fan tail, full cheeks | Easy | Slice of life |
+| Pufferfish | Round body, short fins, puffs up when tapped | Easy | Comedy |
+| Angelfish | Tall triangular body, long top and bottom fins | Easy | Drama |
+| Clownfish | White bands on the body, which matches the app's theme | Easy | Adventure |
+| Betta | Long flowing fins and tail | Easy | Romance, fantasy |
+
+Batch 2, medium
+| Species | What makes it recognizable | Difficulty | Natural lean |
+| --- | --- | --- | --- |
+| Catfish | Flat head with whiskers, small eyes | Medium | Mystery, seinen |
+| Small shark | Pointed snout, tall back fin, long upper tail lobe | Medium | Action, sports |
+| Sunfish | A huge oval with two tall fins and almost no tail | Medium | Very long running series |
+| Arowana | Long body, large scales, two chin barbels | Medium | Fantasy, martial arts |
+| Flounder | Flat oval with both eyes on top, rests low | Medium | Quiet, slow stories |
+| Anglerfish | Round body, wide mouth, a glowing lure | Medium | Horror, thriller |
+
+Batch 3, harder and optional
+| Species | What makes it recognizable | Difficulty | Why it is harder |
+| --- | --- | --- | --- |
+| Seahorse | Upright, curled tail | Hard | Needs its own swimming motion |
+| Ray | Diamond shaped wings, thin tail | Hard | Glides instead of wiggles |
+| Eel | Long wavy body | Hard | Needs a bending body |
+| Lionfish | Fan of spined fins | Hard | A busy silhouette that can look messy small |
+| Boxfish | Boxy body, tiny fins | Medium to hard | Unusual proportions for anchors |
+
+Sub types that need no new silhouette
+* Koi: kohaku (red patches on white), sanke, showa, tancho (one dot on the head), ogon (solid and shiny), butterfly
+  koi (long fins).
+* Goldfish: comet (long tail), ryukin (humped back), oranda (a bump on the head).
+
+Aquatic friends, as visitors only (Phase 8, not fish): turtle, jellyfish, axolotl, small whale, narwhal.
+
+Rules for using species
+* The species comes from the seed, with genres only leaning it (section 8). No title is tied to a species.
+* Callbacks (section 14) never change the species, so any callback works on any fish.
+* Every species names its anchors (head top, eye, mouth, back, tail root, belly) so items attach automatically. A
+  species that lacks one, such as a flounder with no top of head, names the closest and is checked in the gallery.
+* Add a species only when it looks right in the preview sheet and in the gallery, one at a time.
+
+## 14. Callback catalog
+
+Callbacks are the small nods that make a fish feel like its title.
+
+Nods, not copies
+* A callback is a generic shape or effect that suggests a title, such as a straw hat, a checkered pattern or a ring of
+  lightning. It is never a character likeness, a logo, an exact emblem, a costume design or text from the work.
+* Titles are matched as plain words. The fish is always a fish.
+* If a nod would only read as the original by copying its design closely, it is dropped or made more generic.
+
+What a callback can add
+| Layer | Meaning | Example |
+| --- | --- | --- |
+| Item | One accessory on an anchor | Fishing rod, scarf, cape |
+| Aura | One effect around the fish | Spiral swirl, steam, spores |
+| Pattern | One overlay on the body | Checkered, spiral, racing stripe |
+| Eye | A different eye style | Star shaped eyes |
+| Quirk | One small behavior | See below |
+
+A fish gets at most one of each. When several callbacks match, each slot is filled from the highest priority match that
+has that slot, and the priority is: your own pairs, then exact title names, then trope words, then genres. The calendar still adds its own items and auras by the existing rules.
+
+Quirks, each cheap and rare, with at most one running at a time
+| Quirk | What it does |
+| --- | --- |
+| Stretch | A tap stretches the body and snaps it back |
+| Clone | A tap leaves a puff of smoke and a quick faded copy |
+| Shockwave | A tap sends one large ripple |
+| Power | A long press makes a gold flare |
+| Pose | Now and then the fish holds still with a small flash |
+| Shy | The fish rests near the edge and drifts out when you read it |
+| Cast | Now and then a thin line and a hook drop from the fish |
+| Boom | A tap makes a small burst |
+| Dizzy | The fish swirls briefly |
+| Health bar | A tiny bar above the fish fills with your progress |
+
+Matching rules
+* Words match whole words, case insensitive, and punctuation counts as a space, so a short word cannot match inside
+  another word and K-On matches "k on".
+* Common single words are not used alone. A word such as "free" or "system" only appears as part of a longer phrase.
+* Each entry lists its common English and romanized names, since sources title the same series differently.
+* No phrase belongs to two entries. A CI test checks this. A longer title phrase outranks a shorter trope word that
+  it contains, such as the dungeon trope and the cooking series with dungeon in its name.
+* Trope words are specific, and rank below exact titles.
+* Your own pairs in settings stay first and can add or turn off any callback.
+
+The draft catalog. The words are what the title is matched on. Every row is a draft to refine with your list of titles.
+
+Adventure and action
+| Words | Item | Aura or pattern | Quirk |
+| --- | --- | --- | --- |
+| one piece | Straw hat (exists) | None | Stretch |
+| naruto | Headband (exists) | Spiral swirl | Clone |
+| bleach | Oversized sword | Pale drifting orbs | None |
+| dragon ball | Glowing star orb | Gold flames | Power |
+| hunter x hunter | Fishing rod | None | Cast |
+| fairy tail | Scarf | Small flame wisps | None |
+| black clover | Four leaf clover charm | None | None |
+| my hero academia, boku no hero | Hero cape | Lightning bolts | Pose |
+| demon slayer, kimetsu | None | Checkered pattern, water swirl | None |
+| jujutsu kaisen | Blindfold | Dark swirling energy | None |
+| attack on titan, shingeki | Scarf | Steam puffs | None |
+| fullmetal alchemist | None | A circle beneath the fish | None |
+| death note | Floating notebook | None | None |
+| one punch man | Plain cape | None | Shockwave |
+| mob psycho | None | Pastel ripples | None |
+| dr stone | Flask | None | None |
+| solo leveling | None | Shadow aura | Health bar |
+| vinland saga | Horned helmet | None | None |
+| berserk | Very large sword | Dark embers | None |
+| gintama | Wooden sword | None | None |
+| yu gi oh | Trading card | None | None |
+| rurouni kenshin | Sword (exists) | Cherry petals | None |
+| saint seiya | None | Constellation stars | Pose |
+| sword art online | Sword (exists) | None | Health bar |
+
+Sports
+| Words | Item | Aura or pattern | Quirk |
+| --- | --- | --- | --- |
+| slam dunk, kuroko | Basketball | Bounce | None |
+| haikyuu | Volleyball | Bounce | Boom |
+| blue lock | Soccer ball | None | None |
+| hajime no ippo | Boxing gloves | None | Shockwave |
+| prince of tennis | Racket | None | None |
+| ace of diamond | Baseball cap | None | None |
+| initial d | None | Racing stripe | None |
+| free iwatobi, swimming | Swim cap and goggles | Bubbles | None |
+
+Romance and slice of life
+| Words | Item | Aura or pattern | Quirk |
+| --- | --- | --- | --- |
+| kaguya sama | Ribbon (exists) | Hearts | None |
+| horimiya | None | Hearts | None |
+| my dress up darling | Needle and thread | None | None |
+| fruits basket | Small fruit | None | None |
+| spy x family | Fedora | None | None |
+| oshi no ko | None | Star shaped eyes | None |
+| bocchi the rock | Guitar | Notes | Shy |
+| k on | Guitar, cake | Notes | None |
+| violet evergarden | Envelope | Petals | None |
+| frieren | Pointed ears | Flower petals | None |
+| delicious in dungeon | Cooking pot | Steam | None |
+| cardcaptor sakura | Magic wand | Stars | None |
+| sailor moon | Tiara | Crescent moon (exists) | Pose |
+
+Comedy and classics
+| Words | Item | Aura or pattern | Quirk |
+| --- | --- | --- | --- |
+| doraemon | Bell collar | None | None |
+| detective conan | Magnifier (exists), bow tie | None | None |
+| inuyasha | Dog ears | None | None |
+| cowboy bebop | Cowboy hat | Stars | None |
+| konosuba | None | Explosion burst | Boom |
+| gundam, mobile suit | V shaped antenna | None | None |
+| space brothers | Astronaut helmet | Stars | None |
+
+Horror and dark
+| Words | Item | Aura or pattern | Quirk |
+| --- | --- | --- | --- |
+| uzumaki, junji ito | None | Spiral pattern | Dizzy |
+| tokyo ghoul | Half mask | None | None |
+| vampire, dracula, hellsing | Cape and fangs | Bat shapes | None |
+| mushishi | None | Glowing spores | None |
+| jojo | None | Drifting menacing marks | Pose |
+| reincarnated as a slime | None | Blue droplets | None |
+
+Trope words that work without a franchise
+| Words | Item | Aura or pattern | Quirk |
+| --- | --- | --- | --- |
+| reincarnated, reincarnation | Halo (exists) | Faint afterimage | None |
+| villainess | Bow (exists) | None | None |
+| maid | Maid headband | None | None |
+| zombie | None | Stitched pattern | None |
+| mecha | V shaped antenna | None | None |
+| cultivation | None | Swirling qi | None |
+| level up, the system | None | None | Health bar |
+| dungeon | None | Lantern glow | None |
+| demon king | Crown and horns (exist) | None | None |
+
+What this adds to the design
+* Three new slots on the fish spec: pattern, eye style and quirk, next to the item and aura it already has.
+* The word tables live in one data file with stable ids such as `callback.onepiece`, and are never renamed once shipped.
+* Quirks run only on a tap, a long press or on a slow timer, with one at a time, so the drawing budget is unchanged.
+* The callback gallery needs one new screen, listed under Phase 2b.
