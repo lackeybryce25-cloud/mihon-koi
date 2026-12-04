@@ -30,7 +30,7 @@ body:
           required: true
         - label: I have written a short but informative title.
           required: true
-        - label: I have tried the latest [Mihon Koi build](https://github.com/lackeybryce25-cloud/nemohon/actions/workflows/build_debug_apk.yml).
+        - label: I have tried the latest [Mihon Koi build](https://github.com/lackeybryce25-cloud/mihon-koi/actions/workflows/build_debug_apk.yml).
           required: true
         - label: I will fill out all of the requested information in this form.
           required: true

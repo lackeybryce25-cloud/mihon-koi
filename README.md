@@ -6,7 +6,7 @@
 
 ### Manga reading with your AniList list kept in step, and a pond that lives in your library
 
-[![Build debug APK](https://github.com/lackeybryce25-cloud/nemohon/actions/workflows/build_debug_apk.yml/badge.svg?branch=nemo-features)](https://github.com/lackeybryce25-cloud/nemohon/actions/workflows/build_debug_apk.yml)
+[![Build debug APK](https://github.com/lackeybryce25-cloud/mihon-koi/actions/workflows/build_debug_apk.yml/badge.svg?branch=nemo-features)](https://github.com/lackeybryce25-cloud/mihon-koi/actions/workflows/build_debug_apk.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-0877d2?labelColor=27303D)](/LICENSE)
 [![Based on Mihon 0.21.3](https://img.shields.io/badge/based%20on-Mihon%200.21.3-f57c00?labelColor=27303D)](https://github.com/mihonapp/mihon)
 [![Android 8.0+](https://img.shields.io/badge/android-8.0%2B-3ddc84?labelColor=27303D)](#download)
@@ -27,7 +27,7 @@ It is a personal project built for one person's use. It is not affiliated with t
 
 ## Download
 
-Debug builds come from GitHub Actions. Open the latest run of [Build debug APK](https://github.com/lackeybryce25-cloud/nemohon/actions/workflows/build_debug_apk.yml) on the `nemo-features` branch and download the `nemohon-debug-apks` artifact.
+Debug builds come from GitHub Actions. Open the latest run of [Build debug APK](https://github.com/lackeybryce25-cloud/mihon-koi/actions/workflows/build_debug_apk.yml) on the `nemo-features` branch and download the `nemohon-debug-apks` artifact.
 
 The app installs as `io.github.lackeybryce25cloud.mihonkoi`. To move over from another build, make a backup there and restore it here. Each CI build is signed with a throwaway debug key, so installing over an older build may need an uninstall first. There is no in-app update check, so install new builds by hand.
 
