@@ -73,26 +73,19 @@ private fun PondAura.anchorPoint(): PondAnchorPoint? = when (this) {
 }
 
 private fun DrawScope.goldFins() {
-    val tail = Path().apply {
-        moveTo(102f, 40f)
-        lineTo(116f, 24f)
-        lineTo(110f, 40f)
-        lineTo(116f, 56f)
-        close()
-    }
-    drawPath(tail, Gold)
+    drawPath(GoldTail, Gold)
 }
 
 private fun DrawScope.accessory(accessory: PondAccessory, bodyColor: Color) {
     when (accessory) {
         PondAccessory.STRAW_HAT -> {
             drawOval(Straw, topLeft = Offset(12f, 13f), size = Size(36f, 8f))
-            drawPath(dome(20f, 17f, 40f, 4f), StrawLight)
+            drawPath(StrawDome, StrawLight)
             drawRect(Red, topLeft = Offset(20f, 12f), size = Size(20f, 3.5f))
         }
         PondAccessory.EYEPATCH -> {
             drawLine(Ink, Offset(10f, 31f), Offset(44f, 21f), strokeWidth = 1.6f)
-            drawCircle(Ink, radius = 5.5f, center = Offset(EYE_X, EYE_Y))
+            drawCircle(Ink, radius = 5.5f, center = Offset(Eye.x, Eye.y))
         }
         PondAccessory.HEADBAND -> {
             drawLine(Navy, Offset(14f, 29f), Offset(44f, 18f), strokeWidth = 5f, cap = StrokeCap.Round)
@@ -106,10 +99,10 @@ private fun DrawScope.accessory(accessory: PondAccessory, bodyColor: Color) {
             drawLine(Brown, Offset(37f, 27f), Offset(42f, 21f), strokeWidth = 3.5f, cap = StrokeCap.Round)
         }
         PondAccessory.CAT_EARS -> {
-            drawPath(triangle(18f, 22f, 22f, 6f, 30f, 19f), bodyColor)
-            drawPath(triangle(32f, 17f, 38f, 3f, 43f, 17f), bodyColor)
-            drawPath(triangle(21f, 19f, 23f, 11f, 27f, 18f), Pink)
-            drawPath(triangle(35f, 16f, 38f, 8f, 40f, 16f), Pink)
+            drawPath(CatEarLeft, bodyColor)
+            drawPath(CatEarRight, bodyColor)
+            drawPath(CatEarInnerLeft, Pink)
+            drawPath(CatEarInnerRight, Pink)
         }
         PondAccessory.BUNNY_EARS -> {
             drawOval(Color.White, topLeft = Offset(20f, -8f), size = Size(7f, 24f))
@@ -118,17 +111,7 @@ private fun DrawScope.accessory(accessory: PondAccessory, bodyColor: Color) {
             drawOval(Pink, topLeft = Offset(33f, -6f), size = Size(3f, 16f))
         }
         PondAccessory.CROWN -> {
-            val crown = Path().apply {
-                moveTo(18f, 18f)
-                lineTo(18f, 7f)
-                lineTo(23f, 12f)
-                lineTo(28f, 3f)
-                lineTo(33f, 12f)
-                lineTo(38f, 7f)
-                lineTo(38f, 18f)
-                close()
-            }
-            drawPath(crown, Gold)
+            drawPath(CrownShape, Gold)
             drawCircle(Red, radius = 1.8f, center = Offset(28f, 12f))
         }
         PondAccessory.MAGNIFIER -> {
@@ -145,18 +128,18 @@ private fun DrawScope.accessory(accessory: PondAccessory, bodyColor: Color) {
         }
         PondAccessory.GRAD_CAP -> {
             drawRect(Ink, topLeft = Offset(22f, 10f), size = Size(16f, 8f))
-            drawPath(diamond(30f, 9f, 17f, 5f), Ink)
+            drawPath(CapDiamond, Ink)
             drawLine(Gold, Offset(46f, 9f), Offset(48f, 20f), strokeWidth = 1.2f)
             drawCircle(Gold, radius = 1.8f, center = Offset(48f, 20f))
         }
         PondAccessory.WITCH_HAT -> {
             drawOval(Purple, topLeft = Offset(13f, 14f), size = Size(34f, 6f))
-            drawPath(triangle(21f, 17f, 35f, -10f, 39f, 17f), Purple)
+            drawPath(WitchCone, Purple)
             drawRect(Gold, topLeft = Offset(22f, 12f), size = Size(16f, 3f))
         }
         PondAccessory.HORNS -> {
-            drawPath(triangle(20f, 21f, 15f, 5f, 27f, 18f), Red)
-            drawPath(triangle(33f, 16f, 35f, 0f, 42f, 15f), Red)
+            drawPath(HornLeft, Red)
+            drawPath(HornRight, Red)
         }
         PondAccessory.HALO -> {
             drawOval(Gold, topLeft = Offset(17f, 0f), size = Size(26f, 6f), style = Stroke(width = 2.2f))
@@ -170,38 +153,26 @@ private fun DrawScope.accessory(accessory: PondAccessory, bodyColor: Color) {
             drawCircle(Red, radius = 3f, center = Offset(33f, 2f))
         }
         PondAccessory.BOW -> {
-            drawPath(triangle(36f, 14f, 27f, 7f, 27f, 21f), HotPink)
-            drawPath(triangle(36f, 14f, 45f, 7f, 45f, 21f), HotPink)
+            drawPath(BowLeft, HotPink)
+            drawPath(BowRight, HotPink)
             drawCircle(Pink, radius = 2.6f, center = Offset(36f, 14f))
         }
         PondAccessory.PARTY_HAT -> {
-            drawPath(triangle(21f, 18f, 30f, -6f, 39f, 18f), Sky)
+            drawPath(PartyCone, Sky)
             drawLine(Color.White, Offset(24f, 11f), Offset(36f, 11f), strokeWidth = 1.5f)
             drawLine(Color.White, Offset(27f, 3f), Offset(33f, 3f), strokeWidth = 1.5f)
             drawCircle(Gold, radius = 3f, center = Offset(30f, -6f))
         }
         PondAccessory.SANTA_HAT -> {
-            val hat = Path().apply {
-                moveTo(18f, 17f)
-                quadraticTo(28f, -4f, 47f, 6f)
-                lineTo(41f, 17f)
-                close()
-            }
-            drawPath(hat, Red)
+            drawPath(SantaHatShape, Red)
             drawRect(Color.White, topLeft = Offset(16f, 14f), size = Size(27f, 5f))
             drawCircle(Color.White, radius = 3.5f, center = Offset(48f, 7f))
         }
         PondAccessory.SLEEP_CAP -> {
-            val cap = Path().apply {
-                moveTo(20f, 18f)
-                quadraticTo(34f, -2f, 52f, 10f)
-                lineTo(40f, 18f)
-                close()
-            }
-            drawPath(cap, Sky)
+            drawPath(SleepCapShape, Sky)
             drawCircle(Color.White, radius = 3f, center = Offset(53f, 11f))
-            drawSleepyZ(Offset(56f, -8f), 6f)
-            drawSleepyZ(Offset(64f, -16f), 4f)
+            translate(56f, -8f) { drawPath(SleepZLarge, Navy, style = Stroke(width = 1.2f)) }
+            translate(64f, -16f) { drawPath(SleepZSmall, Navy, style = Stroke(width = 1.2f)) }
         }
     }
 }
@@ -215,8 +186,7 @@ private fun DrawScope.aura(aura: PondAura, time: Float) {
         }
         PondAura.MOON -> {
             val glow = 0.75f + 0.25f * sin(time * 2f * PI.toFloat())
-            val cut = Path().apply { addOval(Rect(Offset(67f, -14f), 7f)) }
-            clipPath(cut, clipOp = ClipOp.Difference) {
+            clipPath(MoonCut, clipOp = ClipOp.Difference) {
                 drawCircle(MoonLight.copy(alpha = glow), radius = 7f, center = Offset(63f, -12f))
             }
         }
@@ -248,16 +218,14 @@ private fun DrawScope.aura(aura: PondAura, time: Float) {
 
 private fun DrawScope.particle(aura: PondAura, at: Offset, alpha: Float) {
     when (aura) {
-        PondAura.FLAMES -> drawPath(flame(at), Flame.copy(alpha = alpha))
+        PondAura.FLAMES -> translate(at.x, at.y) { drawPath(FlameShape, Flame.copy(alpha = alpha)) }
         PondAura.NOTES -> {
             drawCircle(Navy.copy(alpha = alpha), radius = 2.6f, center = at)
             drawLine(Navy.copy(alpha = alpha), at + Offset(2.4f, 0f), at + Offset(2.4f, -9f), strokeWidth = 1.4f)
         }
-        PondAura.STARS, PondAura.SPARKLES -> drawPath(
-            star(at, if (aura == PondAura.STARS) 5f else 3.5f),
-            (if (aura == PondAura.STARS) StarYellow else Color.White).copy(alpha = alpha),
-        )
-        PondAura.HEARTS -> drawPath(heart(at, 4f), HotPink.copy(alpha = alpha))
+        PondAura.STARS -> translate(at.x, at.y) { drawPath(StarShape, StarYellow.copy(alpha = alpha)) }
+        PondAura.SPARKLES -> translate(at.x, at.y) { drawPath(SparkleShape, Color.White.copy(alpha = alpha)) }
+        PondAura.HEARTS -> translate(at.x, at.y) { drawPath(HeartShape, HotPink.copy(alpha = alpha)) }
         PondAura.SNOW -> drawCircle(Color.White.copy(alpha = alpha), radius = 2.2f, center = at)
         PondAura.COINS -> {
             drawCircle(Gold.copy(alpha = alpha), radius = 3f, center = at)
@@ -282,14 +250,11 @@ private fun DrawScope.drawRoundLens(topLeft: Offset) {
     )
 }
 
-private fun DrawScope.drawSleepyZ(at: Offset, height: Float) {
-    val z = Path().apply {
-        moveTo(at.x, at.y)
-        lineTo(at.x + height, at.y)
-        lineTo(at.x, at.y + height)
-        lineTo(at.x + height, at.y + height)
-    }
-    drawPath(z, Navy, style = Stroke(width = 1.2f))
+private fun sleepyZ(height: Float) = Path().apply {
+    moveTo(0f, 0f)
+    lineTo(height, 0f)
+    lineTo(0f, height)
+    lineTo(height, height)
 }
 
 private fun triangle(x1: Float, y1: Float, x2: Float, y2: Float, x3: Float, y3: Float) = Path().apply {
@@ -342,9 +307,69 @@ private fun heart(at: Offset, radius: Float) = Path().apply {
     close()
 }
 
-private const val EYE_X = 24f
-private const val EYE_Y = 36f
 private const val PARTICLES = 3
+
+private val Eye = PondCatalog.koi.eye
+
+// The shapes that never change are built once, on first use, and only moved while drawing
+private val GoldTail by lazy {
+    Path().apply {
+        moveTo(102f, 40f)
+        lineTo(116f, 24f)
+        lineTo(110f, 40f)
+        lineTo(116f, 56f)
+        close()
+    }
+}
+private val StrawDome by lazy { dome(20f, 17f, 40f, 4f) }
+private val CatEarLeft by lazy { triangle(18f, 22f, 22f, 6f, 30f, 19f) }
+private val CatEarRight by lazy { triangle(32f, 17f, 38f, 3f, 43f, 17f) }
+private val CatEarInnerLeft by lazy { triangle(21f, 19f, 23f, 11f, 27f, 18f) }
+private val CatEarInnerRight by lazy { triangle(35f, 16f, 38f, 8f, 40f, 16f) }
+private val CrownShape by lazy {
+    Path().apply {
+        moveTo(18f, 18f)
+        lineTo(18f, 7f)
+        lineTo(23f, 12f)
+        lineTo(28f, 3f)
+        lineTo(33f, 12f)
+        lineTo(38f, 7f)
+        lineTo(38f, 18f)
+        close()
+    }
+}
+private val CapDiamond by lazy { diamond(30f, 9f, 17f, 5f) }
+private val WitchCone by lazy { triangle(21f, 17f, 35f, -10f, 39f, 17f) }
+private val HornLeft by lazy { triangle(20f, 21f, 15f, 5f, 27f, 18f) }
+private val HornRight by lazy { triangle(33f, 16f, 35f, 0f, 42f, 15f) }
+private val BowLeft by lazy { triangle(36f, 14f, 27f, 7f, 27f, 21f) }
+private val BowRight by lazy { triangle(36f, 14f, 45f, 7f, 45f, 21f) }
+private val PartyCone by lazy { triangle(21f, 18f, 30f, -6f, 39f, 18f) }
+private val SantaHatShape by lazy {
+    Path().apply {
+        moveTo(18f, 17f)
+        quadraticTo(28f, -4f, 47f, 6f)
+        lineTo(41f, 17f)
+        close()
+    }
+}
+private val SleepCapShape by lazy {
+    Path().apply {
+        moveTo(20f, 18f)
+        quadraticTo(34f, -2f, 52f, 10f)
+        lineTo(40f, 18f)
+        close()
+    }
+}
+private val SleepZLarge by lazy { sleepyZ(6f) }
+private val SleepZSmall by lazy { sleepyZ(4f) }
+private val MoonCut by lazy { Path().apply { addOval(Rect(Offset(67f, -14f), 7f)) } }
+
+// The particles of an aura are drawn at the origin and moved to where each one is
+private val FlameShape by lazy { flame(Offset.Zero) }
+private val StarShape by lazy { star(Offset.Zero, 5f) }
+private val SparkleShape by lazy { star(Offset.Zero, 3.5f) }
+private val HeartShape by lazy { heart(Offset.Zero, 4f) }
 
 private val Gold = Color(0xFFF4C430)
 private val Straw = Color(0xFFE8C26A)
