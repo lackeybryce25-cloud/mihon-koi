@@ -27,7 +27,7 @@ It is a personal project built for one person's use. It is not affiliated with t
 
 ## Download
 
-Debug builds come from GitHub Actions. Open the latest run of [Build debug APK](https://github.com/lackeybryce25-cloud/mihon-koi/actions/workflows/build_debug_apk.yml) on the `nemo-features` branch and download the `nemohon-debug-apks` artifact.
+Debug builds come from GitHub Actions. Open the latest run of [Build debug APK](https://github.com/lackeybryce25-cloud/mihon-koi/actions/workflows/build_debug_apk.yml) on the `nemo-features` branch and download the `mihon-koi-debug-apks` artifact.
 
 The app installs as `io.github.lackeybryce25cloud.mihonkoi`. To move over from another build, make a backup there and restore it here. Each CI build is signed with a throwaway debug key, so installing over an older build may need an uninstall first. There is no in-app update check, so install new builds by hand.
 
