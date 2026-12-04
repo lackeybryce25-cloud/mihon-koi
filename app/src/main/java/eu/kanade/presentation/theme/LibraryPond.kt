@@ -67,7 +67,6 @@ import eu.kanade.domain.nemo.parseCustomEggs
 import eu.kanade.domain.nemo.toPondSchool
 import eu.kanade.domain.track.model.AnilistListStatus
 import eu.kanade.domain.ui.model.AppTheme
-import eu.kanade.presentation.more.FishLogo
 import eu.kanade.presentation.more.stats.data.ReadingActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -421,6 +420,7 @@ private fun LivingFish(
     val currentOnDrag by rememberUpdatedState(onDrag)
     val currentOnDragEnd by rememberUpdatedState(onDragEnd)
     val coverColors by rememberCoverColors(manga.manga)
+    val art = remember(fish.spec.species) { PondCatalog.artFor(fish.spec.species) }
     val palette = koiFor(AppTheme.DEFAULT)
     val body = coverColors?.first ?: palette[index % palette.size].body
     val stripes = coverColors?.second ?: palette[index % palette.size].stripes
@@ -484,12 +484,12 @@ private fun LivingFish(
             contentAlignment = Alignment.Center,
         ) {
             if (face == null) {
-                FishLogo(
-                    modifier = Modifier.fillMaxWidth(),
+                PondFishBody(
+                    art = art,
                     bodyColor = body,
-                    markColor = KoiInk,
-                    showMark = false,
+                    eyeColor = KoiInk,
                     stripeColor = stripes,
+                    modifier = Modifier.fillMaxWidth(),
                 )
             } else {
                 SwimmerFace(
@@ -502,6 +502,7 @@ private fun LivingFish(
             }
             PondEggCanvas(
                 fish = fish,
+                art = art,
                 bodyColor = body,
                 time = sparkle,
                 modifier = Modifier.matchParentSize(),

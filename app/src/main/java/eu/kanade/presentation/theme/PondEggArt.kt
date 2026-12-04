@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
 import eu.kanade.domain.nemo.PondAccessory
 import eu.kanade.domain.nemo.PondAura
 import eu.kanade.domain.nemo.PondFish
@@ -26,17 +27,49 @@ import kotlin.math.sin
 /**
  * The easter eggs of a fish drawn over it: gold fins when caught up, then what it wears and what floats around it.
  * Drawing happens in the fish's own 120 by 80 units, facing left like the fish, and may spill outside its bounds.
+ * Each egg is attached to a spot on the fish's [art], so another species gets the same eggs without changing them.
  * [time] runs from 0 to 1 over and over and is only read while drawing.
  */
 @Composable
-internal fun PondEggCanvas(fish: PondFish, bodyColor: Color, time: State<Float>, modifier: Modifier = Modifier) {
+internal fun PondEggCanvas(
+    fish: PondFish,
+    art: PondSpeciesArt,
+    bodyColor: Color,
+    time: State<Float>,
+    modifier: Modifier = Modifier,
+) {
     Canvas(modifier = modifier) {
-        scale(size.width / FISH_WIDTH, size.width / FISH_WIDTH, pivot = Offset.Zero) {
-            if (fish.caughtUp) goldFins()
-            fish.egg.aura?.let { aura(it, time.value) }
-            fish.egg.accessory?.let { accessory(it, bodyColor) }
+        scale(size.width / POND_FISH_WIDTH, size.width / POND_FISH_WIDTH, pivot = Offset.Zero) {
+            if (fish.caughtUp) attached(art, PondAnchorPoint.TAIL_ROOT) { goldFins() }
+            fish.egg.aura?.let { floating -> attached(art, floating.anchorPoint()) { aura(floating, time.value) } }
+            fish.egg.accessory?.let { worn -> attached(art, worn.anchorPoint()) { accessory(worn, bodyColor) } }
         }
     }
+}
+
+/**
+ * Draws what was made for the koi so it sits at [point] on [art]. Nothing moves on the koi itself. A null [point]
+ * leaves it where it was drawn.
+ */
+private inline fun DrawScope.attached(art: PondSpeciesArt, point: PondAnchorPoint?, draw: DrawScope.() -> Unit) {
+    if (point == null) {
+        draw()
+    } else {
+        val target = art.anchor(point)
+        val authored = PondCatalog.koi.anchor(point)
+        translate(target.x - authored.x, target.y - authored.y) { draw() }
+    }
+}
+
+private fun PondAccessory.anchorPoint(): PondAnchorPoint = when (this) {
+    PondAccessory.EYEPATCH, PondAccessory.MAGNIFIER, PondAccessory.SUNGLASSES -> PondAnchorPoint.EYE
+    else -> PondAnchorPoint.HEAD_TOP
+}
+
+private fun PondAura.anchorPoint(): PondAnchorPoint? = when (this) {
+    PondAura.BALL -> PondAnchorPoint.HEAD_TOP
+    PondAura.PORTAL -> null
+    else -> PondAnchorPoint.BACK
 }
 
 private fun DrawScope.goldFins() {
@@ -309,7 +342,6 @@ private fun heart(at: Offset, radius: Float) = Path().apply {
     close()
 }
 
-private const val FISH_WIDTH = 120f
 private const val EYE_X = 24f
 private const val EYE_Y = 36f
 private const val PARTICLES = 3
