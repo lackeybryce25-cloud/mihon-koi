@@ -112,6 +112,20 @@ Phone check: the pond looks the same as before, side by side with the Phase 0 bu
 Done when: no visible change and green CI.
 Risk: this touches working code. The identical look check is the safety net.
 
+What was built, and where it differs from the list above
+* Built: `PondSpec` and the seed (`domain/nemo/PondSpec.kt`), the catalog and the pond's own koi drawing
+  (`presentation/theme/PondCatalog.kt`, `PondFishBody.kt`), anchored and cached easter egg drawing (`PondEggArt.kt`),
+  the history read once per visit and again on resume, the clock refreshed on resume, stale saved places dropped, and
+  fish read out to screen readers with a way to open them.
+* Four anchors exist (head top, eye, back, tail root), not six. Mouth and belly have nothing attached yet, and they
+  are added with the first species or accessory that needs them.
+* The 48 dp tap area needed no code. Compose already widens the touch area of anything that takes touches to 48 dp, so
+  finding 5 was only half right. The spoken description was the real gap.
+* The reduce motion check from finding 5 is not built. It is left for a later phase.
+* The history is still read in full, just far less often. The lean query waits for Phase 4, where the pellets need it.
+* A missing species falls back to the koi and writes a debug line in the log.
+* Still to check on a phone: that the pond looks the same as it did before this phase.
+
 ### Phase 2: fish variety (medium)
 
 Goal: fish stop looking alike.
