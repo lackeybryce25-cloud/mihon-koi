@@ -19,6 +19,31 @@ class PondSpecTest {
     }
 
     @Test
+    fun `hashes names the way FNV-1a does`() {
+        stableHash("") shouldBe 0xCBF29CE484222325UL.toLong()
+        stableHash("body.koi") shouldBe 0x136879C13A9415DEL
+    }
+
+    @Test
+    fun `moves a title only onto a species that was added`() {
+        val before = PondSpecies.all
+        val after = before + "body.added"
+
+        (1L..1_000L).map(::pondSeed).forEach { seed ->
+            val picked = pickSpecies(seed, after)
+            (picked == pickSpecies(seed, before) || picked == "body.added") shouldBe true
+        }
+    }
+
+    @Test
+    fun `picks the same species as before for known titles`() {
+        // Pinned, so a change that would turn existing fish into other species fails here
+        pondSpecFor(1L).species shouldBe PondSpecies.GOLDFISH
+        pondSpecFor(2L).species shouldBe PondSpecies.BETTA
+        pondSpecFor(42L).species shouldBe PondSpecies.KOI
+    }
+
+    @Test
     fun `gives different ids different seeds`() {
         val seeds = (1L..1_000L).map(::pondSeed).toSet()
 

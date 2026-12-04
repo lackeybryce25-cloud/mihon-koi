@@ -17,12 +17,20 @@ data class PondSpec(val species: String)
 
 /** The fish of the title with [mangaId], which is the same in every build and on every launch. */
 fun pondSpecFor(mangaId: Long): PondSpec {
-    val pick = pondSeed(mangaId).mod(PondSpecies.all.size)
-    return PondSpec(species = PondSpecies.all[pick])
+    val seed = pondSeed(mangaId)
+    return PondSpec(species = pickSpecies(seed, PondSpecies.all))
 }
 
 /**
- * Spreads a manga id into well mixed bits (SplitMix64). It is written out here because `Random` and `hashCode` are
+ * Every species scores the title and the best one wins, so a species added later only takes the titles it scores best
+ * on, and every other fish keeps its species.
+ */
+internal fun pickSpecies(seed: Long, species: List<String>): String {
+    return species.maxBy { pondSeed(seed xor stableHash(it)) }
+}
+
+/**
+ * Spreads a number into well mixed bits (SplitMix64). It is written out here because `Random` and `hashCode` are
  * not promised to give the same numbers in a later build, which would reshuffle every pond.
  */
 internal fun pondSeed(mangaId: Long): Long {
@@ -30,4 +38,11 @@ internal fun pondSeed(mangaId: Long): Long {
     mixed = (mixed xor (mixed ushr 30)) * 0xBF58476D1CE4E5B9UL.toLong()
     mixed = (mixed xor (mixed ushr 27)) * 0x94D049BB133111EBUL.toLong()
     return mixed xor (mixed ushr 31)
+}
+
+/** A number for [text] that stays the same in every build (FNV-1a), for the same reason as [pondSeed]. */
+internal fun stableHash(text: String): Long {
+    var hash = 0xCBF29CE484222325UL.toLong()
+    text.forEach { char -> hash = (hash xor char.code.toLong()) * 0x100000001B3L }
+    return hash
 }
