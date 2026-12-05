@@ -464,7 +464,7 @@ private fun LivingFish(
     val currentOnDragEnd by rememberUpdatedState(onDragEnd)
     val newChaptersDescription = stringResource(MR.strings.pond_fish_new_chapters)
     val coverColors by rememberCoverColors(manga.manga)
-    val art = remember(fish.spec.species) { PondCatalog.artFor(fish.spec.species) }
+    val layout = remember(fish.spec) { PondFishLayout(fish.spec) }
     val palette = koiFor(AppTheme.DEFAULT)
     val body = coverColors?.first ?: palette[index % palette.size].body
     val stripes = coverColors?.second ?: palette[index % palette.size].stripes
@@ -538,7 +538,7 @@ private fun LivingFish(
         ) {
             if (face == null) {
                 PondFishBody(
-                    art = art,
+                    layout = layout,
                     bodyColor = body,
                     eyeColor = KoiInk,
                     stripeColor = stripes,
@@ -555,7 +555,7 @@ private fun LivingFish(
             }
             PondEggCanvas(
                 fish = fish,
-                art = art,
+                layout = layout,
                 bodyColor = body,
                 time = sparkle,
                 modifier = Modifier.matchParentSize(),

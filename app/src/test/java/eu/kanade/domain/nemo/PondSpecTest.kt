@@ -58,6 +58,35 @@ class PondSpecTest {
     }
 
     @Test
+    fun `keeps every trait in its range and every part suited to its species`() {
+        (1L..1_000L).map(::pondSpecFor).forEach { spec ->
+            val traits = spec.traits
+            (traits.length in PondTraits.LENGTH) shouldBe true
+            (traits.fatness in PondTraits.FATNESS) shouldBe true
+            (traits.eyeSize in PondTraits.EYE_SIZE) shouldBe true
+            (traits.tailLength in PondTraits.TAIL_LENGTH) shouldBe true
+            (traits.finSize in PondTraits.FIN_SIZE) shouldBe true
+            PondSpecies.tailsOf(spec.species) shouldContain spec.tail
+            (spec.pattern == PondPatterns.NONE || spec.pattern in PondSpecies.patternsOf(spec.species)) shouldBe true
+        }
+    }
+
+    @Test
+    fun `keeps plain fish rare`() {
+        val plain = (1L..1_000L).count { pondSpecFor(it).pattern == PondPatterns.NONE }
+
+        (plain in 20..90) shouldBe true
+    }
+
+    @Test
+    fun `makes fractions between 0 and 1`() {
+        (1L..1_000L).forEach { seed ->
+            val fraction = pondFraction(seed, 3L)
+            (fraction >= 0f && fraction < 1f) shouldBe true
+        }
+    }
+
+    @Test
     fun `names a known species for any id`() {
         val ids = listOf(0L, 1L, -1L, Long.MAX_VALUE, Long.MIN_VALUE, 123_456_789_012L)
 

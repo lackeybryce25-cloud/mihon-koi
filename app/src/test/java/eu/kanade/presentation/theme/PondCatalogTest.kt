@@ -1,6 +1,8 @@
 package eu.kanade.presentation.theme
 
+import eu.kanade.domain.nemo.PondPatterns
 import eu.kanade.domain.nemo.PondSpecies
+import eu.kanade.domain.nemo.PondTails
 import eu.kanade.domain.nemo.pondSpecFor
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
@@ -8,19 +10,48 @@ import org.junit.jupiter.api.Test
 class PondCatalogTest {
 
     @Test
-    fun `has a drawing for every species a fish can have`() {
-        PondSpecies.all.forEach { species -> PondCatalog.has(species) shouldBe true }
+    fun `has a drawing for every species, tail and pattern a fish can have`() {
+        PondSpecies.all.forEach { species ->
+            PondCatalog.hasSpecies(species) shouldBe true
+            PondSpecies.tailsOf(species).forEach { tail -> PondCatalog.hasTail(tail) shouldBe true }
+            PondSpecies.patternsOf(species).forEach { pattern ->
+                patternShapes(pattern, seed = 7L, art = PondCatalog.artFor(species)).isNotEmpty() shouldBe true
+            }
+        }
+        PondTails.all.forEach { tail -> PondCatalog.hasTail(tail) shouldBe true }
     }
 
     @Test
-    fun `draws the species of every fish from the catalog`() {
-        val ids = listOf(0L, 1L, -1L, Long.MAX_VALUE, Long.MIN_VALUE)
-
-        ids.forEach { id -> PondCatalog.has(pondSpecFor(id).species) shouldBe true }
+    fun `does not claim a drawing for a part it lacks`() {
+        PondCatalog.hasSpecies("body.missing") shouldBe false
+        PondCatalog.hasTail("tail.missing") shouldBe false
+        patternShapes(PondPatterns.NONE, seed = 7L, art = PondCatalog.artFor(PondSpecies.KOI)) shouldBe emptyList()
     }
 
     @Test
-    fun `does not claim a drawing for a species it lacks`() {
-        PondCatalog.has("body.missing") shouldBe false
+    fun `keeps every fish inside its box`() {
+        (1L..300L).map(::pondSpecFor).forEach { spec ->
+            val geometry = PondFishGeometry(
+                art = PondCatalog.artFor(spec.species),
+                traits = spec.traits,
+                tail = PondCatalog.tailFor(spec.tail),
+            )
+            val left = geometry.offset.x + geometry.extent.left * geometry.fit
+            val top = geometry.offset.y + geometry.extent.top * geometry.fit
+            val right = geometry.offset.x + geometry.extent.right * geometry.fit
+            val bottom = geometry.offset.y + geometry.extent.bottom * geometry.fit
+
+            (left >= 0f && top >= 0f && right <= POND_FISH_WIDTH && bottom <= POND_FISH_HEIGHT) shouldBe true
+        }
+    }
+
+    @Test
+    fun `reads the size of a path from its points`() {
+        val bounds = pathBounds("M-4,-3 L14,-16 C10,0 10,6 14,16 Z")
+
+        bounds.left shouldBe -4f
+        bounds.top shouldBe -16f
+        bounds.right shouldBe 14f
+        bounds.bottom shouldBe 16f
     }
 }

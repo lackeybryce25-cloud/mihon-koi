@@ -25,40 +25,50 @@ import kotlin.math.abs
 import kotlin.math.sin
 
 /**
- * The easter eggs of a fish drawn over it: gold fins when caught up, then what it wears and what floats around it.
- * Drawing happens in the fish's own 120 by 80 units, facing left like the fish, and may spill outside its bounds.
- * Each egg is attached to a spot on the fish's [art], so another species gets the same eggs without changing them.
- * [time] runs from 0 to 1 over and over and is only read while drawing.
+ * The easter eggs of a fish drawn over it: what it wears and what floats around it. Drawing happens in the fish's own
+ * 120 by 80 units, facing left like the fish, and may spill outside its bounds. Each egg is attached to a spot on the
+ * fish's [layout], so every species gets the same eggs without changing them. [time] runs from 0 to 1 over and over
+ * and is only read while drawing.
  */
 @Composable
 internal fun PondEggCanvas(
     fish: PondFish,
-    art: PondSpeciesArt,
+    layout: PondFishLayout,
     bodyColor: Color,
     time: State<Float>,
     modifier: Modifier = Modifier,
 ) {
     Canvas(modifier = modifier) {
         scale(size.width / POND_FISH_WIDTH, size.width / POND_FISH_WIDTH, pivot = Offset.Zero) {
-            if (fish.caughtUp) attached(art, PondAnchorPoint.TAIL_ROOT) { goldFins() }
-            fish.egg.aura?.let { floating -> attached(art, floating.anchorPoint()) { aura(floating, time.value) } }
-            fish.egg.accessory?.let { worn -> attached(art, worn.anchorPoint()) { accessory(worn, bodyColor) } }
+            fish.egg.aura?.let { floating -> attached(layout, floating.anchorPoint()) { aura(floating, time.value) } }
+            fish.egg.accessory?.let { worn -> attached(layout, worn.anchorPoint()) { accessory(worn, bodyColor) } }
         }
     }
 }
 
 /**
- * Draws what was made for the koi so it sits at [point] on [art]. Nothing moves on the koi itself. A null [point]
- * leaves it where it was drawn.
+ * Draws an egg, which was drawn around the spot it is made for, at [point] on the fish and shrunk as much as the fish
+ * was to fit its box. A null [point] leaves it where it was drawn.
  */
-private inline fun DrawScope.attached(art: PondSpeciesArt, point: PondAnchorPoint?, draw: DrawScope.() -> Unit) {
+private inline fun DrawScope.attached(layout: PondFishLayout, point: PondAnchorPoint?, draw: DrawScope.() -> Unit) {
     if (point == null) {
         draw()
     } else {
-        val target = art.anchor(point)
-        val authored = PondCatalog.koi.anchor(point)
-        translate(target.x - authored.x, target.y - authored.y) { draw() }
+        val target = layout.geometry.place(layout.art.anchor(point))
+        val authored = authoredAnchor(point)
+        translate(target.x, target.y) {
+            scale(layout.geometry.fit, pivot = Offset.Zero) {
+                translate(-authored.x, -authored.y) { draw() }
+            }
+        }
     }
+}
+
+/** The spots the eggs below were drawn around, which were the first koi's head, eye and back. */
+private fun authoredAnchor(point: PondAnchorPoint): Offset = when (point) {
+    PondAnchorPoint.HEAD_TOP -> Offset(30f, 19f)
+    PondAnchorPoint.EYE -> Eye
+    PondAnchorPoint.BACK -> Offset(60f, 12f)
 }
 
 private fun PondAccessory.anchorPoint(): PondAnchorPoint = when (this) {
@@ -72,10 +82,6 @@ private fun PondAura.anchorPoint(): PondAnchorPoint? = when (this) {
     else -> PondAnchorPoint.BACK
 }
 
-private fun DrawScope.goldFins() {
-    drawPath(GoldTail, Gold)
-}
-
 private fun DrawScope.accessory(accessory: PondAccessory, bodyColor: Color) {
     when (accessory) {
         PondAccessory.STRAW_HAT -> {
@@ -85,7 +91,7 @@ private fun DrawScope.accessory(accessory: PondAccessory, bodyColor: Color) {
         }
         PondAccessory.EYEPATCH -> {
             drawLine(Ink, Offset(10f, 31f), Offset(44f, 21f), strokeWidth = 1.6f)
-            drawCircle(Ink, radius = 5.5f, center = Offset(Eye.x, Eye.y))
+            drawCircle(Ink, radius = 5.5f, center = Eye)
         }
         PondAccessory.HEADBAND -> {
             drawLine(Navy, Offset(14f, 29f), Offset(44f, 18f), strokeWidth = 5f, cap = StrokeCap.Round)
@@ -309,18 +315,9 @@ private fun heart(at: Offset, radius: Float) = Path().apply {
 
 private const val PARTICLES = 3
 
-private val Eye = PondCatalog.koi.eye
+private val Eye = Offset(24f, 36f)
 
 // The shapes that never change are built once, on first use, and only moved while drawing
-private val GoldTail by lazy {
-    Path().apply {
-        moveTo(102f, 40f)
-        lineTo(116f, 24f)
-        lineTo(110f, 40f)
-        lineTo(116f, 56f)
-        close()
-    }
-}
 private val StrawDome by lazy { dome(20f, 17f, 40f, 4f) }
 private val CatEarLeft by lazy { triangle(18f, 22f, 22f, 6f, 30f, 19f) }
 private val CatEarRight by lazy { triangle(32f, 17f, 38f, 3f, 43f, 17f) }

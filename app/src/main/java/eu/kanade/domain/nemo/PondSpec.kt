@@ -10,16 +10,121 @@ object PondSpecies {
     const val BETTA = "body.betta"
 
     val all = listOf(KOI, GOLDFISH, PUFFERFISH, ANGELFISH, CLOWNFISH, BETTA)
+
+    /** The tails that suit a species, so a betta never gets a stubby tail. */
+    fun tailsOf(species: String): List<String> = when (species) {
+        KOI -> listOf(PondTails.FORK, PondTails.FAN, PondTails.VEIL)
+        GOLDFISH -> listOf(PondTails.FAN, PondTails.VEIL, PondTails.FORK)
+        PUFFERFISH -> listOf(PondTails.ROUND, PondTails.FAN)
+        ANGELFISH -> listOf(PondTails.FORK, PondTails.VEIL)
+        CLOWNFISH -> listOf(PondTails.ROUND, PondTails.FAN)
+        BETTA -> listOf(PondTails.VEIL, PondTails.FAN)
+        else -> listOf(PondTails.FORK)
+    }
+
+    /** The patterns that suit a species. The ones with their own bands only get patterns that don't fight them. */
+    fun patternsOf(species: String): List<String> = when (species) {
+        ANGELFISH, CLOWNFISH -> listOf(
+            PondPatterns.SPECKLES,
+            PondPatterns.HEAD_DOT,
+            PondPatterns.SADDLE,
+            PondPatterns.BELLY,
+        )
+        else -> PondPatterns.all - PondPatterns.NONE
+    }
+}
+
+/** The part ids of the tails, which any species can name. */
+object PondTails {
+    const val FORK = "tail.fork"
+    const val FAN = "tail.fan"
+    const val ROUND = "tail.round"
+    const val VEIL = "tail.veil"
+
+    val all = listOf(FORK, FAN, ROUND, VEIL)
+}
+
+/** The part ids of the patterns drawn over a body in the cover's second color. */
+object PondPatterns {
+    const val NONE = "pattern.none"
+    const val PATCHES = "pattern.patches"
+    const val SPECKLES = "pattern.speckles"
+    const val HEAD_DOT = "pattern.head_dot"
+    const val SPLIT = "pattern.split"
+    const val BANDS = "pattern.bands"
+    const val SADDLE = "pattern.saddle"
+    const val BELLY = "pattern.belly"
+
+    val all = listOf(NONE, PATCHES, SPECKLES, HEAD_DOT, SPLIT, BANDS, SADDLE, BELLY)
+}
+
+/** How a fish differs from the others of its species, each a factor on the species' own drawing. */
+data class PondTraits(
+    val length: Float,
+    val fatness: Float,
+    val eyeSize: Float,
+    val tailLength: Float,
+    val finSize: Float,
+) {
+    companion object {
+        val LENGTH = 0.9f..1.1f
+        val FATNESS = 0.85f..1.15f
+        val EYE_SIZE = 1f..1.25f
+        val TAIL_LENGTH = 0.85f..1.2f
+        val FIN_SIZE = 0.8f..1.3f
+    }
 }
 
 /** What a title's fish is, which stays the same however it is dressed or grown. */
-data class PondSpec(val species: String)
+data class PondSpec(
+    val species: String,
+    val tail: String,
+    val pattern: String,
+    /** Where the pattern's patches and speckles fall. */
+    val patternSeed: Long,
+    val traits: PondTraits,
+)
 
 /** The fish of the title with [mangaId], which is the same in every build and on every launch. */
 fun pondSpecFor(mangaId: Long): PondSpec {
     val seed = pondSeed(mangaId)
-    return PondSpec(species = pickSpecies(seed, PondSpecies.all))
+    val species = pickSpecies(seed, PondSpecies.all)
+    // Each choice is salted with its own name, so changing how one is made leaves the others alone
+    fun fraction(name: String) = pondFraction(seed, stableHash(name))
+    fun ClosedFloatingPointRange<Float>.pick(name: String) = start + (endInclusive - start) * fraction(name)
+
+    val pattern = if (fraction("pattern.none") < PLAIN_FISH_CHANCE) {
+        PondPatterns.NONE
+    } else {
+        PondSpecies.patternsOf(species).pickBy(fraction("pattern.kind"))
+    }
+    return PondSpec(
+        species = species,
+        tail = PondSpecies.tailsOf(species).pickBy(fraction("trait.tail")),
+        pattern = pattern,
+        patternSeed = pondSeed(seed xor stableHash("pattern.place")),
+        traits = PondTraits(
+            length = PondTraits.LENGTH.pick("trait.length"),
+            fatness = PondTraits.FATNESS.pick("trait.fatness"),
+            eyeSize = PondTraits.EYE_SIZE.pick("trait.eye"),
+            tailLength = PondTraits.TAIL_LENGTH.pick("trait.tailLen"),
+            finSize = PondTraits.FIN_SIZE.pick("trait.fins"),
+        ),
+    )
 }
+
+/** Plain fish are kept rare, so a pond is mostly patterned. */
+private const val PLAIN_FISH_CHANCE = 0.05f
+
+private fun <T> List<T>.pickBy(fraction: Float): T = this[(fraction * size).toInt().coerceAtMost(lastIndex)]
+
+/** A number from 0 up to but not including 1, the same every time for the same [seed] and [salt]. */
+internal fun pondFraction(seed: Long, salt: Long): Float {
+    return (pondSeed(seed xor salt) ushr FRACTION_SHIFT).toFloat() / FRACTION_STEPS
+}
+
+private const val FRACTION_SHIFT = 40
+private const val FRACTION_STEPS = 16_777_216f
 
 /**
  * Every species scores the title and the best one wins, so a species added later only takes the titles it scores best
