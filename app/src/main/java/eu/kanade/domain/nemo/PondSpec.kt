@@ -122,6 +122,7 @@ data class PondSpec(
 fun pondSpecFor(mangaId: Long): PondSpec {
     val seed = pondSeed(mangaId)
     val species = pickSpecies(seed, PondSpecies.all)
+
     // Each choice is salted with its own name, so changing how one is made leaves the others alone
     fun fraction(name: String) = pondFraction(seed, stableHash(name))
     fun ClosedFloatingPointRange<Float>.pick(name: String) = start + (endInclusive - start) * fraction(name)
