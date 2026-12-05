@@ -180,6 +180,16 @@ Phone check: open the gallery, scan each entry, then confirm two or three real t
 Done when: a batch looks right in the gallery and on real titles, and the pond stays smooth.
 Risk: low for logic, medium for how many small drawings must look good. Batches stay small for that reason.
 
+
+What was built in Phase 2b, batch 1
+* Callbacks for the titles in the Reading category first, then a few from Planning and the top scored: One Piece, MAD,
+  VERSUS, Centuria, Plinivs, The Skeleton Soldier Failed to Defend the Dungeon, The Greatest Estate Developer, The Color
+  of the End, Slam Dunk, Eyeshield 21, Berserk, Vagabond, Dorohedoro, Mushishi, Gantz, Golden Kamuy, Land of the
+  Lustrous, Chainsaw Man and Death Note. Only items and auras so far, built on the existing egg system: 13 new items
+  and 3 new auras, and a title's own nod wins over the general words.
+* Not built yet: eye styles, body patterns, quirks and the gallery in Settings. Those need their own slots and are the
+  next part of this phase.
+
 ### Phase 3: fish react to food (medium)
 
 Goal: feeding feels like feeding.
