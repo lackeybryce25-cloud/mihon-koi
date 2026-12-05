@@ -39,6 +39,12 @@ internal class PondFishLayout(spec: PondSpec, val stage: PondStage) {
     )
     val pattern = patternShapes(spec.pattern, spec.patternSeed, art)
 
+    init {
+        if (spec.pattern !in PondPatterns.all) {
+            logcat(LogPriority.DEBUG) { "No pond pattern for ${spec.pattern}, leaving the fish plain" }
+        }
+    }
+
     val whiskers = whiskerPaths.map(::parsePath)
     val body = parsePath(art.body)
     val tail = parsePath(geometry.tail)
@@ -272,9 +278,7 @@ internal fun patternShapes(pattern: String, seed: Long, art: PondSpeciesArt): Li
         PondPatterns.BANDS -> listOf(0.36f, 0.62f).map { at -> rect(left + width * at, top, width * 0.08f, height) }
         PondPatterns.SADDLE -> listOf(rect(left, top, width, height * 0.36f))
         PondPatterns.BELLY -> listOf(rect(left, top + height * 0.62f, width, height * 0.38f, light = true))
-        else -> emptyList<PondPatternShape>().also {
-            logcat(LogPriority.DEBUG) { "No pond pattern for $pattern, leaving the fish plain" }
-        }
+        else -> emptyList()
     }
 }
 
