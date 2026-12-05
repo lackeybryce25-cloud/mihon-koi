@@ -23,6 +23,40 @@ class PondEggsTest {
     }
 
     @Test
+    fun `gives titles their own nods`() {
+        val nods = mapOf(
+            "MAD" to PondEgg(accessory = PondAccessory.HORNS, aura = PondAura.SIGNAL),
+            "VERSUS" to PondEgg(accessory = PondAccessory.CROSSED_SWORDS, aura = PondAura.SPARKLES),
+            "Centuria" to PondEgg(accessory = PondAccessory.SHACKLE, aura = PondAura.BUBBLES),
+            "PLINIVS" to PondEgg(accessory = PondAccessory.LAUREL, aura = PondAura.ASH),
+            "The Skeleton Soldier Failed to Defend the Dungeon" to PondEgg(accessory = PondAccessory.SKULL_HELM),
+            "The Greatest Estate Developer" to PondEgg(accessory = PondAccessory.HARD_HAT, aura = PondAura.COINS),
+            "The Color of the End - Mission in the Apocalypse" to
+                PondEgg(accessory = PondAccessory.GAS_MASK, aura = PondAura.ASH),
+            "Slam Dunk" to PondEgg(aura = PondAura.BALL),
+            "Eyeshield 21" to PondEgg(accessory = PondAccessory.FOOTBALL_HELMET),
+            "Berserk" to PondEgg(accessory = PondAccessory.SWORD, aura = PondAura.FLAMES),
+            "Vagabond" to PondEgg(accessory = PondAccessory.SWORD),
+            "Dorohedoro" to PondEgg(accessory = PondAccessory.MUSHROOM, aura = PondAura.SPORES),
+            "Mushishi" to PondEgg(aura = PondAura.SPORES),
+            "Gantz" to PondEgg(accessory = PondAccessory.BLACK_ORB),
+            "Golden Kamuy" to PondEgg(accessory = PondAccessory.GOLD_NUGGET, aura = PondAura.COINS),
+            "Land of the Lustrous" to PondEgg(accessory = PondAccessory.CRYSTALS),
+            "Chainsaw Man" to PondEgg(accessory = PondAccessory.BLADE_RING),
+            "Death Note Short Stories" to PondEgg(accessory = PondAccessory.NOTEBOOK),
+        )
+
+        nods.forEach { (title, expected) -> egg(title) shouldBe expected }
+    }
+
+    @Test
+    fun `a title's own nod wins over a general word in it`() {
+        egg("Land of the Lustrous").accessory shouldBe PondAccessory.CRYSTALS
+        egg("Mad Princess").accessory shouldBe PondAccessory.HORNS
+        egg("Madoka").accessory shouldBe null
+    }
+
+    @Test
     fun `matches whole words only`() {
         egg("Catch Me").accessory shouldBe null
         egg("The Cat Returns").accessory shouldBe PondAccessory.CAT_EARS

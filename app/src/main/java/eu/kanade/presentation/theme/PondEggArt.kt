@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import eu.kanade.domain.nemo.PondAccessory
@@ -22,6 +23,7 @@ import eu.kanade.domain.nemo.PondAura
 import eu.kanade.domain.nemo.PondFish
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.sin
 
 /**
@@ -72,7 +74,11 @@ private fun authoredAnchor(point: PondAnchorPoint): Offset = when (point) {
 }
 
 private fun PondAccessory.anchorPoint(): PondAnchorPoint = when (this) {
-    PondAccessory.EYEPATCH, PondAccessory.MAGNIFIER, PondAccessory.SUNGLASSES -> PondAnchorPoint.EYE
+    PondAccessory.EYEPATCH,
+    PondAccessory.MAGNIFIER,
+    PondAccessory.SUNGLASSES,
+    PondAccessory.GAS_MASK,
+    -> PondAnchorPoint.EYE
     else -> PondAnchorPoint.HEAD_TOP
 }
 
@@ -180,6 +186,81 @@ private fun DrawScope.accessory(accessory: PondAccessory, bodyColor: Color) {
             translate(56f, -8f) { drawPath(SleepZLarge, Navy, style = Stroke(width = 1.2f)) }
             translate(64f, -16f) { drawPath(SleepZSmall, Navy, style = Stroke(width = 1.2f)) }
         }
+        PondAccessory.CROSSED_SWORDS -> {
+            drawLine(Silver, Offset(21f, -4f), Offset(39f, 14f), strokeWidth = 2.4f, cap = StrokeCap.Round)
+            drawLine(Silver, Offset(39f, -4f), Offset(21f, 14f), strokeWidth = 2.4f, cap = StrokeCap.Round)
+            drawLine(Brown, Offset(21f, 14f), Offset(18f, 17f), strokeWidth = 3f, cap = StrokeCap.Round)
+            drawLine(Brown, Offset(39f, 14f), Offset(42f, 17f), strokeWidth = 3f, cap = StrokeCap.Round)
+        }
+        PondAccessory.SHACKLE -> {
+            drawOval(Steel, topLeft = Offset(17f, 20f), size = Size(10f, 7f), style = Stroke(width = 1.8f))
+            drawOval(Steel, topLeft = Offset(33f, 20f), size = Size(10f, 7f), style = Stroke(width = 1.8f))
+            drawLine(Steel, Offset(27f, 23.5f), Offset(33f, 23.5f), strokeWidth = 1.8f)
+        }
+        PondAccessory.LAUREL -> repeat(LAUREL_LEAVES) { index ->
+            val angle = PI.toFloat() + index * PI.toFloat() / (LAUREL_LEAVES - 1)
+            drawCircle(Leaf, radius = 2.2f, center = Offset(30f + 13f * cos(angle), 19f + 5f * sin(angle)))
+        }
+        PondAccessory.SKULL_HELM -> {
+            drawPath(SkullDome, Bone)
+            drawRect(Bone, topLeft = Offset(25f, 19f), size = Size(10f, 5f))
+            drawCircle(Ink, radius = 2.4f, center = Offset(26f, 14f))
+            drawCircle(Ink, radius = 2.4f, center = Offset(34f, 14f))
+            drawLine(Ink, Offset(27.5f, 20f), Offset(27.5f, 24f), strokeWidth = 0.8f)
+            drawLine(Ink, Offset(30f, 20f), Offset(30f, 24f), strokeWidth = 0.8f)
+            drawLine(Ink, Offset(32.5f, 20f), Offset(32.5f, 24f), strokeWidth = 0.8f)
+        }
+        PondAccessory.HARD_HAT -> {
+            drawPath(HardHatDome, Nugget)
+            drawRect(Nugget, topLeft = Offset(16f, 17f), size = Size(28f, 3f))
+            drawRect(NuggetDark, topLeft = Offset(28.5f, 5.5f), size = Size(3f, 7f))
+        }
+        PondAccessory.GAS_MASK -> {
+            drawOval(GasGreen, topLeft = Offset(12f, 27f), size = Size(24f, 18f))
+            drawCircle(Lens, radius = 3.8f, center = Eye)
+            drawCircle(Ink, radius = 3.8f, center = Eye, style = Stroke(width = 0.8f))
+            drawCircle(Steel, radius = 3f, center = Offset(36f, 39f))
+        }
+        PondAccessory.MUSHROOM -> {
+            drawRect(Cream, topLeft = Offset(28.4f, 12f), size = Size(3.2f, 7f))
+            drawPath(MushroomCap, MushroomRed)
+            drawCircle(Color.White, radius = 1.2f, center = Offset(26f, 6f))
+            drawCircle(Color.White, radius = 1.2f, center = Offset(32f, 4f))
+            drawCircle(Color.White, radius = 1.2f, center = Offset(35f, 8f))
+        }
+        PondAccessory.BLACK_ORB -> {
+            drawCircle(Black, radius = 8f, center = Offset(30f, 5f))
+            drawOval(Color.White.copy(alpha = 0.45f), topLeft = Offset(25f, 1f), size = Size(5f, 3f))
+            drawCircle(SignalRed, radius = 1.2f, center = Offset(34f, 8f))
+        }
+        PondAccessory.GOLD_NUGGET -> {
+            drawPath(NuggetShape, Nugget)
+            drawLine(NuggetLight, Offset(26f, 12f), Offset(33f, 10f), strokeWidth = 1f, cap = StrokeCap.Round)
+        }
+        PondAccessory.CRYSTALS -> {
+            drawPath(CrystalSmall, Teal)
+            drawPath(CrystalLarge, Mint)
+            drawPath(CrystalMedium, Teal)
+        }
+        PondAccessory.BLADE_RING -> {
+            repeat(BLADE_TEETH) { index ->
+                rotate(index * 360f / BLADE_TEETH, pivot = Offset(32f, 10f)) {
+                    drawRect(Color.White, topLeft = Offset(31f, -0.5f), size = Size(2f, 3.2f))
+                }
+            }
+            drawCircle(BladeOrange, radius = 7f, center = Offset(32f, 10f))
+            drawCircle(BladeDark, radius = 2.2f, center = Offset(32f, 10f))
+        }
+        PondAccessory.NOTEBOOK -> rotate(-14f, pivot = Offset(38f, 4f)) {
+            drawRoundRect(Black, topLeft = Offset(33f, -3f), size = Size(10f, 14f), cornerRadius = CornerRadius(1f, 1f))
+            drawRect(Color.White, topLeft = Offset(34f, -1f), size = Size(8f, 1f))
+            drawRect(Color.White, topLeft = Offset(34f, 2f), size = Size(6f, 1f))
+            drawRect(Color.White, topLeft = Offset(34f, 5f), size = Size(7f, 1f))
+        }
+        PondAccessory.FOOTBALL_HELMET -> {
+            drawPath(HelmetDome, HelmetBlue)
+            drawRect(Black.copy(alpha = 0.75f), topLeft = Offset(20f, 15f), size = Size(22f, 5f))
+        }
     }
 }
 
@@ -243,6 +324,14 @@ private fun DrawScope.particle(aura: PondAura, at: Offset, alpha: Float) {
             center = at,
             style = Stroke(width = 1f),
         )
+        PondAura.SIGNAL -> drawCircle(
+            SignalRed.copy(alpha = alpha),
+            radius = 3.4f,
+            center = at,
+            style = Stroke(width = 1f),
+        )
+        PondAura.ASH -> drawCircle(Ash.copy(alpha = alpha), radius = 1.8f, center = at)
+        PondAura.SPORES -> drawCircle(Spore.copy(alpha = alpha), radius = 1.8f, center = at)
         PondAura.BALL, PondAura.MOON, PondAura.PORTAL, PondAura.PUMPKIN -> Unit
     }
 }
@@ -314,6 +403,8 @@ private fun heart(at: Offset, radius: Float) = Path().apply {
 }
 
 private const val PARTICLES = 3
+private const val LAUREL_LEAVES = 7
+private const val BLADE_TEETH = 10
 
 private val Eye = Offset(24f, 36f)
 
@@ -360,6 +451,48 @@ private val SleepCapShape by lazy {
 }
 private val SleepZLarge by lazy { sleepyZ(6f) }
 private val SleepZSmall by lazy { sleepyZ(4f) }
+private val SkullDome by lazy { dome(21f, 20f, 39f, 4f) }
+private val HardHatDome by lazy { dome(20f, 18f, 40f, 5f) }
+private val HelmetDome by lazy { dome(17f, 22f, 43f, 4f) }
+private val MushroomCap by lazy { dome(21f, 12f, 39f, -2f) }
+private val NuggetShape by lazy {
+    Path().apply {
+        moveTo(23f, 16f)
+        cubicTo(22f, 9f, 28f, 6f, 33f, 8f)
+        cubicTo(38f, 8f, 39f, 14f, 36f, 17f)
+        close()
+    }
+}
+private val CrystalSmall by lazy {
+    Path().apply {
+        moveTo(26f, 10f)
+        lineTo(29.6f, 14.8f)
+        lineTo(28.4f, 20.8f)
+        lineTo(23.6f, 20.8f)
+        lineTo(22.4f, 14.8f)
+        close()
+    }
+}
+private val CrystalLarge by lazy {
+    Path().apply {
+        moveTo(35f, 5f)
+        lineTo(39.8f, 11.4f)
+        lineTo(38.2f, 19.4f)
+        lineTo(31.8f, 19.4f)
+        lineTo(30.2f, 11.4f)
+        close()
+    }
+}
+private val CrystalMedium by lazy {
+    Path().apply {
+        moveTo(43f, 11f)
+        lineTo(46.0f, 15.0f)
+        lineTo(45.0f, 20.0f)
+        lineTo(41.0f, 20.0f)
+        lineTo(40.0f, 15.0f)
+        close()
+    }
+}
 private val MoonCut by lazy { Path().apply { addOval(Rect(Offset(67f, -14f), 7f)) } }
 
 // The particles of an aura are drawn at the origin and moved to where each one is
@@ -388,3 +521,21 @@ private val StarYellow = Color(0xFFFFE066)
 private val MoonLight = Color(0xFFFFE9A8)
 private val Pumpkin = Color(0xFFF28C28)
 private val Leaf = Color(0xFF3B7D2C)
+private val Steel = Color(0xFF8A8F99)
+private val Bone = Color(0xFFECE7D8)
+private val GasGreen = Color(0xFF4A5A4A)
+private val Lens = Color(0xFFB8D8E8)
+private val MushroomRed = Color(0xFFD94A3A)
+private val Cream = Color(0xFFEFE3C8)
+private val Black = Color(0xFF141414)
+private val SignalRed = Color(0xFFE2312B)
+private val Nugget = Color(0xFFF2C230)
+private val NuggetDark = Color(0xFFE4A91A)
+private val NuggetLight = Color(0xFFFFF3B0)
+private val Mint = Color(0xFF7FE0D0)
+private val Teal = Color(0xFF6BD0C2)
+private val BladeOrange = Color(0xFFE5532D)
+private val BladeDark = Color(0xFF8A2610)
+private val HelmetBlue = Color(0xFF2B5FC9)
+private val Ash = Color(0xFF8A8480)
+private val Spore = Color(0xFF9ACD5F)

@@ -25,6 +25,19 @@ enum class PondAccessory {
     PARTY_HAT,
     SANTA_HAT,
     SLEEP_CAP,
+    CROSSED_SWORDS,
+    SHACKLE,
+    LAUREL,
+    SKULL_HELM,
+    HARD_HAT,
+    GAS_MASK,
+    MUSHROOM,
+    BLACK_ORB,
+    GOLD_NUGGET,
+    CRYSTALS,
+    BLADE_RING,
+    NOTEBOOK,
+    FOOTBALL_HELMET,
 }
 
 /** Something that floats around a fish. */
@@ -41,6 +54,9 @@ enum class PondAura {
     PORTAL,
     SPARKLES,
     PUMPKIN,
+    SIGNAL,
+    ASH,
+    SPORES,
 }
 
 /** The look a title gives its fish. */
@@ -54,7 +70,28 @@ data class PondEgg(
 data class PondMoment(val today: LocalDate, val hour: Int, val streak: Int)
 
 private val TitleEggs: List<Pair<List<String>, PondEgg>> = listOf(
+    // Nods to particular titles come first so they win over the general words below. No word is in two entries.
     listOf("one piece") to PondEgg(accessory = PondAccessory.STRAW_HAT),
+    listOf("mad") to PondEgg(accessory = PondAccessory.HORNS, aura = PondAura.SIGNAL),
+    listOf("versus") to PondEgg(accessory = PondAccessory.CROSSED_SWORDS, aura = PondAura.SPARKLES),
+    listOf("centuria") to PondEgg(accessory = PondAccessory.SHACKLE, aura = PondAura.BUBBLES),
+    listOf("plinivs", "plinius") to PondEgg(accessory = PondAccessory.LAUREL, aura = PondAura.ASH),
+    listOf("skeleton soldier") to PondEgg(accessory = PondAccessory.SKULL_HELM),
+    listOf("estate developer") to PondEgg(accessory = PondAccessory.HARD_HAT, aura = PondAura.COINS),
+    listOf("color of the end") to PondEgg(accessory = PondAccessory.GAS_MASK, aura = PondAura.ASH),
+    listOf("slam dunk") to PondEgg(aura = PondAura.BALL),
+    listOf("eyeshield") to PondEgg(accessory = PondAccessory.FOOTBALL_HELMET),
+    listOf("berserk") to PondEgg(accessory = PondAccessory.SWORD, aura = PondAura.FLAMES),
+    listOf("vagabond") to PondEgg(accessory = PondAccessory.SWORD),
+    listOf("dorohedoro") to PondEgg(accessory = PondAccessory.MUSHROOM, aura = PondAura.SPORES),
+    listOf("mushishi") to PondEgg(aura = PondAura.SPORES),
+    listOf("gantz") to PondEgg(accessory = PondAccessory.BLACK_ORB),
+    listOf("kamuy") to PondEgg(accessory = PondAccessory.GOLD_NUGGET, aura = PondAura.COINS),
+    listOf("lustrous", "houseki no kuni") to PondEgg(accessory = PondAccessory.CRYSTALS),
+    listOf("chainsaw man") to PondEgg(accessory = PondAccessory.BLADE_RING),
+    listOf("death note") to PondEgg(accessory = PondAccessory.NOTEBOOK),
+    // The general words
+    listOf("pirate", "pirates") to PondEgg(accessory = PondAccessory.EYEPATCH),
     listOf("pirate", "pirates") to PondEgg(accessory = PondAccessory.EYEPATCH),
     listOf("ninja", "shinobi") to PondEgg(accessory = PondAccessory.HEADBAND),
     listOf("sword", "swords", "blade", "samurai", "swordsman") to PondEgg(accessory = PondAccessory.SWORD),
