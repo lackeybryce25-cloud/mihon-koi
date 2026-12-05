@@ -2,6 +2,7 @@ package eu.kanade.presentation.theme
 
 import eu.kanade.domain.nemo.PondPatterns
 import eu.kanade.domain.nemo.PondSpecies
+import eu.kanade.domain.nemo.PondStage
 import eu.kanade.domain.nemo.PondTails
 import eu.kanade.domain.nemo.pondSpecFor
 import io.kotest.matchers.shouldBe
@@ -29,12 +30,15 @@ class PondCatalogTest {
     }
 
     @Test
-    fun `keeps every fish inside its box`() {
-        (1L..300L).map(::pondSpecFor).forEach { spec ->
+    fun `keeps every fish inside its box at every stage`() {
+        val fish = (1L..300L).map(::pondSpecFor).flatMap { spec -> PondStage.entries.map { stage -> spec to stage } }
+        fish.forEach { (spec, stage) ->
+            val art = PondCatalog.artFor(spec.species)
             val geometry = PondFishGeometry(
-                art = PondCatalog.artFor(spec.species),
-                traits = spec.traits,
+                art = art,
+                traits = spec.traits.at(stage),
                 tail = PondCatalog.tailFor(spec.tail),
+                extras = if (stage == PondStage.ELDER) whiskersAt(art.mouth) else emptyList(),
             )
             val left = geometry.offset.x + geometry.extent.left * geometry.fit
             val top = geometry.offset.y + geometry.extent.top * geometry.fit

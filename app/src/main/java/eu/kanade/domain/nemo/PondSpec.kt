@@ -66,6 +66,18 @@ data class PondTraits(
     val tailLength: Float,
     val finSize: Float,
 ) {
+    /** The traits as they look at [stage]: a baby is stubby with a big eye, an elder long with long fins. */
+    fun at(stage: PondStage): PondTraits = when (stage) {
+        PondStage.BABY -> copy(
+            length = length * 0.85f,
+            eyeSize = eyeSize * 1.35f,
+            tailLength = tailLength * 0.85f,
+            finSize = finSize * 0.8f,
+        )
+        PondStage.ADULT -> this
+        PondStage.ELDER -> copy(length = length * 1.05f, finSize = finSize * 1.15f)
+    }
+
     companion object {
         val LENGTH = 0.9f..1.1f
         val FATNESS = 0.85f..1.15f
@@ -74,6 +86,27 @@ data class PondTraits(
         val FIN_SIZE = 0.8f..1.3f
     }
 }
+
+/** How grown a title's fish is, worked out from how far through the title is. */
+enum class PondStage { BABY, ADULT, ELDER }
+
+/**
+ * A title barely started is a baby, and a long series nearly read is an elder. A title with no chapter count is an
+ * adult, since there is no telling.
+ */
+fun pondStageFor(readCount: Long, totalChapters: Long): PondStage {
+    if (totalChapters <= 0) return PondStage.ADULT
+    val read = readCount.toFloat() / totalChapters
+    return when {
+        read < BABY_BELOW -> PondStage.BABY
+        totalChapters >= ELDER_MIN_CHAPTERS && read > ELDER_ABOVE -> PondStage.ELDER
+        else -> PondStage.ADULT
+    }
+}
+
+private const val BABY_BELOW = 0.15f
+private const val ELDER_ABOVE = 0.85f
+private const val ELDER_MIN_CHAPTERS = 100
 
 /** What a title's fish is, which stays the same however it is dressed or grown. */
 data class PondSpec(

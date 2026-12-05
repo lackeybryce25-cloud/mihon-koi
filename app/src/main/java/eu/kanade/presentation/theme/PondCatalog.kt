@@ -30,6 +30,8 @@ internal class PondSpeciesArt(
     val back: PondAnchor,
     /** Where the tail is attached. */
     val tailRoot: PondAnchor,
+    /** The tip of the snout, where an elder's whiskers grow. */
+    val mouth: PondAnchor,
     /** How big the tails are on this species. */
     val tailScale: Float,
 ) {
@@ -58,6 +60,7 @@ internal object PondCatalog {
         headTop = PondAnchor(30f, 21f),
         back = PondAnchor(62f, 8f),
         tailRoot = PondAnchor(100f, 40f),
+        mouth = PondAnchor(11f, 40f),
         tailScale = 1f,
     )
 
@@ -74,6 +77,7 @@ internal object PondCatalog {
         headTop = PondAnchor(32f, 17f),
         back = PondAnchor(54f, 6f),
         tailRoot = PondAnchor(86f, 41f),
+        mouth = PondAnchor(13f, 43f),
         tailScale = 1.15f,
     )
 
@@ -90,6 +94,7 @@ internal object PondCatalog {
         headTop = PondAnchor(34f, 10f),
         back = PondAnchor(56f, 2f),
         tailRoot = PondAnchor(86f, 40f),
+        mouth = PondAnchor(15f, 44f),
         tailScale = 0.8f,
     )
 
@@ -106,6 +111,7 @@ internal object PondCatalog {
         headTop = PondAnchor(34f, 24f),
         back = PondAnchor(64f, 6f),
         tailRoot = PondAnchor(82f, 40f),
+        mouth = PondAnchor(13f, 40f),
         tailScale = 1f,
     )
 
@@ -122,6 +128,7 @@ internal object PondCatalog {
         headTop = PondAnchor(30f, 18f),
         back = PondAnchor(56f, 8f),
         tailRoot = PondAnchor(88f, 40f),
+        mouth = PondAnchor(13f, 41f),
         tailScale = 0.9f,
     )
 
@@ -138,6 +145,7 @@ internal object PondCatalog {
         headTop = PondAnchor(28f, 32f),
         back = PondAnchor(64f, 14f),
         tailRoot = PondAnchor(80f, 40f),
+        mouth = PondAnchor(11f, 40f),
         tailScale = 1.5f,
     )
 

@@ -148,6 +148,21 @@ the pond still feels smooth.
 Done when: you like the look of at least three real libraries.
 Risk: more drawing per fish. Keep to the budget in section 7, and add species one at a time so a slowdown can be traced.
 
+What was built in Phase 2
+* Species batch 1, picked so a species added later only takes the titles it scores best on (rendezvous hashing).
+  Existing fish keep their species.
+* Each species is a body, a tail and fins. Tails come in fork, fan, round and veil, each species with the ones that
+  suit it. Traits: length, fatness, eye size, tail length and fin size. A fish that would leave its box is shrunk to
+  fit.
+* Patterns: patches, speckles, head dot, split, bands, saddle and belly. Plain fish are about one in twenty. Clownfish
+  and angelfish keep their bands and only get patterns that don't fight them.
+* Stages: baby under 15 percent read, elder over 85 percent of a series of 100 or more chapters. Babies are stubby
+  with a big eye, elders longer with longer fins, whiskers and a silver tail. A caught up title has a gold tail and
+  fins on every species.
+* Decided against for now: genre lean (it would reshuffle fish later) and the bubble pop for new fish.
+* Koi and goldfish sub types with their own head shapes (oranda, ryukin) still wait. Kohaku and tancho exist as the
+  patches and head dot patterns.
+
 ### Phase 2b: manga and anime callbacks (small per batch, repeated)
 
 Goal: every fish feels like its title, through small recognizable nods.

@@ -9,6 +9,8 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
@@ -16,17 +18,28 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.PathParser
 import eu.kanade.domain.nemo.PondPatterns
 import eu.kanade.domain.nemo.PondSpec
+import eu.kanade.domain.nemo.PondStage
 import eu.kanade.domain.nemo.PondTraits
 import eu.kanade.domain.nemo.pondFraction
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
 
-/** A fish ready to draw: its species, where its parts go and its parsed shapes, worked out once per fish. */
-internal class PondFishLayout(spec: PondSpec) {
+/**
+ * A fish ready to draw at its life [stage]: its species, where its parts go and its parsed shapes, worked out once per
+ * fish.
+ */
+internal class PondFishLayout(spec: PondSpec, val stage: PondStage) {
     val art = PondCatalog.artFor(spec.species)
-    val geometry = PondFishGeometry(art, spec.traits, PondCatalog.tailFor(spec.tail))
+    private val whiskerPaths = if (stage == PondStage.ELDER) whiskersAt(art.mouth) else emptyList()
+    val geometry = PondFishGeometry(
+        art = art,
+        traits = spec.traits.at(stage),
+        tail = PondCatalog.tailFor(spec.tail),
+        extras = whiskerPaths,
+    )
     val pattern = patternShapes(spec.pattern, spec.patternSeed, art)
 
+    val whiskers = whiskerPaths.map(::parsePath)
     val body = parsePath(art.body)
     val tail = parsePath(geometry.tail)
     val backFins = art.fins.filterNot { it.front }.map { it to parsePath(it.path) }
@@ -35,13 +48,27 @@ internal class PondFishLayout(spec: PondSpec) {
 
 private fun parsePath(path: String): Path = PathParser().parsePathString(path).toPath()
 
-/** The body of a pond fish: its tail and fins, its outline in [bodyColor] with its bands and pattern, and its eye. */
+/** Two whiskers curling down from [mouth]. */
+internal fun whiskersAt(mouth: PondAnchor): List<String> {
+    val x = mouth.x
+    val y = mouth.y
+    return listOf(
+        "M${x + 2f},${y + 1f} Q${x - 5f},${y + 6f} ${x - 1f},${y + 13f}",
+        "M${x + 3f},${y + 2f} Q$x,${y + 7f} ${x + 4f},${y + 11f}",
+    )
+}
+
+/**
+ * The body of a pond fish: its tail and fins, its outline in [bodyColor] with its bands and pattern, and its eye. A
+ * [caughtUp] title gets a gold tail and fins, and an elder a silver tail and whiskers.
+ */
 @Composable
 internal fun PondFishBody(
     layout: PondFishLayout,
     bodyColor: Color,
     eyeColor: Color,
     stripeColor: Color,
+    caughtUp: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val art = layout.art
@@ -49,20 +76,26 @@ internal fun PondFishBody(
     val traits = geometry.traits
 
     Canvas(modifier = modifier.aspectRatio(POND_FISH_WIDTH / POND_FISH_HEIGHT)) {
-        val frontFinColor = lerp(bodyColor, Color.Black, FRONT_FIN_SHADE)
+        val finColor = if (caughtUp) Gold else bodyColor
+        val frontFinColor = if (caughtUp) Gold else lerp(bodyColor, Color.Black, FRONT_FIN_SHADE)
+        val tailColor = when {
+            caughtUp -> Gold
+            layout.stage == PondStage.ELDER -> Silver
+            else -> bodyColor
+        }
         val bellyColor = lerp(bodyColor, Color.White, BELLY_LIGHT)
         scale(size.width / POND_FISH_WIDTH, pivot = Offset.Zero) {
             translate(geometry.offset.x, geometry.offset.y) {
                 scale(geometry.fit, pivot = Offset.Zero) {
                     translate(geometry.tailRoot.x, geometry.tailRoot.y) {
                         scale(geometry.tailScaleX, geometry.tailScaleY, pivot = Offset.Zero) {
-                            drawPath(layout.tail, bodyColor)
+                            drawPath(layout.tail, tailColor)
                         }
                     }
                     scale(traits.length, traits.fatness, pivot = StretchCenter) {
                         layout.backFins.forEach { (fin, path) ->
                             scale(traits.finSize, pivot = Offset(fin.pivot.x, fin.pivot.y)) {
-                                drawPath(path, bodyColor)
+                                drawPath(path, finColor)
                             }
                         }
                         drawPath(layout.body, bodyColor)
@@ -90,6 +123,9 @@ internal fun PondFishBody(
                             radius = art.eyeRadius * traits.eyeSize,
                             center = Offset(art.eye.x, art.eye.y),
                         )
+                        layout.whiskers.forEach { whisker ->
+                            drawPath(whisker, eyeColor, style = WhiskerStroke)
+                        }
                     }
                 }
             }
@@ -101,7 +137,13 @@ internal fun PondFishBody(
  * Where the parts of a fish go once its [traits] stretch it, in its 120 by 80 box. The whole fish is shrunk if it has
  * to be, so a long tail or big fins never stick out of the box and get cut off.
  */
-internal class PondFishGeometry(val art: PondSpeciesArt, val traits: PondTraits, val tail: String) {
+internal class PondFishGeometry(
+    val art: PondSpeciesArt,
+    val traits: PondTraits,
+    val tail: String,
+    /** Other paths on the body, such as whiskers, that the box must also hold. */
+    extras: List<String> = emptyList(),
+) {
     /** Where the tail starts, inside the shrunk fish. */
     val tailRoot: Offset = stretch(art.tailRoot)
     val tailScaleX = art.tailScale * traits.tailLength
@@ -114,6 +156,7 @@ internal class PondFishGeometry(val art: PondSpeciesArt, val traits: PondTraits,
 
     init {
         var covered = stretch(pathBounds(art.body))
+        extras.forEach { extra -> covered = covered.union(stretch(pathBounds(extra))) }
         art.fins.forEach { fin ->
             val grown = pathBounds(fin.path).scaledAround(fin.pivot.x, fin.pivot.y, traits.finSize, traits.finSize)
             covered = covered.union(stretch(grown))
@@ -237,6 +280,10 @@ internal fun patternShapes(pattern: String, seed: Long, art: PondSpeciesArt): Li
 
 /** The point fish are stretched around, the middle of their box. */
 private val StretchCenter = Offset(POND_FISH_WIDTH / 2f, POND_FISH_HEIGHT / 2f)
+
+private val Gold = Color(0xFFF4C430)
+private val Silver = Color(0xFFC9CED6)
+private val WhiskerStroke = Stroke(width = 1.2f, cap = StrokeCap.Round)
 
 private const val FIT_MARGIN = 2f
 private const val FRONT_FIN_SHADE = 0.12f

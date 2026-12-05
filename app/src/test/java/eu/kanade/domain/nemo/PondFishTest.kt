@@ -74,6 +74,24 @@ class PondFishTest {
     }
 
     @Test
+    fun `grows a fish from baby to elder as the title is read`() {
+        val fish = listOf(
+            title(1, read = 1, total = 20),
+            title(2, read = 10, total = 20),
+            title(3, read = 95, total = 100),
+            title(4, read = 19, total = 20),
+            title(5, read = 0, total = 0),
+        ).school().fish.associateBy { it.mangaId }
+
+        fish.getValue(1).stage shouldBe PondStage.BABY
+        fish.getValue(2).stage shouldBe PondStage.ADULT
+        fish.getValue(3).stage shouldBe PondStage.ELDER
+        // Too short a series to be an elder
+        fish.getValue(4).stage shouldBe PondStage.ADULT
+        fish.getValue(5).stage shouldBe PondStage.ADULT
+    }
+
+    @Test
     fun `knows which categories are living`() {
         isLivingPondCategory("Reading") shouldBe true
         isLivingPondCategory(" reading ") shouldBe true
