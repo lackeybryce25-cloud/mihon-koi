@@ -2,6 +2,8 @@ package eu.kanade.presentation.theme
 
 import android.content.Context
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -34,9 +36,12 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -47,9 +52,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
@@ -67,6 +74,8 @@ import eu.kanade.domain.nemo.PondMoment
 import eu.kanade.domain.nemo.PondSchool
 import eu.kanade.domain.nemo.PondSwim
 import eu.kanade.domain.nemo.PondTempo
+import eu.kanade.domain.nemo.fishForFood
+import eu.kanade.domain.nemo.foodHeightAt
 import eu.kanade.domain.nemo.isLivingPondCategory
 import eu.kanade.domain.nemo.isUpsideDownDay
 import eu.kanade.domain.nemo.parseCustomEggs
@@ -76,14 +85,18 @@ import eu.kanade.domain.nemo.toPondSchool
 import eu.kanade.domain.track.model.AnilistListStatus
 import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.presentation.more.stats.data.ReadingActivity
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import mihon.app.di.appGraph
 import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.Favorite
 import mihon.icons.materialsymbols.rounded.KeyboardArrowDown
 import mihon.icons.materialsymbols.rounded.KeyboardArrowUp
 import tachiyomi.core.common.preference.Preference
@@ -365,7 +378,11 @@ internal fun LivingPond(
     )
 
     val food = remember { mutableStateListOf<Food>() }
-    var feedings by remember { mutableIntStateOf(0) }
+    val hearts = remember { mutableStateListOf<Heart>() }
+    // The pellet each fish is going for, by title. A fish that is dragged drops its chase
+    val chases = remember { mutableStateMapOf<Long, Chase>() }
+    val haptic = LocalHapticFeedback.current
+    var lastTickMillis by remember { mutableLongStateOf(0L) }
     val upsideDown = moment.isUpsideDownDay
     val faces = swimmerFaces(appTheme)
 
@@ -374,20 +391,63 @@ internal fun LivingPond(
             .fillMaxWidth()
             .height(LivingPondHeight)
             .clip(RoundedCornerShape(bottomStart = PondCorner, bottomEnd = PondCorner))
-            .background(Brush.verticalGradient(listOf(colors.primaryContainer, colors.surface)))
-            .pointerInput(Unit) {
-                detectTapGestures { tap ->
-                    if (food.size < MAX_FOOD) food.add(Food(Random.nextLong(), tap.x, tap.y))
-                    feedings++
-                }
-            },
+            .background(Brush.verticalGradient(listOf(colors.primaryContainer, colors.surface))),
     ) {
         val density = LocalDensity.current
         val widthPx = with(density) { maxWidth.toPx() }
         val heightPx = with(density) { maxHeight.toPx() }
         // The widest a fish sways, kept clear of the sides so a fish at the edge isn't swept out of the pond
         val sideMarginPx = with(density) { DRIFT_DISTANCE.toPx() } * PondSwim.REACH_X.endInclusive
+        val topPx = with(density) { HAT_ROOM.toPx() }
+        val edgePx = with(density) { EdgeRoom.toPx() }
 
+        fun spotOf(fish: PondFish): FishSpot {
+            val width = pondFishWidth(fish.progress)
+            val (fishWidthPx, fishHeightPx) = with(density) { width.toPx() to pondFishHeight(width).toPx() }
+            return FishSpot(
+                width = width,
+                widthPx = fishWidthPx,
+                heightPx = fishHeightPx,
+                roomX = (widthPx - fishWidthPx - 2f * sideMarginPx).coerceAtLeast(1f),
+                roomY = (heightPx - fishHeightPx - topPx - edgePx).coerceAtLeast(1f),
+            )
+        }
+
+        /** Where a fish sits when it is not swaying, which is close enough to tell which one is nearest. */
+        fun homeCenter(index: Int, fish: PondFish): Offset {
+            val spot = spotOf(fish)
+            val home = homes[fish.titleId] ?: defaultHome(index)
+            return Offset(
+                sideMarginPx + home.x * spot.roomX + spot.widthPx / 2f,
+                topPx + home.y * spot.roomY + spot.heightPx / 2f,
+            )
+        }
+
+        fun movedHome(fish: PondFish, index: Int, by: Offset, spot: FishSpot): Offset {
+            val start = homes[fish.titleId] ?: defaultHome(index)
+            return Offset(
+                (start.x + by.x / spot.roomX).coerceIn(0f, 1f),
+                (start.y + by.y / spot.roomY).coerceIn(0f, 1f),
+            )
+        }
+
+        fun feed(tap: Offset) {
+            if (food.size >= MAX_FOOD) return
+
+            val distances = school.fish.mapIndexed { index, fish -> (homeCenter(index, fish) - tap).getDistance() }
+            val hungry = fishForFood(distances)
+            val pellet = Food(Random.nextLong(), tap.x, tap.y, eaten = hungry.isNotEmpty())
+            food.add(pellet)
+            val meeting = Offset(tap.x, foodHeightAt(tap.y, heightPx, CHASE_MILLIS, FOOD_SINK_MILLIS))
+            hungry.forEach { index -> chases[school.fish[index].titleId] = Chase(pellet.id, meeting) }
+        }
+
+        // Under the fish, so a tap on a fish opens it and a tap on the water feeds
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .pointerInput(school, widthPx, heightPx) { detectTapGestures { tap -> feed(tap) } },
+        )
         BubbleField(modifier = Modifier.fillMaxSize())
         food.forEach { pellet ->
             key(pellet.id) {
@@ -396,22 +456,20 @@ internal fun LivingPond(
         }
         school.fish.forEachIndexed { index, fish ->
             key(fish.titleId) {
-                val width = pondFishWidth(fish.progress)
-                val (fishWidthPx, fishHeightPx) = with(density) { width.toPx() to pondFishHeight(width).toPx() }
-                val topPx = with(density) { HAT_ROOM.toPx() }
-                val roomX = (widthPx - fishWidthPx - 2f * sideMarginPx).coerceAtLeast(1f)
-                val roomY = (heightPx - fishHeightPx - topPx - with(density) { EdgeRoom.toPx() }).coerceAtLeast(1f)
+                val spot = spotOf(fish)
                 val swim = remember(fish.titleId) { pondSwimFor(fish.titleId) }
                 LivingFish(
                     fish = fish,
                     colorsOf = colorsOf,
                     newlyOut = newlyOut,
                     index = index,
-                    width = width,
+                    width = spot.width,
                     home = { homes[fish.titleId] ?: defaultHome(index) },
                     swim = swim,
-                    roomX = roomX,
-                    roomY = roomY,
+                    fishWidthPx = spot.widthPx,
+                    fishHeightPx = spot.heightPx,
+                    roomX = spot.roomX,
+                    roomY = spot.roomY,
                     sideMarginPx = sideMarginPx,
                     topPx = topPx,
                     drift = when (swim.tempo) {
@@ -421,20 +479,34 @@ internal fun LivingPond(
                     },
                     sparkle = sparkle,
                     glow = glow,
-                    feedings = feedings,
+                    chase = chases[fish.titleId],
                     upsideDown = upsideDown,
                     face = faces?.get(fish.titleId.mod(faces.size)),
                     glowTheme = appTheme == AppTheme.GLOW,
                     onOpen = { onOpen(fish.titleId) },
+                    onNibble = { at ->
+                        hearts.add(Heart(Random.nextLong(), at.x, at.y))
+                        val now = System.currentTimeMillis()
+                        if (now - lastTickMillis >= TICK_GAP_MILLIS) {
+                            lastTickMillis = now
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        }
+                    },
+                    onDragStart = { pull ->
+                        // The fish stays under the finger: the chase so far becomes part of where it lives
+                        chases.remove(fish.titleId)
+                        homes[fish.titleId] = movedHome(fish, index, pull, spot)
+                    },
                     onDrag = { amount ->
-                        val start = homes[fish.titleId] ?: defaultHome(index)
-                        homes[fish.titleId] = Offset(
-                            (start.x + amount.x / roomX).coerceIn(0f, 1f),
-                            (start.y + amount.y / roomY).coerceIn(0f, 1f),
-                        )
+                        homes[fish.titleId] = movedHome(fish, index, amount, spot)
                     },
                     onDragEnd = ::saveHomes,
                 )
+            }
+        }
+        hearts.forEach { heart ->
+            key(heart.id) {
+                NibbleHeart(heart, color = colors.tertiary, onDone = { hearts.remove(heart) })
             }
         }
         if (school.overflow > 0) {
@@ -469,6 +541,8 @@ private fun LivingFish(
     width: Dp,
     home: () -> Offset,
     swim: PondSwim,
+    fishWidthPx: Float,
+    fishHeightPx: Float,
     roomX: Float,
     roomY: Float,
     sideMarginPx: Float,
@@ -476,11 +550,13 @@ private fun LivingFish(
     drift: State<Float>,
     sparkle: State<Float>,
     glow: State<Float>,
-    feedings: Int,
+    chase: Chase?,
     upsideDown: Boolean,
     face: String?,
     glowTheme: Boolean,
     onOpen: () -> Unit,
+    onNibble: (Offset) -> Unit,
+    onDragStart: (Offset) -> Unit,
     onDrag: (Offset) -> Unit,
     onDragEnd: () -> Unit,
 ) {
@@ -489,6 +565,8 @@ private fun LivingFish(
     val driftPx = with(density) { DRIFT_DISTANCE.toPx() }
     // The gestures outlive a recomposition, so they call whatever the latest callbacks are
     val currentOnOpen by rememberUpdatedState(onOpen)
+    val currentOnNibble by rememberUpdatedState(onNibble)
+    val currentOnDragStart by rememberUpdatedState(onDragStart)
     val currentOnDrag by rememberUpdatedState(onDrag)
     val currentOnDragEnd by rememberUpdatedState(onDragEnd)
     val newlyOutDescription = stringResource(newlyOut)
@@ -499,13 +577,40 @@ private fun LivingFish(
     // Each fish keeps its own rhythm so the school doesn't move as one
     val phase = (index * PHASE_STEP + swim.phase) % 1f
 
-    // A fed fish swells for a moment, one after the other so they don't all jump together
+    // How far a fish has swum off its place towards food. It is an offset on top of the sway and is never saved
+    val pullX = remember { Animatable(0f) }
+    val pullY = remember { Animatable(0f) }
     val swell = remember { Animatable(1f) }
-    LaunchedEffect(feedings) {
-        if (feedings == 0) return@LaunchedEffect
-        delay(index * SWELL_STAGGER_MILLIS)
-        swell.animateTo(SWELL_SIZE, tween(SWELL_MILLIS))
-        swell.animateTo(1f, spring())
+    var facingFood by remember { mutableStateOf<Boolean?>(null) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(chase) {
+        if (chase == null) {
+            pullX.snapTo(0f)
+            pullY.snapTo(0f)
+            return@LaunchedEffect
+        }
+
+        val turn = (drift.value + phase) * 2f * PI.toFloat()
+        val spot = home()
+        val here = Offset(
+            sideMarginPx + spot.x * roomX + fishWidthPx / 2f + sin(turn) * driftPx * swim.reachX,
+            topPx + spot.y * roomY + fishHeightPx / 2f + cos(turn * swim.bobs) * driftPx * swim.reachY,
+        )
+        val toRight = chase.target.x >= here.x
+        facingFood = toRight
+        // The mouth, not the middle of the fish, is what reaches the pellet
+        val mouth = fishWidthPx * MOUTH_REACH * if (toRight) 1f else -1f
+        val goal = Offset(chase.target.x - mouth, chase.target.y) - here
+        try {
+            swimPull(pullX, pullY, goal, CHASE_MILLIS)
+            currentOnNibble(chase.target)
+            swell.animateTo(SWELL_SIZE, tween(SWELL_MILLIS))
+            swell.animateTo(1f, spring())
+            delay(NIBBLE_HOLD_MILLIS)
+            swimPull(pullX, pullY, Offset.Zero, RETURN_MILLIS)
+        } finally {
+            facingFood = null
+        }
     }
 
     PondFishWithTitle(
@@ -515,7 +620,7 @@ private fun LivingFish(
         stripes = stripes,
         face = face,
         sparkle = sparkle,
-        movingRight = { cos((drift.value + phase) * 2f * PI.toFloat()) > 0f },
+        movingRight = { facingFood ?: (cos((drift.value + phase) * 2f * PI.toFloat()) > 0f) },
         upsideDown = upsideDown,
         glow = when {
             fish.hasNewChapters -> Modifier.pulsingGlow(colors.tertiary) { glow.value }
@@ -529,8 +634,8 @@ private fun LivingFish(
             }
             .graphicsLayer {
                 val turn = (drift.value + phase) * 2f * PI.toFloat()
-                translationX = sin(turn) * driftPx * swim.reachX
-                translationY = cos(turn * swim.bobs) * driftPx * swim.reachY
+                translationX = sin(turn) * driftPx * swim.reachX + pullX.value
+                translationY = cos(turn * swim.bobs) * driftPx * swim.reachY + pullY.value
                 scaleX = swell.value
                 scaleY = swell.value
             }
@@ -546,7 +651,19 @@ private fun LivingFish(
             .pointerInput(fish.titleId) { detectTapGestures { currentOnOpen() } }
             .pointerInput(fish.titleId) {
                 val stop: () -> Unit = { currentOnDragEnd() }
-                detectDragGestures(onDragEnd = stop, onDragCancel = stop) { change, amount ->
+                detectDragGestures(
+                    onDragStart = {
+                        val pulled = Offset(pullX.value, pullY.value)
+                        // Straight away, so the fish does not show the old pull and the new place together
+                        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                            pullX.snapTo(0f)
+                            pullY.snapTo(0f)
+                        }
+                        currentOnDragStart(pulled)
+                    },
+                    onDragEnd = stop,
+                    onDragCancel = stop,
+                ) { change, amount ->
                     change.consume()
                     currentOnDrag(amount)
                 }
@@ -567,14 +684,39 @@ private fun Modifier.pulsingGlow(color: Color, strength: () -> Float): Modifier 
     )
 }
 
-private data class Food(val id: Long, val x: Float, val y: Float)
+/** The room a fish has in the pond and its size, in pixels. */
+private data class FishSpot(val width: Dp, val widthPx: Float, val heightPx: Float, val roomX: Float, val roomY: Float)
 
-/** A pellet of food sinking from where the pond was tapped, gone when it reaches the bottom. */
+/** [eaten] is set when a fish is on its way, so the pellet is gone when the fish gets there. */
+private data class Food(val id: Long, val x: Float, val y: Float, val eaten: Boolean)
+
+/** A fish going for the pellet [pellet], to meet it at [target] in the pond. */
+private data class Chase(val pellet: Long, val target: Offset)
+
+private data class Heart(val id: Long, val x: Float, val y: Float)
+
+private suspend fun swimPull(
+    pullX: Animatable<Float, AnimationVector1D>,
+    pullY: Animatable<Float, AnimationVector1D>,
+    to: Offset,
+    millis: Int,
+) = coroutineScope {
+    val spec = tween<Float>(millis, easing = FastOutSlowInEasing)
+    launch { pullX.animateTo(to.x, spec) }
+    launch { pullY.animateTo(to.y, spec) }
+}
+
+/** A pellet of food sinking from where the pond was tapped, gone when a fish eats it or it reaches the bottom. */
 @Composable
 private fun FoodPellet(food: Food, floor: Float, color: Color, onEaten: () -> Unit) {
     val y = remember { Animatable(food.y) }
     LaunchedEffect(Unit) {
-        y.animateTo(floor, tween(durationMillis = FOOD_SINK_MILLIS, easing = LinearEasing))
+        if (food.eaten) {
+            val meeting = foodHeightAt(food.y, floor, CHASE_MILLIS, FOOD_SINK_MILLIS)
+            y.animateTo(meeting, tween(durationMillis = CHASE_MILLIS, easing = LinearEasing))
+        } else {
+            y.animateTo(floor, tween(durationMillis = FOOD_SINK_MILLIS, easing = LinearEasing))
+        }
         onEaten()
     }
     Box(
@@ -588,6 +730,29 @@ private fun FoodPellet(food: Food, floor: Float, color: Color, onEaten: () -> Un
     )
 }
 
+/** A small heart that rises from where a fish ate and fades. */
+@Composable
+private fun NibbleHeart(heart: Heart, color: Color, onDone: () -> Unit) {
+    val rise = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        rise.animateTo(1f, tween(durationMillis = HEART_MILLIS, easing = LinearEasing))
+        onDone()
+    }
+    val risePx = with(LocalDensity.current) { HEART_RISE.toPx() }
+    Icon(
+        imageVector = MaterialSymbols.Rounded.Favorite,
+        contentDescription = null,
+        tint = color,
+        modifier = Modifier
+            .size(HeartSize)
+            .graphicsLayer {
+                translationX = heart.x - size.width / 2f
+                translationY = heart.y - size.height - rise.value * risePx
+                alpha = 1f - rise.value
+            },
+    )
+}
+
 private val LivingPondHeight = 168.dp
 private val CollapsedHeight = 32.dp
 private val CollapseButtonSize = 32.dp
@@ -595,6 +760,8 @@ internal val HAT_ROOM = 16.dp
 internal val EdgeRoom = 12.dp
 private val DRIFT_DISTANCE = 6.dp
 private val FoodSize = 6.dp
+private val HeartSize = 12.dp
+private val HEART_RISE = 20.dp
 private const val DIM_WATER = 0.12f
 private const val GOLD_WATER = 0.18f
 private const val MAX_SAVED_HOMES = 300
@@ -610,7 +777,12 @@ private const val MAX_FOOD = 12
 private const val FOOD_SINK_MILLIS = 2_200
 private const val SWELL_SIZE = 1.2f
 private const val SWELL_MILLIS = 160
-private const val SWELL_STAGGER_MILLIS = 60L
+private const val CHASE_MILLIS = 700
+private const val RETURN_MILLIS = 1_200
+private const val NIBBLE_HOLD_MILLIS = 250L
+private const val MOUTH_REACH = 0.4f
+private const val HEART_MILLIS = 900
+private const val TICK_GAP_MILLIS = 250L
 private const val PHASE_STEP = 0.37f
 private const val GOLDEN_STEP = 0.618f
 private const val HOME_START = 0.05f
