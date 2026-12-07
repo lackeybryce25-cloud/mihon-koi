@@ -355,6 +355,31 @@ afternoon.
 Done when: each visitor shows in the right window and never overlaps another.
 Risk: low to medium, mostly look and timing.
 
+### Phase 8b: the pond on the home screen (medium)
+
+Goal: the home screen widget becomes the pond, and tapping a fish opens that title.
+* Today `KoiWidget` is a text widget: what airs soon, what to keep reading and the streak. It becomes a picture of the
+  pond with the fish the pond shows now, each drawn with its real look from Phase 2.
+* A widget cannot run the pond's animation or its drawing code, so the pond is drawn to an image and the widget shows
+  that image. It is a still picture, refreshed now and then and when the app is left, not a live tank.
+* Each fish gets its own tap area placed over the image where the fish is drawn. Tapping one opens that title with the
+  same intent the widget already uses for its rows (`openIntent` with the manga id), so no new way into the app is
+  needed. An anime fish opens the anime page once Phase 2d exists.
+* Which fish show is the Reading pond's fish: the most recently read titles, at most what fits at the widget's size.
+  The widget is resizable, and a smaller one shows fewer fish.
+* Open decision: does the pond replace the text rows completely, or keep the streak and what airs soon as a thin strip
+  under the water? The default is a thin strip, since those are the reasons the widget exists today.
+* The image is drawn off screen from data the app already has, and it is kept small so the widget stays light on
+  memory and battery. Nothing new is saved except the latest image, which can be rebuilt at any time.
+
+Tests: CI tests for placing the tap areas (every fish gets one, none leave the widget, overlapping fish still each have
+a way to be tapped) and for the choice of fish at each widget size.
+Phone check: add the widget, see the pond with the right fish, tap two different fish and land on the right titles,
+resize it, and read a chapter to see the picture change.
+Done when: the widget matches the pond closely enough to recognize each fish, and every tap lands on the right title.
+Risk: medium. Drawing the pond off screen is a second path to the same look, and the widget system limits size, refresh
+rate and what can be tapped. A still picture is the accepted trade for that.
+
 ### Phase 9: later and optional (not planned in detail)
 
 Parked until the earlier phases are tested and settled:
@@ -531,7 +556,7 @@ Collecting and goals
 
 Sharing and surfaces
 * A photo mode with a frame, and a shareable pond card.
-* A small pond on the home screen widget.
+* A small pond on the home screen widget (planned in Phase 8b).
 * Sound and ambient audio, off by default.
 
 Each of these must still obey the principles in section 2, and each starts with a short entry in this document before
