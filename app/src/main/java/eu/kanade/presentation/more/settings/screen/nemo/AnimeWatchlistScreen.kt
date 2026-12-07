@@ -31,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -126,6 +127,7 @@ fun AnimeWatchlistScreen(navigateUp: (() -> Unit)?) {
     val diaryEntries by viewModel.diaryEntries.collectAsState()
     var searchQuery by rememberSaveable { mutableStateOf<String?>(null) }
     var openedLibraryId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var selectedStatus by rememberSaveable { mutableStateOf<Long?>(null) }
     var editing by remember { mutableStateOf<AnilistAnimeEntry?>(null) }
     var showDisplayOptions by remember { mutableStateOf(false) }
     var showCalendar by rememberSaveable { mutableStateOf(false) }
@@ -272,6 +274,8 @@ fun AnimeWatchlistScreen(navigateUp: (() -> Unit)?) {
                         displayMode = displayMode,
                         columns = columns,
                         contentPadding = contentPadding,
+                        startStatus = selectedStatus,
+                        onStatusSelected = { selectedStatus = it },
                         onOpen = { openedLibraryId = it.libraryId },
                     )
                 }
@@ -288,13 +292,23 @@ private fun AnimeContent(
     displayMode: AnimeDisplayMode,
     columns: Int,
     contentPadding: PaddingValues,
+    startStatus: Long?,
+    onStatusSelected: (Long) -> Unit,
     onOpen: (AnilistAnimeEntry) -> Unit,
 ) {
     val byStatus = entries.groupBy { it.status }
     val tabs = STATUS_ORDER.filter { (status, _) -> byStatus.containsKey(status) }
-    val pagerState = rememberPagerState { tabs.size }
+    val startPage = tabs.indexOfFirst { (status, _) -> status == startStatus }.coerceAtLeast(0)
+    val pagerState = rememberPagerState(initialPage = startPage) { tabs.size }
     val scope = rememberCoroutineScope()
     val selectedTab = pagerState.currentPage.coerceAtMost(tabs.lastIndex)
+
+    // The pager is rebuilt after an entry's page closes, so the status lives in the screen above.
+    LaunchedEffect(pagerState, tabs) {
+        snapshotFlow { pagerState.currentPage }.collect { page ->
+            tabs.getOrNull(page)?.let { (status, _) -> onStatusSelected(status) }
+        }
+    }
 
     val byTitle = compareBy<AnilistAnimeEntry> { it.title.lowercase() }
     val order = if (sortByAiring) {

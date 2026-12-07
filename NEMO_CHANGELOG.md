@@ -63,6 +63,7 @@ Changes made in this fork on top of Mihon. Upstream changes are in [CHANGELOG.md
 - Fish in the living pond each swim at their own pace and along their own path, instead of all moving the same way.
 
 ### Fixed
+- Fix the Anime tab jumping back to Watching after you open a show from another status
 - Fix the glow behind Glow's pond faces staying in place instead of swimming with them
 - Fix Find covers showing no MangaDex covers, and blank pictures for the ones it found
 - Fix the pond forgetting where you moved a fish once a lot of titles have left your library
