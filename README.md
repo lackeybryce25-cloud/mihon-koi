@@ -21,15 +21,17 @@ Mihon Koi is a fork of [Mihon](https://github.com/mihonapp/mihon), the free and 
 
 The main ideas are two-way tracker sync, so the app and AniList agree about where you are, a library that mirrors your AniList statuses, and a set of ocean themed touches: a living pond above your library, a koi pond on the anime tab, a home screen widget and a clownfish look.
 
-Mihon Koi has its own application ID, so it installs next to Mihon, and the update checker is turned off. Downloads, backups and saved pages stay in Mihon's folder, so the two apps can share them.
+Mihon Koi has its own application ID, so it installs next to Mihon, and its update checker looks at this repository's releases. Downloads, backups and saved pages stay in Mihon's folder, so the two apps can share them.
 
 It is a personal project built for one person's use. It is not affiliated with the Mihon project, and the Mihon team does not support it.
 
 ## Download
 
-Debug builds come from GitHub Actions. Open the latest run of [Build debug APK](https://github.com/lackeybryce25-cloud/mihon-koi/actions/workflows/build_debug_apk.yml) on the `nemo-features` branch and download the `mihon-koi-debug-apks` artifact.
+Get the latest APK from the [releases page](https://github.com/lackeybryce25-cloud/mihon-koi/releases/latest). Most phones should take `app-universal-debug.apk`. If you know your phone's chip, the `arm64-v8a` file is smaller and fits nearly every phone from the last several years. You may need to allow installs from your browser the first time.
 
-The app installs as `io.github.lackeybryce25cloud.mihonkoi`. To move over from another build, make a backup there and restore it here. Each CI build is signed with a throwaway debug key, so installing over an older build may need an uninstall first. There is no in-app update check, so install new builds by hand.
+Every build is signed with the same key, so a new build installs over the old one and keeps your library. After that the app offers new releases itself, under About, or from the prompt that appears when one is out.
+
+The app installs as `io.github.lackeybryce25cloud.mihonkoi`. To move over from Mihon or another build, make a backup there and restore it here.
 
 ## Features
 
@@ -114,7 +116,7 @@ Hidden until you turn on Settings, Nemo, Show anime features, because it is stil
 | | Mihon | Mihon Koi |
 | --- | --- | --- |
 | Application ID | `app.mihon` | `io.github.lackeybryce25cloud.mihonkoi` |
-| Updates | In-app update check | Manual installs from GitHub Actions |
+| Updates | In-app update check, pointed at Mihon's releases | In-app update check, pointed at this repository's releases |
 | Tracker sync | One way, app to tracker | Two way, plus an AniList library sync |
 | Library | Your own categories | Optional AniList status categories |
 | Anime | None | Watchlist, Discover, calendar and alerts |
