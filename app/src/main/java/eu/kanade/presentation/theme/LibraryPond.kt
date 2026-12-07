@@ -68,9 +68,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import eu.kanade.domain.nemo.PondFish
 import eu.kanade.domain.nemo.PondMoment
+import eu.kanade.domain.nemo.PondSwim
+import eu.kanade.domain.nemo.PondTempo
 import eu.kanade.domain.nemo.isLivingPondCategory
 import eu.kanade.domain.nemo.isUpsideDownDay
 import eu.kanade.domain.nemo.parseCustomEggs
+import eu.kanade.domain.nemo.pondSwimFor
 import eu.kanade.domain.nemo.toPondSchool
 import eu.kanade.domain.track.model.AnilistListStatus
 import eu.kanade.domain.ui.model.AppTheme
@@ -333,6 +336,18 @@ private fun LivingPond(
         animationSpec = infiniteRepeatable(tween(DRIFT_MILLIS, easing = LinearEasing)),
         label = "drift",
     )
+    val slowDrift = transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(SLOW_DRIFT_MILLIS, easing = LinearEasing)),
+        label = "slow drift",
+    )
+    val quickDrift = transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(QUICK_DRIFT_MILLIS, easing = LinearEasing)),
+        label = "quick drift",
+    )
     val sparkle = transition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
@@ -367,6 +382,8 @@ private fun LivingPond(
         val density = LocalDensity.current
         val widthPx = with(density) { maxWidth.toPx() }
         val heightPx = with(density) { maxHeight.toPx() }
+        // The widest a fish sways, kept clear of the sides so a fish at the edge isn't swept out of the pond
+        val sideMarginPx = with(density) { DRIFT_DISTANCE.toPx() } * PondSwim.REACH_X.endInclusive
 
         BubbleField(modifier = Modifier.fillMaxSize())
         food.forEach { pellet ->
@@ -381,7 +398,8 @@ private fun LivingPond(
                     width.toPx() to (width * FISH_ASPECT + LABEL_HEIGHT).toPx()
                 }
                 val topPx = with(density) { HAT_ROOM.toPx() }
-                val roomX = (widthPx - fishWidthPx).coerceAtLeast(1f)
+                val roomX = (widthPx - fishWidthPx - 2f * sideMarginPx).coerceAtLeast(1f)
+                val swim = remember(fish.titleId) { pondSwimFor(fish.titleId) }
                 val roomY = (heightPx - fishHeightPx - topPx - with(density) { EdgeRoom.toPx() }).coerceAtLeast(1f)
                 LivingFish(
                     fish = fish,
@@ -389,10 +407,16 @@ private fun LivingPond(
                     index = index,
                     width = width,
                     home = { homes[fish.titleId] ?: defaultHome(index) },
+                    swim = swim,
                     roomX = roomX,
                     roomY = roomY,
+                    sideMarginPx = sideMarginPx,
                     topPx = topPx,
-                    drift = drift,
+                    drift = when (swim.tempo) {
+                        PondTempo.SLOW -> slowDrift
+                        PondTempo.STEADY -> drift
+                        PondTempo.QUICK -> quickDrift
+                    },
                     sparkle = sparkle,
                     glow = glow,
                     feedings = feedings,
@@ -441,8 +465,10 @@ private fun LivingFish(
     index: Int,
     width: Dp,
     home: () -> Offset,
+    swim: PondSwim,
     roomX: Float,
     roomY: Float,
+    sideMarginPx: Float,
     topPx: Float,
     drift: State<Float>,
     sparkle: State<Float>,
@@ -469,7 +495,7 @@ private fun LivingFish(
     val body = coverColors?.first ?: palette[index % palette.size].body
     val stripes = coverColors?.second ?: palette[index % palette.size].stripes
     // Each fish keeps its own rhythm so the school doesn't move as one
-    val phase = (index * PHASE_STEP) % 1f
+    val phase = (index * PHASE_STEP + swim.phase) % 1f
 
     // A fed fish swells for a moment, one after the other so they don't all jump together
     val swell = remember { Animatable(1f) }
@@ -484,12 +510,12 @@ private fun LivingFish(
         modifier = Modifier
             .offset {
                 val spot = home()
-                IntOffset((spot.x * roomX).roundToInt(), (topPx + spot.y * roomY).roundToInt())
+                IntOffset((sideMarginPx + spot.x * roomX).roundToInt(), (topPx + spot.y * roomY).roundToInt())
             }
             .graphicsLayer {
                 val turn = (drift.value + phase) * 2f * PI.toFloat()
-                translationX = sin(turn) * driftPx
-                translationY = cos(turn * 2f) * driftPx / 2f
+                translationX = sin(turn) * driftPx * swim.reachX
+                translationY = cos(turn * swim.bobs) * driftPx * swim.reachY
                 scaleX = swell.value
                 scaleY = swell.value
             }
@@ -624,6 +650,8 @@ private const val DIM_WATER = 0.12f
 private const val GOLD_WATER = 0.18f
 private const val MAX_SAVED_HOMES = 300
 private const val DRIFT_MILLIS = 14_000
+private const val SLOW_DRIFT_MILLIS = 22_000
+private const val QUICK_DRIFT_MILLIS = 9_000
 private const val AURA_MILLIS = 3_000
 private const val GLOW_PULSE_MILLIS = 1_400
 private const val GLOW_LOW = 0.6f

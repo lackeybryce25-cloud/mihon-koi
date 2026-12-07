@@ -59,6 +59,7 @@ Changes made in this fork on top of Mihon. Upstream changes are in [CHANGELOG.md
 - The in-app update check is turned off, since it only knew about Mihon's releases.
 - Dual page view shows two pages side by side in landscape and one page in portrait by default in the high quality renderer.
 - Anime features are hidden until you turn them on (Settings, Nemo, Show anime features), since they are still a work in progress.
+- Fish in the living pond each swim at their own pace and along their own path, instead of all moving the same way.
 
 ### Fixed
 - Fix the glow behind Glow's pond faces staying in place instead of swimming with them
