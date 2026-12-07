@@ -17,10 +17,15 @@ jobs:
   build:
     name: Build debug APK
     runs-on: 'ubuntu-26.04'
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The app's version number counts commits
+          fetch-depth: 0
 
       - name: Set up JDK
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -57,3 +62,19 @@ jobs:
 
       - name: Run unit tests
         run: ./gradlew testDebugUnitTest
+
+      # The app looks for updates in the latest release. Only the newest few are kept.
+      - name: Publish release
+        if: github.ref == 'refs/heads/nemo-features'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/.*versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
+          tag="v$version-$(git rev-list --count HEAD)"
+          notes=$(git log --format='- %s' "${{ github.event.before }}..${{ github.sha }}")
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release delete "$tag" --cleanup-tag --yes
+          fi
+          gh release create "$tag" app/build/outputs/apk/debug/*.apk --target "${{ github.sha }}" --title "$tag" --notes "$notes" --latest
+          gh release list --limit 100 --json tagName --jq '.[3:][].tagName' |
+            xargs -r -n1 gh release delete --cleanup-tag --yes
