@@ -13,6 +13,8 @@ Changes made in this fork on top of Mihon. Upstream changes are in [CHANGELOG.md
 - Planning, Completed and Dropped categories are left out of library updates (Settings, Nemo, on by default).
 - Anime tab below Browse, with cover art, links to streaming sites, a countdown to the next episode, a sort by airing time and a button to count the next episode as watched.
 - Add a living pond above the library (Settings, Nemo, off by default). In Reading each title is a fish in its cover's colors, bigger the further you are and glowing when new chapters are out; tap a fish to open it, drag it to move it and tap the water to feed them. Fish dress up for their titles, holidays and milestones (Glow swims its dot-eyed faces instead of fish), and you can add your own easter eggs. The other categories get an aquarium where a few of their titles swim through as the fish they would be in Reading, with a different title each time a fish swims back in; tap one to open it, and choose how many swim in Settings, Nemo, Fish in the aquarium
+- When AniList cannot be reached, the Anime tab shows your list as it was last read, with a note saying when. Changes to AniList are held off until it is back, so nothing is lost
+- Tap the water in the living pond and the nearest fish or two swim over, nibble the food and send up a small heart, then swim back; drag a fish and it stops chasing. The pond works the same on the Anime tab
 - The living pond also sits at the top of the Anime tab. Watching and Rewatching are a living pond with a fish for each show, bigger the further you are and glowing when new episodes are out, and the other statuses swim a few of their shows through as an aquarium; tap a fish to open its show, and the same fish shows up for a show in every place
 - Add an Offline companion (Settings, Nemo, off by default) that downloads the next unread chapters of what you are reading once a day on Wi-Fi, with a setting for how many to keep ready
 - Add a home screen widget that shows what airs soon, the titles to continue reading and your reading streak, and tapping a row opens it
@@ -63,6 +65,7 @@ Changes made in this fork on top of Mihon. Upstream changes are in [CHANGELOG.md
 - Fish in the living pond each swim at their own pace and along their own path, instead of all moving the same way.
 
 ### Fixed
+- Fix the Anime and Discover lists jumping back to the top after you open a show and come back
 - Fix the Anime tab jumping back to Watching after you open a show from another status
 - Fix the glow behind Glow's pond faces staying in place instead of swimming with them
 - Fix Find covers showing no MangaDex covers, and blank pictures for the ones it found

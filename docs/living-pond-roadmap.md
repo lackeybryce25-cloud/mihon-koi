@@ -243,7 +243,7 @@ What was built in Phases 2c and 2d
 * Left for later: the new episode glow only counts episodes that have aired, and a show with no known episode count
   swims at middle size.
 
-### Phase 3: fish react to food (medium)
+### Phase 3: fish react to food (medium, built, not yet checked on a phone)
 
 Goal: feeding feels like feeding.
 * When a pellet is dropped, the one or two nearest fish swim to it, nibble it and show a short heart. The others stay.
@@ -255,6 +255,11 @@ Goal: feeding feels like feeding.
   followed, and there is no new setting of ours unless you want one (section 8). At most one tick per fish eating,
   and no more than a few per second, so a feeding frenzy does not buzz.
 * No hunger, scores or limits.
+* Built: tapping the water sends the nearest fish, and a second one when it is nearly as close, to where the pellet
+  will be after 700 ms. The pellet is gone when the fish arrives, which then swells, shows a heart and a light haptic
+  tick, and swims back. Only the fish that go move. The nearest fish is picked from where each fish lives, not from
+  where it is swaying at that moment. A drag takes the fish back at once and keeps it under the finger, and nothing
+  about a chase is saved.
 
 Tests: CI tests for picking the nearest fish and for the offset math (ends back at zero).
 Phone check: fish do not jump, do not fight a drag, and settle back where they were.
