@@ -43,6 +43,12 @@ class NemoPreferences(
         emptySet(),
     )
 
+    /** Where the user dragged each fish of the Anime tab's living pond, as `id|x|y`. Not in backups. */
+    val animePondPositions: Preference<Set<String>> = preferenceStore.getStringSet(
+        Preference.appStateKey("pref_nemo_anime_pond_positions"),
+        emptySet(),
+    )
+
     /** The colors read from each cover, as `id|cover version|body|stripes`, so it is read once. Not in backups. */
     val pondColors: Preference<Set<String>> = preferenceStore.getStringSet(
         Preference.appStateKey("pref_nemo_pond_colors"),

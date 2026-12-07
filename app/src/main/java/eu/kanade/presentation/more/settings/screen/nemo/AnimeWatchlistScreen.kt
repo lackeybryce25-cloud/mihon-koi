@@ -65,7 +65,7 @@ import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.AppBarTitle
 import eu.kanade.presentation.components.SearchToolbar
-import eu.kanade.presentation.theme.KoiPond
+import eu.kanade.presentation.theme.AnimePond
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.data.track.anilist.Anilist
 import eu.kanade.tachiyomi.data.track.anilist.AnilistAnimeEntry
@@ -267,6 +267,7 @@ fun AnimeWatchlistScreen(navigateUp: (() -> Unit)?) {
                     )
                     else -> AnimeContent(
                         entries = shown,
+                        libraryIds = remember(current.entries) { current.entries.mapTo(HashSet()) { it.libraryId } },
                         sortByAiring = sortByAiring,
                         displayMode = displayMode,
                         columns = columns,
@@ -282,6 +283,7 @@ fun AnimeWatchlistScreen(navigateUp: (() -> Unit)?) {
 @Composable
 private fun AnimeContent(
     entries: List<AnilistAnimeEntry>,
+    libraryIds: Set<Long>,
     sortByAiring: Boolean,
     displayMode: AnimeDisplayMode,
     columns: Int,
@@ -302,7 +304,13 @@ private fun AnimeContent(
     }
 
     Column(modifier = Modifier.padding(top = contentPadding.calculateTopPadding())) {
-        KoiPond()
+        val selectedStatus = tabs[selectedTab].first
+        AnimePond(
+            status = selectedStatus,
+            entries = byStatus.getValue(selectedStatus),
+            libraryIds = libraryIds,
+            onOpen = { libraryId -> entries.firstOrNull { it.libraryId == libraryId }?.let(onOpen) },
+        )
 
         PrimaryScrollableTabRow(
             selectedTabIndex = selectedTab,

@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import dev.icerock.moko.resources.StringResource
 import eu.kanade.domain.nemo.PondEgg
 import eu.kanade.domain.nemo.PondFish
 import eu.kanade.domain.nemo.PondMoment
@@ -123,45 +124,61 @@ fun LibraryPond(
     val moment = rememberPondMoment(withStreak = !collapsed)
     val customEggs = rememberCustomEggs()
 
-    Box(modifier = modifier.fillMaxWidth()) {
-        when {
-            collapsed -> CollapsedPond(onExpand = { preferences.livingPondCollapsed.set(false) })
-            isLivingPondCategory(category.name) -> {
-                val school = remember(manga, moment, customEggs) {
-                    manga.toPondSchool(moment, ZoneId.systemDefault(), customEggs)
-                }
-                val byId = remember(manga) { manga.associateBy { it.id } }
-                LivingPond(
-                    appTheme = appTheme,
-                    school = school,
-                    moment = moment,
-                    positions = preferences.pondPositions,
-                    forgotten = { absent -> forgottenMangaIds(context, absent) },
-                    colorsOf = { fish -> rememberCoverColors(byId.getValue(fish.titleId).manga) },
-                    onOpen = onOpenManga,
-                )
+    PondShell(
+        collapsed = collapsed,
+        onCollapsedChange = { preferences.livingPondCollapsed.set(it) },
+        modifier = modifier,
+    ) {
+        if (isLivingPondCategory(category.name)) {
+            val school = remember(manga, moment, customEggs) {
+                manga.toPondSchool(moment, ZoneId.systemDefault(), customEggs)
             }
-            else -> {
-                val swimmers by preferences.aquariumFish.collectAsState()
-                val byId = remember(manga) { manga.associateBy { it.id } }
-                val zone = remember { ZoneId.systemDefault() }
-                PondAquarium(
-                    appTheme = appTheme,
-                    candidates = remember(manga) { manga.map { it.id } },
-                    memory = aquariumPicks,
-                    memoryKey = category.id,
-                    swimmers = swimmers,
-                    fishOf = { id -> byId.getValue(id).toPondFish(moment, zone, customEggs) },
-                    colorsOf = { fish -> rememberCoverColors(byId.getValue(fish.titleId).manga) },
-                    upsideDown = moment.isUpsideDownDay,
-                    waterTint = waterTintFor(category.name),
-                    onOpen = onOpenManga,
-                )
-            }
+            val byId = remember(manga) { manga.associateBy { it.id } }
+            LivingPond(
+                appTheme = appTheme,
+                school = school,
+                moment = moment,
+                positions = preferences.pondPositions,
+                forgotten = { absent -> forgottenMangaIds(context, absent) },
+                colorsOf = { fish -> rememberCoverColors(byId.getValue(fish.titleId).manga) },
+                newlyOut = MR.strings.pond_fish_new_chapters,
+                onOpen = onOpenManga,
+            )
+        } else {
+            val swimmers by preferences.aquariumFish.collectAsState()
+            val byId = remember(manga) { manga.associateBy { it.id } }
+            val zone = remember { ZoneId.systemDefault() }
+            PondAquarium(
+                appTheme = appTheme,
+                candidates = remember(manga) { manga.map { it.id } },
+                memory = aquariumPicks,
+                memoryKey = category.id,
+                swimmers = swimmers,
+                fishOf = { id -> byId.getValue(id).toPondFish(moment, zone, customEggs) },
+                colorsOf = { fish -> rememberCoverColors(byId.getValue(fish.titleId).manga) },
+                upsideDown = moment.isUpsideDownDay,
+                waterTint = waterTintFor(category.name),
+                onOpen = onOpenManga,
+            )
         }
-        if (!collapsed) {
+    }
+}
+
+/** Holds a pond, which the user can fold away to a thin strip and unfold again. */
+@Composable
+internal fun PondShell(
+    collapsed: Boolean,
+    onCollapsedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Box(modifier = modifier.fillMaxWidth()) {
+        if (collapsed) {
+            CollapsedPond(onExpand = { onCollapsedChange(false) })
+        } else {
+            content()
             IconButton(
-                onClick = { preferences.livingPondCollapsed.set(true) },
+                onClick = { onCollapsedChange(true) },
                 modifier = Modifier.align(Alignment.TopEnd).size(CollapseButtonSize),
             ) {
                 Icon(
@@ -280,6 +297,7 @@ internal fun LivingPond(
     positions: Preference<Set<String>>,
     forgotten: suspend (absent: List<Long>) -> List<Long>,
     colorsOf: @Composable (PondFish) -> State<Pair<Color, Color>?>,
+    newlyOut: StringResource,
     onOpen: (Long) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -387,6 +405,7 @@ internal fun LivingPond(
                 LivingFish(
                     fish = fish,
                     colorsOf = colorsOf,
+                    newlyOut = newlyOut,
                     index = index,
                     width = width,
                     home = { homes[fish.titleId] ?: defaultHome(index) },
@@ -445,6 +464,7 @@ private fun defaultHome(index: Int): Offset {
 private fun LivingFish(
     fish: PondFish,
     colorsOf: @Composable (PondFish) -> State<Pair<Color, Color>?>,
+    newlyOut: StringResource,
     index: Int,
     width: Dp,
     home: () -> Offset,
@@ -471,7 +491,7 @@ private fun LivingFish(
     val currentOnOpen by rememberUpdatedState(onOpen)
     val currentOnDrag by rememberUpdatedState(onDrag)
     val currentOnDragEnd by rememberUpdatedState(onDragEnd)
-    val newChaptersDescription = stringResource(MR.strings.pond_fish_new_chapters)
+    val newlyOutDescription = stringResource(newlyOut)
     val coverColors by colorsOf(fish)
     val palette = koiFor(AppTheme.DEFAULT)
     val body = coverColors?.first ?: palette[index % palette.size].body
@@ -517,7 +537,7 @@ private fun LivingFish(
             // The title is read out by its label, and a screen reader can open it without the tap
             .semantics(mergeDescendants = true) {
                 role = Role.Button
-                if (fish.hasNewChapters) stateDescription = newChaptersDescription
+                if (fish.hasNewChapters) stateDescription = newlyOutDescription
                 onClick {
                     currentOnOpen()
                     true

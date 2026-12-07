@@ -1212,7 +1212,7 @@
     <string name="widget_airing_row">%1$s, episode %2$d, %3$s</string>
     <string name="widget_description">Airing soon, continue reading and your reading streak</string>
     <string name="pref_nemo_living_pond">Living pond</string>
-    <string name="pref_nemo_living_pond_summary">A pond above the library. In Reading each title is a fish you can tap, drag and feed; the other categories get an aquarium where some of their titles swim through as the fish they would be in Reading</string>
+    <string name="pref_nemo_living_pond_summary">A pond above the library and the Anime tab. In Reading and Watching each title is a fish you can tap, drag and feed; the other categories get an aquarium where some of their titles swim through as the fish they would be there</string>
     <string name="pref_nemo_aquarium_fish">Fish in the aquarium</string>
     <string name="pref_nemo_aquarium_fish_summary">How many fish swim through the categories you are not reading, each the fish its title would be in Reading</string>
     <string name="pref_nemo_pond_eggs">Your own pond easter eggs</string>
@@ -1223,6 +1223,7 @@
     <string name="pond_collapsed">Pond</string>
     <string name="pond_more_fish">+%1$d more</string>
     <string name="pond_fish_new_chapters">New chapters</string>
+    <string name="pond_fish_new_episodes">New episodes</string>
     <string name="pref_nemo_offline_companion">Offline companion</string>
     <string name="pref_nemo_offline_companion_summary">Once a day on Wi-Fi, download the next unread chapters of what you are reading</string>
     <string name="pref_nemo_offline_chapter_count">Chapters to keep ready for each title</string>

@@ -229,6 +229,20 @@ Phone check: each status page swims its own titles, callbacks match on anime tit
 Done when: the Anime tab looks like the library in feel.
 Risk: medium. It is a second data source, and the layout has to fit the existing pager.
 
+What was built in Phases 2c and 2d
+* Phase 2c: every category that is not Reading or Rereading swims its titles through as the fish they would be in
+  Reading, with their own species, pattern, callback, size and stage. They have no new chapter glow. How many swim at
+  once is a setting (Settings, Nemo, Fish in the aquarium), 3 by default and up to 8. Categories with no titles keep
+  the plain koi.
+* Phase 2d: the Anime tab shows the pond above its status tabs and follows the tab. Watching and Rewatching are the
+  living pond, ordered by the soonest episode first and then the most recently started, with a separate saved place for
+  each fish. The other statuses are the aquarium. A tap opens the show.
+* Every fish now has its own swim: how far it sways, how far it bobs, how fast, and the shape of its path. It comes from
+  the title, so it stays the same on every launch. In the aquarium the pace belongs to the lane, so a new title can take
+  over at the edge without a jump.
+* Left for later: the new episode glow only counts episodes that have aired, and a show with no known episode count
+  swims at middle size.
+
 ### Phase 3: fish react to food (medium)
 
 Goal: feeding feels like feeding.
