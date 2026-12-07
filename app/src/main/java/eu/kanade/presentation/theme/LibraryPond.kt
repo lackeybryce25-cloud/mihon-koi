@@ -14,7 +14,6 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,8 +22,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -59,15 +56,15 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.lerp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import eu.kanade.domain.nemo.PondEgg
 import eu.kanade.domain.nemo.PondFish
 import eu.kanade.domain.nemo.PondMoment
+import eu.kanade.domain.nemo.PondSchool
 import eu.kanade.domain.nemo.PondSwim
 import eu.kanade.domain.nemo.PondTempo
 import eu.kanade.domain.nemo.isLivingPondCategory
@@ -88,6 +85,7 @@ import mihon.app.di.appGraph
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.KeyboardArrowDown
 import mihon.icons.materialsymbols.rounded.KeyboardArrowUp
+import tachiyomi.core.common.preference.Preference
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.i18n.MR
@@ -122,24 +120,27 @@ fun LibraryPond(
     // Outside the fish themes the pond still shows, in the theme's own colors
     val appTheme = LocalDecoratedTheme.current ?: AppTheme.DEFAULT
     val labelPicks = remember { mutableMapOf<Long, List<Long>>() }
-
-    // The streak comes from the whole history, so it is read once while the library is open and again when the app
-    // comes back, and not each time the pond is shown
-    var streak by remember { mutableIntStateOf(0) }
-    var resumes by remember { mutableIntStateOf(0) }
-    var loadedAt by remember { mutableIntStateOf(-1) }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { resumes++ }
-    val living = isLivingPondCategory(category.name)
-    LaunchedEffect(living, resumes) {
-        if (!living || loadedAt == resumes) return@LaunchedEffect
-        streak = loadStreak(context)
-        loadedAt = resumes
-    }
+    val moment = rememberPondMoment(withStreak = !collapsed)
+    val customEggs = rememberCustomEggs()
 
     Box(modifier = modifier.fillMaxWidth()) {
         when {
             collapsed -> CollapsedPond(onExpand = { preferences.livingPondCollapsed.set(false) })
-            living -> LivingPond(appTheme, manga, streak, resumes, onOpenManga)
+            isLivingPondCategory(category.name) -> {
+                val school = remember(manga, moment, customEggs) {
+                    manga.toPondSchool(moment, ZoneId.systemDefault(), customEggs)
+                }
+                val byId = remember(manga) { manga.associateBy { it.id } }
+                LivingPond(
+                    appTheme = appTheme,
+                    school = school,
+                    moment = moment,
+                    positions = preferences.pondPositions,
+                    forgotten = { absent -> forgottenMangaIds(context, absent) },
+                    colorsOf = { fish -> rememberCoverColors(byId.getValue(fish.titleId).manga) },
+                    onOpen = onOpenManga,
+                )
+            }
             else -> Aquarium(appTheme, category, manga, labelPicks, onOpenManga)
         }
         if (!collapsed) {
@@ -155,6 +156,38 @@ fun LibraryPond(
             }
         }
     }
+}
+
+/**
+ * The day, the hour and the reading streak the fish dress for. The streak comes from the whole history, so it is read
+ * once while the pond is shown and again when the app comes back, and not each time the pond is shown. The day and the
+ * hour are read again then too, so night and holiday looks don't go stale.
+ */
+@Composable
+internal fun rememberPondMoment(withStreak: Boolean): PondMoment {
+    val context = LocalContext.current
+    var streak by remember { mutableIntStateOf(0) }
+    var resumes by remember { mutableIntStateOf(0) }
+    var loadedAt by remember { mutableIntStateOf(-1) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { resumes++ }
+    LaunchedEffect(withStreak, resumes) {
+        if (!withStreak || loadedAt == resumes) return@LaunchedEffect
+        streak = loadStreak(context)
+        loadedAt = resumes
+    }
+    return remember(streak, resumes) {
+        val now = LocalDateTime.now()
+        PondMoment(today = now.toLocalDate(), hour = now.hour, streak = streak)
+    }
+}
+
+/** The user's own easter eggs, read again when they change. */
+@Composable
+internal fun rememberCustomEggs(): List<Pair<String, PondEgg>> {
+    val context = LocalContext.current
+    val preferences = remember { context.appGraph.nemoPreferences }
+    val eggsText by preferences.pondEggs.collectAsState()
+    return remember(eggsText) { parseCustomEggs(eggsText) }
 }
 
 @Composable
@@ -267,38 +300,35 @@ private val LabelledCategories = listOf(
     AnilistListStatus.DROPPED,
 ).map { it.categoryName }
 
+/** Which of the [absent] titles are gone from the library altogether, so their saved places can go too. */
+private suspend fun forgottenMangaIds(context: Context, absent: List<Long>): List<Long> {
+    // A title that is only in another category still keeps its place
+    val inLibrary = runCatching { context.appGraph.getFavorites.await().mapTo(HashSet<Long>()) { it.id } }
+        .getOrNull()
+        ?: return emptyList()
+    return absent.filter { it !in inLibrary }
+}
+
 /**
- * Each title being read as a fish: bigger the further through it, glowing when new chapters are out and dressed up
- * by its easter eggs. Fish drift around a spot that can be dragged, tapping one opens its title and tapping the
- * water feeds them.
+ * Each title as a fish: bigger the further through it, glowing when something new is out and dressed up by its easter
+ * eggs. Fish drift around a spot that can be dragged, tapping one opens its title and tapping the water feeds them.
+ * [positions] keeps the spots, and [forgotten] says which titles that left are no longer worth a spot.
  */
 @Composable
-private fun LivingPond(
+internal fun LivingPond(
     appTheme: AppTheme,
-    manga: List<LibraryManga>,
-    streak: Int,
-    resumes: Int,
-    onOpenManga: (Long) -> Unit,
+    school: PondSchool,
+    moment: PondMoment,
+    positions: Preference<Set<String>>,
+    forgotten: suspend (absent: List<Long>) -> List<Long>,
+    colorsOf: @Composable (PondFish) -> State<Pair<Color, Color>?>,
+    onOpen: (Long) -> Unit,
 ) {
-    val context = LocalContext.current
-    val preferences = remember { context.appGraph.nemoPreferences }
     val colors = MaterialTheme.colorScheme
-    val eggsText by preferences.pondEggs.collectAsState()
-    val customEggs = remember(eggsText) { parseCustomEggs(eggsText) }
-
-    // The day and the hour are read again when the app comes back, so night and holiday looks don't go stale
-    val moment = remember(streak, resumes) {
-        val now = LocalDateTime.now()
-        PondMoment(today = now.toLocalDate(), hour = now.hour, streak = streak)
-    }
-    val byId = remember(manga) { manga.associateBy { it.id } }
-    val school = remember(manga, moment, customEggs) {
-        manga.toPondSchool(moment, ZoneId.systemDefault(), customEggs)
-    }
 
     val homes = remember {
         mutableStateMapOf<Long, Offset>().apply {
-            preferences.pondPositions.get().forEach { line ->
+            positions.get().forEach { line ->
                 val parts = line.split('|')
                 val id = parts.getOrNull(0)?.toLongOrNull() ?: return@forEach
                 val x = parts.getOrNull(1)?.toFloatOrNull() ?: return@forEach
@@ -308,21 +338,18 @@ private fun LivingPond(
         }
     }
     fun saveHomes() {
-        preferences.pondPositions.set(
+        positions.set(
             homes.entries.take(MAX_SAVED_HOMES).map { (id, home) -> "$id|${home.x}|${home.y}" }.toSet(),
         )
     }
 
-    // Titles that left the library would keep a place, and the saved places would fill up with them
-    LaunchedEffect(byId) {
-        val absent = homes.keys.filter { it !in byId }
+    // Titles that left would keep a place, and the saved places would fill up with them
+    LaunchedEffect(school) {
+        val shown = school.fish.mapTo(HashSet()) { it.titleId }
+        val absent = homes.keys.filter { it !in shown }
         if (absent.isEmpty()) return@LaunchedEffect
 
-        // A title that is only in another category still keeps its place
-        val inLibrary = runCatching { context.appGraph.getFavorites.await().mapTo(HashSet<Long>()) { it.id } }
-            .getOrNull()
-            ?: return@LaunchedEffect
-        val gone = absent.filter { it !in inLibrary }
+        val gone = forgotten(absent)
         if (gone.isEmpty()) return@LaunchedEffect
 
         gone.forEach { id -> homes.remove(id) }
@@ -393,17 +420,15 @@ private fun LivingPond(
         }
         school.fish.forEachIndexed { index, fish ->
             key(fish.titleId) {
-                val width = lerp(MIN_FISH, MAX_FISH, fish.progress)
-                val (fishWidthPx, fishHeightPx) = with(density) {
-                    width.toPx() to (width * FISH_ASPECT + LABEL_HEIGHT).toPx()
-                }
+                val width = pondFishWidth(fish.progress)
+                val (fishWidthPx, fishHeightPx) = with(density) { width.toPx() to pondFishHeight(width).toPx() }
                 val topPx = with(density) { HAT_ROOM.toPx() }
                 val roomX = (widthPx - fishWidthPx - 2f * sideMarginPx).coerceAtLeast(1f)
-                val swim = remember(fish.titleId) { pondSwimFor(fish.titleId) }
                 val roomY = (heightPx - fishHeightPx - topPx - with(density) { EdgeRoom.toPx() }).coerceAtLeast(1f)
+                val swim = remember(fish.titleId) { pondSwimFor(fish.titleId) }
                 LivingFish(
                     fish = fish,
-                    manga = byId.getValue(fish.titleId),
+                    colorsOf = colorsOf,
                     index = index,
                     width = width,
                     home = { homes[fish.titleId] ?: defaultHome(index) },
@@ -423,7 +448,7 @@ private fun LivingPond(
                     upsideDown = upsideDown,
                     face = faces?.get(fish.titleId.mod(faces.size)),
                     glowTheme = appTheme == AppTheme.GLOW,
-                    onOpen = { onOpenManga(fish.titleId) },
+                    onOpen = { onOpen(fish.titleId) },
                     onDrag = { amount ->
                         val start = homes[fish.titleId] ?: defaultHome(index)
                         homes[fish.titleId] = Offset(
@@ -461,7 +486,7 @@ private fun defaultHome(index: Int): Offset {
 @Composable
 private fun LivingFish(
     fish: PondFish,
-    manga: LibraryManga,
+    colorsOf: @Composable (PondFish) -> State<Pair<Color, Color>?>,
     index: Int,
     width: Dp,
     home: () -> Offset,
@@ -489,8 +514,7 @@ private fun LivingFish(
     val currentOnDrag by rememberUpdatedState(onDrag)
     val currentOnDragEnd by rememberUpdatedState(onDragEnd)
     val newChaptersDescription = stringResource(MR.strings.pond_fish_new_chapters)
-    val coverColors by rememberCoverColors(manga.manga)
-    val layout = remember(fish.spec, fish.stage) { PondFishLayout(fish.spec, fish.stage) }
+    val coverColors by colorsOf(fish)
     val palette = koiFor(AppTheme.DEFAULT)
     val body = coverColors?.first ?: palette[index % palette.size].body
     val stripes = coverColors?.second ?: palette[index % palette.size].stripes
@@ -506,7 +530,20 @@ private fun LivingFish(
         swell.animateTo(1f, spring())
     }
 
-    Column(
+    PondFishWithTitle(
+        fish = fish,
+        width = width,
+        body = body,
+        stripes = stripes,
+        face = face,
+        sparkle = sparkle,
+        movingRight = { cos((drift.value + phase) * 2f * PI.toFloat()) > 0f },
+        upsideDown = upsideDown,
+        glow = when {
+            fish.hasNewChapters -> Modifier.pulsingGlow(colors.tertiary) { glow.value }
+            glowTheme -> Modifier.glowBehind(colors.primary)
+            else -> Modifier
+        },
         modifier = Modifier
             .offset {
                 val spot = home()
@@ -536,67 +573,7 @@ private fun LivingFish(
                     currentOnDrag(amount)
                 }
             },
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(
-            modifier = Modifier
-                .width(width)
-                // A face is only as tall as its text, so it gets the room a fish would
-                .then(if (face == null) Modifier else Modifier.height(width * FISH_ASPECT))
-                .then(
-                    when {
-                        fish.hasNewChapters -> Modifier.pulsingGlow(colors.tertiary) { glow.value }
-                        glowTheme -> Modifier.glowBehind(colors.primary)
-                        else -> Modifier
-                    },
-                )
-                .graphicsLayer {
-                    // The fish is drawn facing left, so it turns round while drifting right. Faces look the same
-                    // both ways and stay upright, so they can still be read.
-                    if (face == null) {
-                        val turn = (drift.value + phase) * 2f * PI.toFloat()
-                        scaleX = if (cos(turn) > 0f) -1f else 1f
-                        if (upsideDown) scaleY = -1f
-                    }
-                    if (fish.egg.ghost) alpha = GHOST_ALPHA
-                },
-            contentAlignment = Alignment.Center,
-        ) {
-            if (face == null) {
-                PondFishBody(
-                    layout = layout,
-                    bodyColor = body,
-                    eyeColor = KoiInk,
-                    stripeColor = stripes,
-                    caughtUp = fish.caughtUp,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            } else {
-                SwimmerFace(
-                    face = face,
-                    width = width,
-                    color = body,
-                    modifier = Modifier.wrapContentSize(unbounded = true),
-                    sizeRatio = LIVING_FACE_RATIO,
-                )
-            }
-            PondEggCanvas(
-                fish = fish,
-                layout = layout,
-                bodyColor = body,
-                time = sparkle,
-                modifier = Modifier.matchParentSize(),
-            )
-        }
-        Text(
-            text = fish.title,
-            style = MaterialTheme.typography.labelSmall,
-            color = colors.onPrimaryContainer,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.widthIn(max = LabelWidth),
-        )
-    }
+    )
 }
 
 /** A soft light behind a fish, as strong as [strength] says, which is only read while drawing. */
@@ -638,13 +615,8 @@ private val CollapsedHeight = 32.dp
 private val CollapseButtonSize = 32.dp
 private val HAT_ROOM = 16.dp
 private val EdgeRoom = 12.dp
-private val LABEL_HEIGHT = 14.dp
-private val MIN_FISH = 28.dp
-private val MAX_FISH = 56.dp
 private val DRIFT_DISTANCE = 6.dp
 private val FoodSize = 6.dp
-private const val FISH_ASPECT = 80f / 120f
-private const val LIVING_FACE_RATIO = 0.4f
 private const val AQUARIUM_LABELS = 3
 private const val DIM_WATER = 0.12f
 private const val GOLD_WATER = 0.18f
@@ -657,7 +629,6 @@ private const val GLOW_PULSE_MILLIS = 1_400
 private const val GLOW_LOW = 0.6f
 private const val GLOW_HIGH = 1.6f
 private const val PULSE_ALPHA = 0.4f
-private const val GHOST_ALPHA = 0.45f
 private const val MAX_FOOD = 12
 private const val FOOD_SINK_MILLIS = 2_200
 private const val SWELL_SIZE = 1.2f
