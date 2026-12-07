@@ -333,6 +333,8 @@
     <string name="anime_watchlist_empty">Your AniList anime list is empty</string>
     <string name="anime_watchlist_error">Could not read your AniList anime list: %1$s</string>
     <string name="anime_watchlist_update_failed">Could not update AniList</string>
+    <string name="anime_watchlist_offline">AniList is unreachable. Showing your list from %1$s.</string>
+    <string name="anime_watchlist_offline_edit">AniList is unreachable, so changes are off until it is back</string>
     <string name="anime_tracking">Tracking</string>
     <string name="anime_where_to_watch">Where to watch</string>
     <string name="anime_episodes">Episodes</string>

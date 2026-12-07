@@ -1,11 +1,14 @@
 package eu.kanade.presentation.more.settings.screen.nemo
 
 import android.content.Context
+import android.text.format.DateUtils
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -55,8 +58,12 @@ import eu.kanade.domain.nemo.StreamingSite
 import eu.kanade.domain.nemo.airingWeek
 import eu.kanade.domain.nemo.animeDiarySubject
 import eu.kanade.domain.nemo.animeNoteOf
+import eu.kanade.domain.nemo.decodeAnimeListSnapshot
 import eu.kanade.domain.nemo.diaryOf
+import eu.kanade.domain.nemo.encode
 import eu.kanade.domain.nemo.isWebAddress
+import eu.kanade.domain.nemo.toEntries
+import eu.kanade.domain.nemo.toSnapshot
 import eu.kanade.domain.nemo.withAnimeNote
 import eu.kanade.domain.nemo.withChipChoice
 import eu.kanade.domain.nemo.withDiaryEntry
@@ -108,6 +115,8 @@ import tachiyomi.presentation.core.components.material.TabText
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
+import java.io.File
+import java.io.IOException
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -274,6 +283,7 @@ fun AnimeWatchlistScreen(navigateUp: (() -> Unit)?) {
                         displayMode = displayMode,
                         columns = columns,
                         contentPadding = contentPadding,
+                        offlineSinceMillis = current.offlineSinceMillis,
                         startStatus = selectedStatus,
                         onStatusSelected = { selectedStatus = it },
                         onOpen = { openedLibraryId = it.libraryId },
@@ -292,6 +302,7 @@ private fun AnimeContent(
     displayMode: AnimeDisplayMode,
     columns: Int,
     contentPadding: PaddingValues,
+    offlineSinceMillis: Long?,
     startStatus: Long?,
     onStatusSelected: (Long) -> Unit,
     onOpen: (AnilistAnimeEntry) -> Unit,
@@ -318,6 +329,23 @@ private fun AnimeContent(
     }
 
     Column(modifier = Modifier.padding(top = contentPadding.calculateTopPadding())) {
+        if (offlineSinceMillis != null) {
+            val context = LocalContext.current
+            val savedAt = DateUtils.formatDateTime(
+                context,
+                offlineSinceMillis,
+                DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_MONTH,
+            )
+            Text(
+                text = stringResource(MR.strings.anime_watchlist_offline, savedAt),
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+        }
+
         val selectedStatus = tabs[selectedTab].first
         AnimePond(
             status = selectedStatus,
@@ -518,6 +546,8 @@ class AnimeWatchlistViewModel(
 
     private val anilist get() = trackerManager.aniList
 
+    private val savedListFile = File(context.filesDir, "anime_list.json")
+
     private val eventChannel = Channel<StringResource>(Channel.BUFFERED)
     val events: Flow<StringResource> = eventChannel.receiveAsFlow()
 
@@ -587,6 +617,7 @@ class AnimeWatchlistViewModel(
 
     fun load() {
         if (!anilist.isLoggedIn) {
+            savedListFile.delete()
             state.value = State.NotLoggedIn
             return
         }
@@ -597,13 +628,42 @@ class AnimeWatchlistViewModel(
                 val anime = anilist.getAnimeList()
                 KoiWidget.refreshAiring(context, anime)
                 state.value = State.Ready(anime)
+                saveList()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 logcat(LogPriority.ERROR, e) { "Could not read the AniList anime list" }
-                state.value = State.Error(e.message.orEmpty())
+                state.value = readSavedList() ?: State.Error(e.message.orEmpty())
             }
         }
+    }
+
+    /** Keeps the list on the device so it can still be shown when AniList is down. */
+    private fun saveList() {
+        val entries = (state.value as? State.Ready)?.entries ?: return
+        val snapshot = entries.toSnapshot(anilist.getUsername(), System.currentTimeMillis())
+        try {
+            savedListFile.writeText(snapshot.encode())
+        } catch (e: IOException) {
+            logcat(LogPriority.ERROR, e) { "Could not save the AniList anime list" }
+        }
+    }
+
+    /** The saved list of the account that is logged in now, or null when there is none to show. */
+    private fun readSavedList(): State.Ready? {
+        if (!savedListFile.exists()) return null
+        return runCatching {
+            val snapshot = decodeAnimeListSnapshot(savedListFile.readText()) ?: return null
+            if (snapshot.userId != anilist.getUsername()) return null
+            State.Ready(snapshot.toEntries(), offlineSinceMillis = snapshot.savedAtMillis)
+        }.getOrNull()
+    }
+
+    /** AniList cannot take changes while the saved list is showing, so they are refused instead of lost. */
+    private fun refuseWhileOffline(): Boolean {
+        val offline = (state.value as? State.Ready)?.offlineSinceMillis != null
+        if (offline) eventChannel.trySend(MR.strings.anime_watchlist_offline_edit)
+        return offline
     }
 
     fun toggleSortByAiring() {
@@ -640,6 +700,7 @@ class AnimeWatchlistViewModel(
     }
 
     fun markNextEpisodeWatched(entry: AnilistAnimeEntry) {
+        if (refuseWhileOffline()) return
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val updated = anilist.markNextEpisodeWatched(entry)
@@ -647,6 +708,7 @@ class AnimeWatchlistViewModel(
                     if (current !is State.Ready) return@update current
                     current.copy(entries = current.entries.map { if (it.libraryId == entry.libraryId) updated else it })
                 }
+                saveList()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -666,12 +728,14 @@ class AnimeWatchlistViewModel(
 
     /** Shows the change at once and puts the old entry back if AniList refuses it. */
     fun saveEntry(updated: AnilistAnimeEntry) {
+        if (refuseWhileOffline()) return
         val previous = (state.value as? State.Ready)?.entries?.firstOrNull { it.libraryId == updated.libraryId }
             ?: return
         replaceEntry(updated)
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 anilist.updateAnimeEntry(updated)
+                saveList()
                 koiLog {
                     "Saved ${updated.title} on AniList: status ${updated.status}, " +
                         "episodes ${updated.progress}, score ${updated.score}"
@@ -687,6 +751,7 @@ class AnimeWatchlistViewModel(
     }
 
     fun removeEntry(entry: AnilistAnimeEntry) {
+        if (refuseWhileOffline()) return
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 anilist.deleteAnimeEntry(entry)
@@ -694,6 +759,7 @@ class AnimeWatchlistViewModel(
                     if (current !is State.Ready) return@update current
                     current.copy(entries = current.entries.filter { it.libraryId != entry.libraryId })
                 }
+                saveList()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -714,6 +780,7 @@ class AnimeWatchlistViewModel(
         data object Loading : State
         data object NotLoggedIn : State
         data class Error(val reason: String) : State
-        data class Ready(val entries: List<AnilistAnimeEntry>) : State
+        /** [offlineSinceMillis] is set while the entries are the saved list because AniList could not be reached. */
+        data class Ready(val entries: List<AnilistAnimeEntry>, val offlineSinceMillis: Long? = null) : State
     }
 }
