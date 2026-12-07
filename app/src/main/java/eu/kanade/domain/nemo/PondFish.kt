@@ -1,5 +1,8 @@
 package eu.kanade.domain.nemo
 
+import eu.kanade.tachiyomi.data.track.anilist.Anilist
+import eu.kanade.tachiyomi.data.track.anilist.AnilistAnimeEntry
+import kotlinx.datetime.toJavaLocalDate
 import tachiyomi.domain.library.model.LibraryManga
 import java.time.Instant
 import java.time.LocalDate
@@ -62,6 +65,53 @@ fun LibraryManga.toPondFish(moment: PondMoment, zone: ZoneId, customEggs: List<P
     )
 }
 
+/**
+ * The shows with an episode airing soonest first, then the ones started most recently, as many as the pond has room
+ * for. AniList doesn't say when a show was last watched, so that can't order them.
+ */
+fun List<AnilistAnimeEntry>.toAnimePondSchool(
+    moment: PondMoment,
+    customEggs: List<Pair<String, PondEgg>>,
+    limit: Int = LIVING_POND_LIMIT,
+): PondSchool {
+    val soonestFirst = compareBy<AnilistAnimeEntry> { it.nextEpisode?.airsAt?.toEpochMilliseconds() ?: Long.MAX_VALUE }
+        .thenByDescending { it.startedAt }
+        .thenBy { it.libraryId }
+    val fish = sortedWith(soonestFirst)
+        .take(limit)
+        .map { it.toPondFish(moment, customEggs) }
+    return PondSchool(fish, overflow = (size - fish.size).coerceAtLeast(0))
+}
+
+/** The fish of an anime on the AniList list, which is the fish it is in every pond. */
+fun AnilistAnimeEntry.toPondFish(moment: PondMoment, customEggs: List<Pair<String, PondEgg>>): PondFish {
+    val total = episodes
+    val finished = status == Anilist.COMPLETED
+    // The episodes out so far: those before the next to air, or all of them once the show has aired
+    val aired = nextEpisode?.let { it.number - 1 } ?: total
+    return PondFish(
+        titleId = libraryId,
+        title = title,
+        progress = when {
+            total != null && total > 0 -> (progress.toFloat() / total).coerceIn(0f, 1f)
+            finished -> 1f
+            else -> UNKNOWN_PROGRESS
+        },
+        hasNewChapters = aired != null && progress < aired,
+        caughtUp = finished || (aired != null && aired > 0 && progress >= aired),
+        spec = pondSpecFor(libraryId),
+        stage = pondStageFor(progress.toLong(), total?.toLong() ?: 0L),
+        egg = pondEggFor(
+            title = title,
+            genres = genres,
+            readCount = progress.toLong(),
+            addedOn = startedAt?.toJavaLocalDate(),
+            moment = moment,
+            customEggs = customEggs,
+        ),
+    )
+}
+
 private fun localDate(epochSeconds: Long, zone: ZoneId): LocalDate =
     Instant.ofEpochSecond(epochSeconds).atZone(zone).toLocalDate()
 
@@ -69,6 +119,9 @@ private fun localDate(epochSeconds: Long, zone: ZoneId): LocalDate =
 fun isLivingPondCategory(name: String): Boolean = LivingPondCategories.any { it.equals(name.trim(), ignoreCase = true) }
 
 private val LivingPondCategories = listOf("Reading", "Rereading")
+
+/** Whether an anime with this AniList status gets the living pond rather than the aquarium. */
+fun isLivingPondStatus(status: Long): Boolean = status == Anilist.READING || status == Anilist.REREADING
 
 const val LIVING_POND_LIMIT = 15
 private const val UNKNOWN_PROGRESS = 0.5f

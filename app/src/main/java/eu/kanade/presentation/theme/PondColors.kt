@@ -15,6 +15,7 @@ import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import eu.kanade.domain.nemo.CoverPalette
 import eu.kanade.domain.nemo.coverPalette
+import eu.kanade.tachiyomi.data.track.anilist.AnilistAnimeEntry
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -37,16 +38,26 @@ internal object PondColors {
     private data class Result(val palette: CoverPalette?)
 
     suspend fun of(context: Context, manga: Manga): CoverPalette? {
+        return of(context, key = "${manga.id}|${coverVersion(manga)}", cover = manga.asMangaCover())
+    }
+
+    /** The palette of an anime's cover, or null when it has none. */
+    suspend fun of(context: Context, entry: AnilistAnimeEntry): CoverPalette? {
+        val address = entry.coverUrl ?: return null
+        // The letter keeps an anime from sharing a key with a manga of the same id
+        return of(context, key = "a${entry.libraryId}|${address.hashCode()}", cover = address)
+    }
+
+    private suspend fun of(context: Context, key: String, cover: Any): CoverPalette? {
         val preferences = context.appGraph.nemoPreferences
         if (!restored) {
-            preferences.pondColors.get().forEach { line -> parse(line)?.let { (key, result) -> known[key] = result } }
+            preferences.pondColors.get().forEach { line -> parse(line)?.let { (kept, result) -> known[kept] = result } }
             restored = true
         }
 
-        val key = "${manga.id}|${coverVersion(manga)}"
         known[key]?.let { return it.palette }
 
-        val palette = read(context, manga) ?: return null
+        val palette = read(context, cover) ?: return null
         val result = Result(palette.takeIf { it !== NO_COLOR })
         known[key] = result
         preferences.pondColors.set(
@@ -59,10 +70,10 @@ internal object PondColors {
     }
 
     /** The cover's palette, [NO_COLOR] for a cover with too little color, or null when it could not be read. */
-    private suspend fun read(context: Context, manga: Manga): CoverPalette? {
+    private suspend fun read(context: Context, cover: Any): CoverPalette? {
         return try {
             val request = ImageRequest.Builder(context)
-                .data(manga.asMangaCover())
+                .data(cover)
                 .size(SAMPLE_SIZE)
                 // Hardware bitmaps can't hand over their pixels
                 .allowHardware(false)
@@ -121,5 +132,14 @@ internal fun rememberCoverColors(manga: Manga): State<Pair<Color, Color>?> {
         manga.thumbnailUrl,
     ) {
         value = PondColors.of(context, manga)?.let { Color(it.body) to Color(it.stripes) }
+    }
+}
+
+/** The body and stripe colors of an anime's cover, or null until they are read or when it has too little color. */
+@Composable
+internal fun rememberCoverColors(entry: AnilistAnimeEntry): State<Pair<Color, Color>?> {
+    val context = LocalContext.current
+    return produceState<Pair<Color, Color>?>(initialValue = null, entry.libraryId, entry.coverUrl) {
+        value = PondColors.of(context, entry)?.let { Color(it.body) to Color(it.stripes) }
     }
 }
