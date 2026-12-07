@@ -190,6 +190,45 @@ What was built in Phase 2b, batch 1
 * Not built yet: eye styles, body patterns, quirks and the gallery in Settings. Those need their own slots and are the
   next part of this phase.
 
+### Phase 2c: real fish in the other categories (small to medium)
+
+Goal: the aquarium categories (Planning, Paused, Completed and the rest) swim the fish their titles would be in Reading.
+* The aquarium keeps its way of working: it is a cycle, not a fixed tank. Fish swim through, one that leaves the edge
+  comes back as another random title from the category, and tapping one opens its title.
+* What changes is the look. A fish is drawn from its title's own species, traits, pattern and callback item, which come
+  from the title's id and name, so it is the same fish the title gets after a move to Reading.
+* Size and stage follow the title's real progress, as in Reading. A Planning title with nothing read is a baby, and a
+  Completed title has gold fins.
+* No ordering rule is needed. The titles are picked at random, as they are now, so the Reading rule of most recently
+  read first does not apply.
+* The aquarium stays decorative: no reaction to food and no pellets, as decided in section 8.
+* The labels stay on up to three fish. What the other swimmers show is an open question for the build.
+
+Tests: CI tests that the look chosen for a title is the same in the aquarium and in Reading, and that a category with
+fewer titles than swimmers still works.
+Phone check: a title in Planning shows the fish it shows in Reading after a move, and fish still cycle through.
+Done when: every category swims real fish and none of them looks like a default koi by accident.
+Risk: low. The drawing already exists. The work is feeding it from the aquarium.
+
+### Phase 2d: the same cycle for the Anime tab (medium)
+
+Goal: the Anime tab, built from your AniList list, gets the same fish, with its status pages behaving like the
+aquarium categories.
+* An anime entry becomes a fish the same way a manga title does. Its id and title set the species and callback.
+  Progress is episodes watched over total episodes, caught up is watched equal to total, and a new episode glow comes
+  from a next episode that has aired.
+* Watching is the closest to Reading. Every status page uses the cycling aquarium, since AniList has no last watched
+  time to rank by.
+* A tap opens the anime page instead of a manga.
+* Cover colors for the body tint are read from the AniList cover address. The existing color code needs checking for
+  this before the build.
+* Where the pond sits in the tab is an open question: above each status page, or behind a toggle.
+
+Tests: CI tests for the entry to fish conversion (progress with no episode count, caught up, the new episode glow).
+Phone check: each status page swims its own titles, callbacks match on anime titles, and a tap opens the right page.
+Done when: the Anime tab looks like the library in feel.
+Risk: medium. It is a second data source, and the layout has to fit the existing pager.
+
 ### Phase 3: fish react to food (medium)
 
 Goal: feeding feels like feeding.
