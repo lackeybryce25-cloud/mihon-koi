@@ -71,7 +71,11 @@ jobs:
         run: |
           version=$(sed -n 's/.*versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
           tag="v$version-$(git rev-list --count HEAD)"
-          notes=$(git log --format='- %s' "${{ github.event.before }}..${{ github.sha }}")
+          changes=$(git log --format='- %s' "${{ github.event.before }}..${{ github.sha }}")
+          notes=$(printf '%s\n\n%s\n\n%s\n' \
+            "Install app-universal-debug.apk on most phones. It installs over the last build and keeps your library." \
+            "What changed:" \
+            "$changes")
           if gh release view "$tag" > /dev/null 2>&1; then
             gh release delete "$tag" --cleanup-tag --yes
           fi
