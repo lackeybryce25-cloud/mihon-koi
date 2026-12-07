@@ -50,6 +50,7 @@ Changes made in this fork on top of Mihon. Upstream changes are in [CHANGELOG.md
 - Find covers for a library title from AniList, MyAnimeList and your sources (tap the cover, then edit, then Find covers).
 - Aquatic, Clownfish and Glow themes (Settings, Appearance). Glow uses a pale glow-in-the-dark green and cream with calm little faces on empty screens.
 - Fish in the living pond come in more kinds: goldfish, pufferfish, angelfish, clownfish and betta join the koi. Each title keeps its own fish, with its own tail, fins, build and pattern. A title you just started is a baby fish, a long series you are nearly through is an elder with whiskers and a silver tail, and a caught up title gets a gold tail and fins
+- New versions of the app install over the old one and keep your library, so you no longer need to uninstall first. The first update after this one still needs a fresh install, so make a backup before it
 - Fish in the living pond carry a small nod to some titles, such as a skull helm, a hard hat, a laurel wreath, a gas mask, a notebook or a ring of blades, with floating ash, spores or signal rings around them. Titles like MAD, VERSUS, Centuria, Plinivs, Berserk, Dorohedoro and Chainsaw Man have one, and you can still set your own
 
 ### Changed

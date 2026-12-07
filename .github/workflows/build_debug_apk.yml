@@ -28,6 +28,21 @@ jobs:
           java-version-file: .github/.java-version
           distribution: temurin
 
+      # A fixed key lets each build install over the last one. Builds without the secrets keep the random debug key.
+      - name: Set up signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.MIHON_KOI_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.MIHON_KOI_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then exit 0; fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/mihon-koi.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/mihon-koi.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=mihonkoi"
+            echo "keyPassword=$KEYSTORE_PASSWORD"
+          } > keystore.properties
+
       - name: Build app
         run: ./gradlew assembleDebug
 
