@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.AlertDialog
@@ -26,6 +28,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -137,6 +140,7 @@ fun AnimeWatchlistScreen(navigateUp: (() -> Unit)?) {
     var searchQuery by rememberSaveable { mutableStateOf<String?>(null) }
     var openedLibraryId by rememberSaveable { mutableStateOf<Long?>(null) }
     var selectedStatus by rememberSaveable { mutableStateOf<Long?>(null) }
+    val scrollPositions = remember { mutableMapOf<Long, Pair<Int, Int>>() }
     var editing by remember { mutableStateOf<AnilistAnimeEntry?>(null) }
     var showDisplayOptions by remember { mutableStateOf(false) }
     var showCalendar by rememberSaveable { mutableStateOf(false) }
@@ -284,6 +288,7 @@ fun AnimeWatchlistScreen(navigateUp: (() -> Unit)?) {
                         columns = columns,
                         contentPadding = contentPadding,
                         offlineSinceMillis = current.offlineSinceMillis,
+                        scrollPositions = scrollPositions,
                         startStatus = selectedStatus,
                         onStatusSelected = { selectedStatus = it },
                         onOpen = { openedLibraryId = it.libraryId },
@@ -303,6 +308,7 @@ private fun AnimeContent(
     columns: Int,
     contentPadding: PaddingValues,
     offlineSinceMillis: Long?,
+    scrollPositions: MutableMap<Long, Pair<Int, Int>>,
     startStatus: Long?,
     onStatusSelected: (Long) -> Unit,
     onOpen: (AnilistAnimeEntry) -> Unit,
@@ -378,8 +384,11 @@ private fun AnimeContent(
             modifier = Modifier.fillMaxSize(),
             verticalAlignment = Alignment.Top,
         ) { page ->
+            val status = tabs[page].first
             AnimePage(
-                entries = byStatus.getValue(tabs[page].first).sortedWith(order),
+                status = status,
+                scrollPositions = scrollPositions,
+                entries = byStatus.getValue(status).sortedWith(order),
                 displayMode = displayMode,
                 columns = columns,
                 bottomPadding = contentPadding.calculateBottomPadding(),
@@ -391,21 +400,38 @@ private fun AnimeContent(
 
 @Composable
 private fun AnimePage(
+    status: Long,
+    /** Where each status was last scrolled to, kept by the screen because this page leaves it while a show is open. */
+    scrollPositions: MutableMap<Long, Pair<Int, Int>>,
     entries: List<AnilistAnimeEntry>,
     displayMode: AnimeDisplayMode,
     columns: Int,
     bottomPadding: Dp,
     onOpen: (AnilistAnimeEntry) -> Unit,
 ) {
+    val (startIndex, startOffset) = scrollPositions[status] ?: (0 to 0)
     if (displayMode == AnimeDisplayMode.List) {
-        LazyColumn(contentPadding = PaddingValues(bottom = bottomPadding)) {
+        val listState = rememberLazyListState(startIndex, startOffset)
+        DisposableEffect(listState) {
+            onDispose {
+                scrollPositions[status] = listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset
+            }
+        }
+        LazyColumn(state = listState, contentPadding = PaddingValues(bottom = bottomPadding)) {
             items(entries, key = { it.libraryId }) { entry ->
                 AnimeListItem(entry = entry, onClick = { onOpen(entry) })
             }
         }
     } else {
+        val gridState = rememberLazyGridState(startIndex, startOffset)
+        DisposableEffect(gridState) {
+            onDispose {
+                scrollPositions[status] = gridState.firstVisibleItemIndex to gridState.firstVisibleItemScrollOffset
+            }
+        }
         FastScrollLazyVerticalGrid(
             columns = if (columns == 0) GridCells.Adaptive(128.dp) else GridCells.Fixed(columns),
+            state = gridState,
             contentPadding = PaddingValues(start = 8.dp, top = 8.dp, end = 8.dp, bottom = 8.dp + bottomPadding),
             verticalArrangement = Arrangement.spacedBy(4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp),

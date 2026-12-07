@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -81,6 +83,12 @@ fun DiscoverScreen() {
     val detail by viewModel.detail.collectAsState()
     var searchQuery by rememberSaveable { mutableStateOf<String?>(null) }
 
+    // Kept here, not in the list, because the list leaves the screen while an entry is open
+    val listState = rememberLazyListState()
+    LaunchedEffect(tab, season, searchQuery) {
+        listState.scrollToItem(0)
+    }
+
     LaunchedEffect(Unit) {
         viewModel.events.collect { context.toast(it) }
     }
@@ -147,6 +155,7 @@ fun DiscoverScreen() {
                 )
                 is DiscoverViewModel.State.Ready -> DiscoverList(
                     items = current.items,
+                    listState = listState,
                     onAdd = viewModel::addToPlanning,
                     onOpen = { viewModel.openDetail(it.mediaId) },
                 )
@@ -180,6 +189,7 @@ private fun SeasonRow(season: DiscoverSeason, onStep: (Int) -> Unit) {
 @Composable
 private fun DiscoverList(
     items: List<AnilistDiscoverItem>,
+    listState: LazyListState,
     onAdd: (AnilistDiscoverItem) -> Unit,
     onOpen: (AnilistDiscoverItem) -> Unit,
 ) {
@@ -189,6 +199,7 @@ private fun DiscoverList(
     }
 
     LazyColumn(
+        state = listState,
         contentPadding = PaddingValues(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
