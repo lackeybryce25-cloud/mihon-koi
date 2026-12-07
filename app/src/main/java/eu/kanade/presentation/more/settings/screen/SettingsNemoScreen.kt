@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import eu.kanade.domain.nemo.PondEggNames
 import eu.kanade.presentation.more.settings.Preference
+import eu.kanade.presentation.theme.AQUARIUM_MAX_FISH
 import eu.kanade.tachiyomi.data.backup.create.BackupCreateWorker
 import eu.kanade.tachiyomi.data.backup.create.BackupCreator
 import eu.kanade.tachiyomi.data.backup.create.BackupOptions
@@ -93,6 +94,13 @@ data object SettingsNemoScreen : SearchableSettings {
                         preference = nemoPreferences.livingPond,
                         title = stringResource(MR.strings.pref_nemo_living_pond),
                         subtitle = stringResource(MR.strings.pref_nemo_living_pond_summary),
+                    ),
+                    Preference.PreferenceItem.SliderPreference(
+                        preference = nemoPreferences.aquariumFish,
+                        valueRange = 1..AQUARIUM_MAX_FISH,
+                        title = stringResource(MR.strings.pref_nemo_aquarium_fish),
+                        subtitle = stringResource(MR.strings.pref_nemo_aquarium_fish_summary),
+                        visible = livingPond,
                     ),
                     Preference.PreferenceItem.EditTextPreference(
                         preference = nemoPreferences.pondEggs,

@@ -31,6 +31,9 @@ class NemoPreferences(
     /** Whether the library pond is folded away to a thin strip. */
     val livingPondCollapsed: Preference<Boolean> = preferenceStore.getBoolean("pref_nemo_living_pond_collapsed", false)
 
+    /** How many fish swim through the aquarium of a category that isn't being read. */
+    val aquariumFish: Preference<Int> = preferenceStore.getInt("pref_nemo_aquarium_fish", 3)
+
     /** The user's own pond easter eggs, as `keyword = name` pairs. */
     val pondEggs: Preference<String> = preferenceStore.getString("pref_nemo_pond_eggs", "")
 

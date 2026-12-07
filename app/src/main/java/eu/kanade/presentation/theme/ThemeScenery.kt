@@ -7,25 +7,20 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.BoxWithConstraintsScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,9 +34,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.domain.ui.model.AppTheme
@@ -149,30 +142,38 @@ internal fun koiFor(appTheme: AppTheme): List<Koi> {
     }
 }
 
-/** A title one of the koi carries as a label, in the colors of its cover when they are known. [onOpen] opens it. */
-data class PondLabel(
-    val mangaId: Long,
-    val title: String,
-    val body: Color? = null,
-    val stripes: Color? = null,
-    val onOpen: () -> Unit,
-)
-
 /**
- * A pond with koi swimming and bubbles rising, in the colors of the current theme. The first koi carry [labels],
- * and [waterTint] colors the water. A koi that swims off the edge calls [onLapped] with its position in [labels], so
- * a new label can be ready when it comes back in on the other side. It shows nothing when [appTheme] is null, which
- * by default is when the theme has no scenery or decorations are turned off.
+ * A pond with koi swimming and bubbles rising, in the colors of the current theme. [waterTint] colors the water, and
+ * [swimmers] swim in place of the koi when they are given. It shows nothing when [appTheme] is null, which by default
+ * is when the theme has no scenery or decorations are turned off.
  */
 @Composable
 fun KoiPond(
     modifier: Modifier = Modifier,
-    labels: List<PondLabel> = emptyList(),
-    onLapped: (Int) -> Unit = {},
     waterTint: Color? = null,
     appTheme: AppTheme? = LocalDecoratedTheme.current,
+    swimmers: (@Composable BoxWithConstraintsScope.() -> Unit)? = null,
 ) {
     if (appTheme == null) return
+    val colors = MaterialTheme.colorScheme
+
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(PondHeight)
+            .clip(RoundedCornerShape(bottomStart = PondCorner, bottomEnd = PondCorner))
+            .background(Brush.verticalGradient(listOf(colors.primaryContainer, colors.surface))),
+    ) {
+        if (waterTint != null) Box(modifier = Modifier.fillMaxSize().background(waterTint))
+        BubbleField(modifier = Modifier.fillMaxSize())
+        if (swimmers == null) PlainKoi(appTheme) else swimmers()
+        PondEdge(appTheme, modifier = Modifier.align(Alignment.BottomCenter))
+    }
+}
+
+/** The koi of the theme, swimming back and forth across the pond. */
+@Composable
+private fun BoxWithConstraintsScope.PlainKoi(appTheme: AppTheme) {
     val colors = MaterialTheme.colorScheme
     val koi = koiFor(appTheme)
     val transition = rememberInfiniteTransition(label = "koi")
@@ -182,79 +183,36 @@ fun KoiPond(
         animationSpec = infiniteRepeatable(tween(durationMillis = POND_LAP_MILLIS, easing = LinearEasing)),
         label = "lap",
     )
+    val widthPx = with(LocalDensity.current) { maxWidth.toPx() }
 
-    BoxWithConstraints(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(PondHeight)
-            .clip(RoundedCornerShape(bottomStart = PondCorner, bottomEnd = PondCorner))
-            .background(Brush.verticalGradient(listOf(colors.primaryContainer, colors.surface))),
-    ) {
-        val widthPx = with(LocalDensity.current) { maxWidth.toPx() }
-
-        if (waterTint != null) Box(modifier = Modifier.fillMaxSize().background(waterTint))
-        BubbleField(modifier = Modifier.fillMaxSize())
-        koi.forEachIndexed { index, fish ->
-            val label = labels.getOrNull(index)
-            val body = label?.body ?: fish.body
-            val stripes = label?.stripes ?: fish.stripes
-            if (label != null) {
-                val currentOnLapped by rememberUpdatedState(onLapped)
-                LaunchedEffect(index) {
-                    var previous = 0f
-                    snapshotFlow { (lap.value * fish.laps + fish.phase) % 1f }.collect { progress ->
-                        // The progress starts over once the koi is off the edge, so the swap is never seen
-                        if (progress < previous) currentOnLapped(index)
-                        previous = progress
-                    }
-                }
-            }
-            Column(
-                modifier = Modifier
-                    .padding(top = fish.top)
-                    .graphicsLayer {
-                        val travel = widthPx + size.width
-                        val progress = (lap.value * fish.laps + fish.phase) % 1f
-                        val along = if (fish.rightward) progress else 1f - progress
-                        translationX = along * travel - size.width
-                    }
-                    .then(
-                        if (label == null) {
-                            Modifier
-                        } else {
-                            Modifier.pointerInput(label.mangaId) { detectTapGestures { label.onOpen() } }
-                        },
-                    ),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                val look = Modifier
-                    .then(if (appTheme == AppTheme.GLOW) Modifier.glowBehind(colors.primary) else Modifier)
-                    // The fish is drawn facing left, and the faces look the same both ways
-                    .graphicsLayer { if (fish.face == null && fish.rightward) scaleX = -1f }
-                if (fish.face != null) {
-                    SwimmerFace(face = fish.face, width = fish.width, color = body, modifier = look)
-                } else {
-                    FishLogo(
-                        modifier = look.width(fish.width),
-                        bodyColor = body,
-                        markColor = fish.eye,
-                        showMark = false,
-                        stripeColor = stripes,
-                    )
-                }
-                if (label != null) {
-                    Text(
-                        text = label.title,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = colors.onPrimaryContainer,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.widthIn(max = LabelWidth),
-                    )
-                }
+    koi.forEach { fish ->
+        Column(
+            modifier = Modifier
+                .padding(top = fish.top)
+                .graphicsLayer {
+                    val travel = widthPx + size.width
+                    val progress = (lap.value * fish.laps + fish.phase) % 1f
+                    val along = if (fish.rightward) progress else 1f - progress
+                    translationX = along * travel - size.width
+                },
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            val look = Modifier
+                .then(if (appTheme == AppTheme.GLOW) Modifier.glowBehind(colors.primary) else Modifier)
+                // The fish is drawn facing left, and the faces look the same both ways
+                .graphicsLayer { if (fish.face == null && fish.rightward) scaleX = -1f }
+            if (fish.face != null) {
+                SwimmerFace(face = fish.face, width = fish.width, color = fish.body, modifier = look)
+            } else {
+                FishLogo(
+                    modifier = look.width(fish.width),
+                    bodyColor = fish.body,
+                    markColor = fish.eye,
+                    showMark = false,
+                    stripeColor = fish.stripes,
+                )
             }
         }
-        PondEdge(appTheme, modifier = Modifier.align(Alignment.BottomCenter))
     }
 }
 

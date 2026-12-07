@@ -92,6 +92,13 @@ class PondFishTest {
     }
 
     @Test
+    fun `a title is the same fish in an aquarium as in the pond`() {
+        val library = title(5, read = 3, total = 10, latestUpload = "2026-06-08T10:00:00Z")
+
+        library.toPondFish(moment, ZoneOffset.UTC, emptyList()) shouldBe listOf(library).school().fish.single()
+    }
+
+    @Test
     fun `knows which categories are living`() {
         isLivingPondCategory("Reading") shouldBe true
         isLivingPondCategory(" reading ") shouldBe true

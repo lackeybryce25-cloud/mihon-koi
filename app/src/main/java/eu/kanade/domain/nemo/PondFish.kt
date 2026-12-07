@@ -5,7 +5,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
-/** A title being read, as a fish in the living pond. */
+/** A title as a fish in a pond. */
 data class PondFish(
     val titleId: Long,
     val title: String,
@@ -32,36 +32,34 @@ fun List<LibraryManga>.toPondSchool(
 ): PondSchool {
     val fish = sortedByDescending { it.lastRead?.epochSeconds ?: Long.MIN_VALUE }
         .take(limit)
-        .map { libraryManga ->
-            val manga = libraryManga.manga
-            val total = libraryManga.totalChapters
-            val lastRead = libraryManga.lastRead
-            val latestUpload = libraryManga.latestUpload
-            PondFish(
-                titleId = libraryManga.id,
-                title = manga.title,
-                progress = if (total > 0) {
-                    (libraryManga.readCount.toFloat() / total).coerceIn(0f, 1f)
-                } else {
-                    UNKNOWN_PROGRESS
-                },
-                hasNewChapters = libraryManga.unreadCount > 0 &&
-                    latestUpload != null &&
-                    (lastRead == null || latestUpload > lastRead),
-                caughtUp = total > 0 && libraryManga.unreadCount == 0L,
-                spec = pondSpecFor(libraryManga.id),
-                stage = pondStageFor(libraryManga.readCount, total),
-                egg = pondEggFor(
-                    title = manga.title,
-                    genres = manga.genre.orEmpty(),
-                    readCount = libraryManga.readCount,
-                    addedOn = manga.favoriteAt?.let { localDate(it.epochSeconds, zone) },
-                    moment = moment,
-                    customEggs = customEggs,
-                ),
-            )
-        }
+        .map { it.toPondFish(moment, zone, customEggs) }
     return PondSchool(fish, overflow = (size - fish.size).coerceAtLeast(0))
+}
+
+/** The fish of a title in the library, which is the fish it is in every pond. */
+fun LibraryManga.toPondFish(moment: PondMoment, zone: ZoneId, customEggs: List<Pair<String, PondEgg>>): PondFish {
+    val total = totalChapters
+    val newestUpload = latestUpload
+    val lastReadAt = lastRead
+    return PondFish(
+        titleId = id,
+        title = manga.title,
+        progress = if (total > 0) (readCount.toFloat() / total).coerceIn(0f, 1f) else UNKNOWN_PROGRESS,
+        hasNewChapters = unreadCount > 0 &&
+            newestUpload != null &&
+            (lastReadAt == null || newestUpload > lastReadAt),
+        caughtUp = total > 0 && unreadCount == 0L,
+        spec = pondSpecFor(id),
+        stage = pondStageFor(readCount, total),
+        egg = pondEggFor(
+            title = manga.title,
+            genres = manga.genre.orEmpty(),
+            readCount = readCount,
+            addedOn = manga.favoriteAt?.let { localDate(it.epochSeconds, zone) },
+            moment = moment,
+            customEggs = customEggs,
+        ),
+    )
 }
 
 private fun localDate(epochSeconds: Long, zone: ZoneId): LocalDate =

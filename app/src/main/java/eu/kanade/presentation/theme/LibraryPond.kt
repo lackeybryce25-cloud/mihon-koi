@@ -39,7 +39,6 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -71,6 +70,7 @@ import eu.kanade.domain.nemo.isLivingPondCategory
 import eu.kanade.domain.nemo.isUpsideDownDay
 import eu.kanade.domain.nemo.parseCustomEggs
 import eu.kanade.domain.nemo.pondSwimFor
+import eu.kanade.domain.nemo.toPondFish
 import eu.kanade.domain.nemo.toPondSchool
 import eu.kanade.domain.track.model.AnilistListStatus
 import eu.kanade.domain.ui.model.AppTheme
@@ -119,7 +119,7 @@ fun LibraryPond(
 
     // Outside the fish themes the pond still shows, in the theme's own colors
     val appTheme = LocalDecoratedTheme.current ?: AppTheme.DEFAULT
-    val labelPicks = remember { mutableMapOf<Long, List<Long>>() }
+    val aquariumPicks = remember { mutableMapOf<Long, List<Long>>() }
     val moment = rememberPondMoment(withStreak = !collapsed)
     val customEggs = rememberCustomEggs()
 
@@ -141,7 +141,23 @@ fun LibraryPond(
                     onOpen = onOpenManga,
                 )
             }
-            else -> Aquarium(appTheme, category, manga, labelPicks, onOpenManga)
+            else -> {
+                val swimmers by preferences.aquariumFish.collectAsState()
+                val byId = remember(manga) { manga.associateBy { it.id } }
+                val zone = remember { ZoneId.systemDefault() }
+                PondAquarium(
+                    appTheme = appTheme,
+                    candidates = remember(manga) { manga.map { it.id } },
+                    memory = aquariumPicks,
+                    memoryKey = category.id,
+                    swimmers = swimmers,
+                    fishOf = { id -> byId.getValue(id).toPondFish(moment, zone, customEggs) },
+                    colorsOf = { fish -> rememberCoverColors(byId.getValue(fish.titleId).manga) },
+                    upsideDown = moment.isUpsideDownDay,
+                    waterTint = waterTintFor(category.name),
+                    onOpen = onOpenManga,
+                )
+            }
         }
         if (!collapsed) {
             IconButton(
@@ -231,59 +247,8 @@ private suspend fun loadStreak(context: Context): Int = withContext(Dispatchers.
     }.getOrDefault(0)
 }
 
-/**
- * The plain pond for the categories that aren't being read, with a few of their titles carried by the koi. A koi that
- * swims off the edge comes back carrying another title, and tapping one opens its title.
- */
-@Composable
-private fun Aquarium(
-    appTheme: AppTheme,
-    category: Category,
-    manga: List<LibraryManga>,
-    labelPicks: MutableMap<Long, List<Long>>,
-    onOpenManga: (Long) -> Unit,
-) {
-    val labelled = LabelledCategories.any { it.equals(category.name.trim(), ignoreCase = true) }
-    val byId = manga.associateBy { it.id }
-    val picks = remember(category.id, manga) {
-        val picked = if (labelled) {
-            val kept = labelPicks[category.id]?.filter { it in byId }
-            if (kept.isNullOrEmpty()) manga.shuffled().take(AQUARIUM_LABELS).map { it.id } else kept
-        } else {
-            emptyList()
-        }
-        picked.toMutableStateList()
-    }
-    // Each category keeps the titles it labels while the library is open, so swiping back finds the same ones
-    if (labelled) labelPicks[category.id] = picks.toList()
-
-    val labels = picks.mapNotNull { id -> byId[id]?.manga }.map { title ->
-        key(title.id) {
-            val coverColors by rememberCoverColors(title)
-            PondLabel(
-                mangaId = title.id,
-                title = title.title,
-                body = coverColors?.first,
-                stripes = coverColors?.second,
-                onOpen = { onOpenManga(title.id) },
-            )
-        }
-    }
-    KoiPond(
-        labels = labels,
-        onLapped = { slot ->
-            val nextTitle = manga.filter { it.id !in picks }.randomOrNull()
-            if (nextTitle != null && slot in picks.indices) {
-                picks[slot] = nextTitle.id
-                labelPicks[category.id] = picks.toList()
-            }
-        },
-        waterTint = waterTintFor(category.name),
-        appTheme = appTheme,
-    )
-}
-
-private fun waterTintFor(categoryName: String): Color? {
+/** The tint of the water for a category, which is dim for the titles put aside and gold for the finished ones. */
+internal fun waterTintFor(categoryName: String): Color? {
     return when (categoryName.trim().lowercase()) {
         AnilistListStatus.PAUSED.categoryName.lowercase(),
         AnilistListStatus.DROPPED.categoryName.lowercase(),
@@ -292,13 +257,6 @@ private fun waterTintFor(categoryName: String): Color? {
         else -> null
     }
 }
-
-private val LabelledCategories = listOf(
-    AnilistListStatus.PLANNING,
-    AnilistListStatus.PAUSED,
-    AnilistListStatus.COMPLETED,
-    AnilistListStatus.DROPPED,
-).map { it.categoryName }
 
 /** Which of the [absent] titles are gone from the library altogether, so their saved places can go too. */
 private suspend fun forgottenMangaIds(context: Context, absent: List<Long>): List<Long> {
@@ -613,18 +571,17 @@ private fun FoodPellet(food: Food, floor: Float, color: Color, onEaten: () -> Un
 private val LivingPondHeight = 168.dp
 private val CollapsedHeight = 32.dp
 private val CollapseButtonSize = 32.dp
-private val HAT_ROOM = 16.dp
-private val EdgeRoom = 12.dp
+internal val HAT_ROOM = 16.dp
+internal val EdgeRoom = 12.dp
 private val DRIFT_DISTANCE = 6.dp
 private val FoodSize = 6.dp
-private const val AQUARIUM_LABELS = 3
 private const val DIM_WATER = 0.12f
 private const val GOLD_WATER = 0.18f
 private const val MAX_SAVED_HOMES = 300
 private const val DRIFT_MILLIS = 14_000
 private const val SLOW_DRIFT_MILLIS = 22_000
 private const val QUICK_DRIFT_MILLIS = 9_000
-private const val AURA_MILLIS = 3_000
+internal const val AURA_MILLIS = 3_000
 private const val GLOW_PULSE_MILLIS = 1_400
 private const val GLOW_LOW = 0.6f
 private const val GLOW_HIGH = 1.6f
