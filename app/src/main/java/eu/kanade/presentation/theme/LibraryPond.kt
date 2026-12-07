@@ -375,7 +375,7 @@ private fun LivingPond(
             }
         }
         school.fish.forEachIndexed { index, fish ->
-            key(fish.mangaId) {
+            key(fish.titleId) {
                 val width = lerp(MIN_FISH, MAX_FISH, fish.progress)
                 val (fishWidthPx, fishHeightPx) = with(density) {
                     width.toPx() to (width * FISH_ASPECT + LABEL_HEIGHT).toPx()
@@ -385,10 +385,10 @@ private fun LivingPond(
                 val roomY = (heightPx - fishHeightPx - topPx - with(density) { EdgeRoom.toPx() }).coerceAtLeast(1f)
                 LivingFish(
                     fish = fish,
-                    manga = byId.getValue(fish.mangaId),
+                    manga = byId.getValue(fish.titleId),
                     index = index,
                     width = width,
-                    home = { homes[fish.mangaId] ?: defaultHome(index) },
+                    home = { homes[fish.titleId] ?: defaultHome(index) },
                     roomX = roomX,
                     roomY = roomY,
                     topPx = topPx,
@@ -397,12 +397,12 @@ private fun LivingPond(
                     glow = glow,
                     feedings = feedings,
                     upsideDown = upsideDown,
-                    face = faces?.get(fish.mangaId.mod(faces.size)),
+                    face = faces?.get(fish.titleId.mod(faces.size)),
                     glowTheme = appTheme == AppTheme.GLOW,
-                    onOpen = { onOpenManga(fish.mangaId) },
+                    onOpen = { onOpenManga(fish.titleId) },
                     onDrag = { amount ->
-                        val start = homes[fish.mangaId] ?: defaultHome(index)
-                        homes[fish.mangaId] = Offset(
+                        val start = homes[fish.titleId] ?: defaultHome(index)
+                        homes[fish.titleId] = Offset(
                             (start.x + amount.x / roomX).coerceIn(0f, 1f),
                             (start.y + amount.y / roomY).coerceIn(0f, 1f),
                         )
@@ -502,8 +502,8 @@ private fun LivingFish(
                     true
                 }
             }
-            .pointerInput(fish.mangaId) { detectTapGestures { currentOnOpen() } }
-            .pointerInput(fish.mangaId) {
+            .pointerInput(fish.titleId) { detectTapGestures { currentOnOpen() } }
+            .pointerInput(fish.titleId) {
                 val stop: () -> Unit = { currentOnDragEnd() }
                 detectDragGestures(onDragEnd = stop, onDragCancel = stop) { change, amount ->
                     change.consume()

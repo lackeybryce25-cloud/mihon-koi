@@ -7,7 +7,7 @@ import java.time.ZoneId
 
 /** A title being read, as a fish in the living pond. */
 data class PondFish(
-    val mangaId: Long,
+    val titleId: Long,
     val title: String,
     /** How far through the title, from 0 to 1, which sets the size of its fish. */
     val progress: Float,
@@ -38,7 +38,7 @@ fun List<LibraryManga>.toPondSchool(
             val lastRead = libraryManga.lastRead
             val latestUpload = libraryManga.latestUpload
             PondFish(
-                mangaId = libraryManga.id,
+                titleId = libraryManga.id,
                 title = manga.title,
                 progress = if (total > 0) {
                     (libraryManga.readCount.toFloat() / total).coerceIn(0f, 1f)

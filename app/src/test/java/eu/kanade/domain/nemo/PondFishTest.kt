@@ -40,7 +40,7 @@ class PondFishTest {
             title(3, lastRead = "2026-06-05T10:00:00Z"),
         ).school(limit = 2)
 
-        school.fish.map { it.mangaId } shouldBe listOf(3L, 1L)
+        school.fish.map { it.titleId } shouldBe listOf(3L, 1L)
         school.overflow shouldBe 1
     }
 
@@ -48,8 +48,8 @@ class PondFishTest {
     fun `sizes a fish by how far through the title is`() {
         val fish = listOf(title(1, read = 5, total = 10), title(2, read = 0, total = 0)).school().fish
 
-        fish.first { it.mangaId == 1L }.progress shouldBe 0.5f
-        fish.first { it.mangaId == 2L }.progress shouldBe 0.5f
+        fish.first { it.titleId == 1L }.progress shouldBe 0.5f
+        fish.first { it.titleId == 2L }.progress shouldBe 0.5f
     }
 
     @Test
@@ -58,7 +58,7 @@ class PondFishTest {
             title(1, latestUpload = "2026-06-08T10:00:00Z"),
             title(2, latestUpload = "2026-05-20T10:00:00Z"),
             title(3, read = 10, latestUpload = "2026-06-08T10:00:00Z"),
-        ).school().fish.associateBy { it.mangaId }
+        ).school().fish.associateBy { it.titleId }
 
         fish.getValue(1).hasNewChapters shouldBe true
         fish.getValue(2).hasNewChapters shouldBe false
@@ -70,7 +70,7 @@ class PondFishTest {
     fun `gives each fish the spec of its title`() {
         val fish = listOf(title(7), title(8)).school().fish
 
-        fish.forEach { it.spec shouldBe pondSpecFor(it.mangaId) }
+        fish.forEach { it.spec shouldBe pondSpecFor(it.titleId) }
     }
 
     @Test
@@ -81,7 +81,7 @@ class PondFishTest {
             title(3, read = 95, total = 100),
             title(4, read = 19, total = 20),
             title(5, read = 0, total = 0),
-        ).school().fish.associateBy { it.mangaId }
+        ).school().fish.associateBy { it.titleId }
 
         fish.getValue(1).stage shouldBe PondStage.BABY
         fish.getValue(2).stage shouldBe PondStage.ADULT
