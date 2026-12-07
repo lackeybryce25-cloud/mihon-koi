@@ -806,6 +806,7 @@ class AnimeWatchlistViewModel(
         data object Loading : State
         data object NotLoggedIn : State
         data class Error(val reason: String) : State
+
         /** [offlineSinceMillis] is set while the entries are the saved list because AniList could not be reached. */
         data class Ready(val entries: List<AnilistAnimeEntry>, val offlineSinceMillis: Long? = null) : State
     }
