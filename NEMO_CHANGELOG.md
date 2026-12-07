@@ -56,7 +56,7 @@ Changes made in this fork on top of Mihon. Upstream changes are in [CHANGELOG.md
 ### Changed
 - App renamed to Mihon Koi with a new clownfish logo. Your downloads, backups and saved pages stay in the same folder.
 - Mihon Koi installs as its own app next to Mihon, so it no longer replaces an earlier build. Restore a backup to bring your library across.
-- The in-app update check is turned off, since it only knew about Mihon's releases.
+- The in-app update check looks at this fork's releases instead of Mihon's.
 - Dual page view shows two pages side by side in landscape and one page in portrait by default in the high quality renderer.
 - Anime features are hidden until you turn them on (Settings, Nemo, Show anime features), since they are still a work in progress.
 - Fish in the living pond each swim at their own pace and along their own path, instead of all moving the same way.
