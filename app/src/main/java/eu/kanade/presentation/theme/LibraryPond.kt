@@ -99,6 +99,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
 import logcat.LogPriority
 import mihon.app.di.appGraph
@@ -278,10 +279,7 @@ private suspend fun claimReadingPellets(context: Context) = withContext(Dispatch
     try {
         val zone = TimeZone.currentSystemDefault()
         val today = Clock.System.now().toLocalDateTime(zone).date
-        val readToday = context.appGraph.getHistory.subscribe("").first()
-            .filter { entry -> entry.readAt?.toLocalDateTime(zone)?.date == today }
-            .distinctBy { entry -> entry.chapterId }
-            .size
+        val readToday = context.appGraph.getHistory.countReadSince(today.atStartOfDayIn(zone))
 
         val preferences = context.appGraph.nemoPreferences
         val claimedToday = if (preferences.pondPelletDay.get() == today.toString()) {

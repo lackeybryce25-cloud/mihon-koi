@@ -16,6 +16,7 @@ import tachiyomi.domain.history.model.History
 import tachiyomi.domain.history.model.HistoryUpdate
 import tachiyomi.domain.history.model.HistoryWithRelations
 import tachiyomi.domain.history.repository.HistoryRepository
+import kotlin.time.Instant
 
 @Inject
 @SingleIn(AppScope::class)
@@ -39,6 +40,12 @@ class HistoryRepositoryImpl(
     override suspend fun getTotalReadDuration(): Long {
         return database.historyQueries
             .getReadDuration()
+            .awaitAsOne()
+    }
+
+    override suspend fun countReadSince(since: Instant): Long {
+        return database.historyQueries
+            .countReadSince(since)
             .awaitAsOne()
     }
 

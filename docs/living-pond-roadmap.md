@@ -313,8 +313,8 @@ What was built in Phase 4
   one pellet for each one not yet paid. The bank is capped at 10 and starts at 3. The balance, the day and the
   paid count are stored apart from backups. Tapping the water spends one pellet, and with none left the tap does
   nothing and the count dims.
-* It reads the same history list the streak already reads, not a new lean query, so nothing in the database changed.
-  If that proves slow on a very large history, the lean query described above is the fix.
+* It counts the history rows stamped since midnight with a small query, because the history list keeps only the
+  latest chapter of each title and would pay one pellet however many chapters of a title you read.
 
 ### Phase 5: rest and the life of a title (small)
 
