@@ -1,9 +1,13 @@
 package eu.kanade.tachiyomi.ui.home
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Icon
@@ -18,12 +22,17 @@ import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -167,7 +176,18 @@ fun HomeScreen() {
     val tabNavigator = rememberNavigator(TopLevelRoute.Library)
     val navigator = LocalNavigator.current
     val showAnime by remember { context.appGraph.nemoPreferences.showAnime }.collectAsState()
-    val tabs = if (showAnime) TABS else TABS - TopLevelRoute.Watchlist
+    val nemoPreferences = remember { context.appGraph.nemoPreferences }
+    val hiddenTabs by remember { nemoPreferences.hiddenTabs }.collectAsState()
+    var editingTabs by remember { mutableStateOf(false) }
+    val availableTabs = if (showAnime) TABS else TABS - TopLevelRoute.Watchlist
+    // While editing, every tab shows so a hidden one can be brought back where it was
+    val tabs = if (editingTabs) availableTabs else availableTabs.filter { !it.isHiddenIn(hiddenTabs) }
+    BackHandler(enabled = editingTabs) { editingTabs = false }
+    LaunchedEffect(hiddenTabs, editingTabs) {
+        val showing = tabNavigator.current as? TopLevelRoute
+        if (editingTabs || showing?.isHiddenIn(hiddenTabs) != true) return@LaunchedEffect
+        tabNavigator.replaceAll(tabs.firstOrNull() ?: TopLevelRoute.More)
+    }
     LaunchedEffect(showAnime) {
         if (!showAnime && tabNavigator.current == TopLevelRoute.Watchlist) {
             tabNavigator.replaceAll(TopLevelRoute.Library)
@@ -202,7 +222,25 @@ fun HomeScreen() {
         ),
         navigationItemVerticalArrangement = Arrangement.Center,
         navigationItems = {
-            tabs.fastForEach { NavigationSuiteItem(it, tabNavigator, navigationSuiteType) }
+            tabs.fastForEach { tab ->
+                NavigationSuiteItem(
+                    tab = tab,
+                    tabNavigator = tabNavigator,
+                    navigationSuiteType = navigationSuiteType,
+                    editing = editingTabs,
+                    hidden = tab.isHiddenIn(hiddenTabs),
+                    onToggleHidden = {
+                        val updated = if (tab.isHiddenIn(hiddenTabs)) {
+                            hiddenTabs - tab.hideKey
+                        } else {
+                            hiddenTabs + tab.hideKey
+                        }
+                        nemoPreferences.hiddenTabs.set(updated)
+                    },
+                    onStartEditing = { editingTabs = true },
+                    onDoneEditing = { editingTabs = false },
+                )
+            }
         },
     ) {
         val tabStateHolder = rememberSaveableStateHolder()
@@ -281,19 +319,30 @@ private fun NavigationSuiteItem(
     tab: TopLevelRoute,
     tabNavigator: Navigator,
     navigationSuiteType: NavigationSuiteType,
+    editing: Boolean,
+    hidden: Boolean,
+    onToggleHidden: () -> Unit,
+    onStartEditing: () -> Unit,
+    onDoneEditing: () -> Unit,
 ) {
     val resultEventBus = LocalResultEventBus.current
     val selected = tabNavigator.current == tab
     val options = tab.options(selected)
+    val isMore = tab == TopLevelRoute.More
+    val hideOrShow = stringResource(if (hidden) MR.strings.tab_show else MR.strings.tab_hide)
 
     NavigationSuiteItem(
         navigationSuiteType = navigationSuiteType,
         selected = selected,
+        modifier = Modifier
+            .alpha(if (editing && hidden) HIDDEN_TAB_ALPHA else 1f)
+            .onLongPress(enabled = !editing, onLongPress = onStartEditing),
         onClick = {
-            if (!selected) {
-                tabNavigator.replaceAll(tab)
-            } else {
-                resultEventBus.sendResult(
+            when {
+                editing && isMore -> onDoneEditing()
+                editing -> onToggleHidden()
+                !selected -> tabNavigator.replaceAll(tab)
+                else -> resultEventBus.sendResult(
                     resultKey = tab.reselectEventKey,
                     result = Unit,
                 )
@@ -307,15 +356,61 @@ private fun NavigationSuiteItem(
         },
         label = {
             Text(
-                text = options.title,
+                text = if (editing && isMore) stringResource(MR.strings.tab_done) else options.title,
                 style = MaterialTheme.typography.labelLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         },
-        badge = tabBadge(tab),
+        badge = when {
+            editing && isMore -> null
+            editing -> editBadge(hidden, hideOrShow)
+            else -> tabBadge(tab)
+        },
     )
 }
+
+private fun editBadge(hidden: Boolean, description: String): @Composable () -> Unit = {
+    Badge {
+        Text(
+            text = if (hidden) "+" else "-",
+            modifier = Modifier.semantics { contentDescription = description },
+        )
+    }
+}
+
+/**
+ * Runs [onLongPress] when a press is held, and then swallows the release so the item underneath is not also clicked.
+ */
+private fun Modifier.onLongPress(enabled: Boolean, onLongPress: () -> Unit): Modifier {
+    if (!enabled) return this
+    return pointerInput(onLongPress) {
+        awaitEachGesture {
+            awaitFirstDown(pass = PointerEventPass.Initial)
+            val released = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                waitForUpOrCancellation(PointerEventPass.Initial)
+                true
+            }
+            if (released != null) return@awaitEachGesture
+
+            onLongPress()
+            do {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                event.changes.forEach { it.consume() }
+            } while (event.changes.any { it.pressed })
+        }
+    }
+}
+
+private val TopLevelRoute.hideKey: String
+    get() = this::class.simpleName.orEmpty()
+
+/** More is the way back into Settings, so it is never hidden. */
+private fun TopLevelRoute.isHiddenIn(hiddenTabs: Set<String>): Boolean {
+    return this != TopLevelRoute.More && hideKey in hiddenTabs
+}
+
+private const val HIDDEN_TAB_ALPHA = 0.4f
 
 @Composable
 private fun tabBadge(tab: TopLevelRoute): (@Composable () -> Unit)? {

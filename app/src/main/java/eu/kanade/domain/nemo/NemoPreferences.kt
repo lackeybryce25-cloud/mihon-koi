@@ -25,6 +25,9 @@ class NemoPreferences(
     /** How many unread chapters the offline companion keeps downloaded for each title. */
     val offlineChapterCount: Preference<Int> = preferenceStore.getInt("pref_nemo_offline_chapter_count", 5)
 
+    /** The bottom tabs the user hid by holding the bar, by name. More is never in it. */
+    val hiddenTabs: Preference<Set<String>> = preferenceStore.getStringSet("pref_nemo_hidden_tabs", emptySet())
+
     /** Whether the library shows a pond: the living pond for Reading and the aquarium for the other categories. */
     val livingPond: Preference<Boolean> = preferenceStore.getBoolean("pref_nemo_living_pond", false)
 
