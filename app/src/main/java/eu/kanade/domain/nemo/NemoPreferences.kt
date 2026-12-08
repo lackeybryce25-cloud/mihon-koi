@@ -43,6 +43,21 @@ class NemoPreferences(
         emptySet(),
     )
 
+    /** The fish food in the bank, earned by reading and spent by feeding the pond. Not in backups. */
+    val pondPellets: Preference<Int> = preferenceStore.getInt(Preference.appStateKey("pref_nemo_pond_pellets"), 3)
+
+    /** The day, as `yyyy-mm-dd`, that [pondPelletsClaimed] counts for. Not in backups. */
+    val pondPelletDay: Preference<String> = preferenceStore.getString(
+        Preference.appStateKey("pref_nemo_pond_pellet_day"),
+        "",
+    )
+
+    /** How many of that day's chapters have already been paid with a pellet. Not in backups. */
+    val pondPelletsClaimed: Preference<Int> = preferenceStore.getInt(
+        Preference.appStateKey("pref_nemo_pond_pellets_claimed"),
+        0,
+    )
+
     /** Where the user dragged each fish of the Anime tab's living pond, as `id|x|y`. Not in backups. */
     val animePondPositions: Preference<Set<String>> = preferenceStore.getStringSet(
         Preference.appStateKey("pref_nemo_anime_pond_positions"),
