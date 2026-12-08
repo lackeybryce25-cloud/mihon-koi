@@ -44,6 +44,15 @@ class PondEggsTest {
             "Land of the Lustrous" to PondEgg(accessory = PondAccessory.CRYSTALS),
             "Chainsaw Man" to PondEgg(accessory = PondAccessory.BLADE_RING),
             "Death Note Short Stories" to PondEgg(accessory = PondAccessory.NOTEBOOK),
+            "Ranking of Kings" to PondEgg(accessory = PondAccessory.CROWN, aura = PondAura.SPARKLES),
+            "Fool Night" to PondEgg(aura = PondAura.MOON, ghost = true),
+            "Ghost in the Shell" to PondEgg(accessory = PondAccessory.ANTENNA, ghost = true),
+            "Sousou no Frieren" to PondEgg(accessory = PondAccessory.WITCH_HAT, aura = PondAura.STARS),
+            "Gachiakuta" to PondEgg(aura = PondAura.ASH),
+            "Lord of Mysteries" to PondEgg(accessory = PondAccessory.MAGNIFIER, aura = PondAura.MOON),
+            "DanDaDan" to PondEgg(aura = PondAura.STARS, ghost = true),
+            "To Be Hero X" to PondEgg(aura = PondAura.SIGNAL),
+            "Zom 100: Bucket List of the Dead" to PondEgg(aura = PondAura.ASH),
         )
 
         nods.forEach { (title, expected) -> egg(title) shouldBe expected }
