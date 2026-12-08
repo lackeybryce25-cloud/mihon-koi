@@ -14,6 +14,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -46,6 +47,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -58,6 +60,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -68,12 +71,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import dev.icerock.moko.resources.StringResource
+import eu.kanade.domain.nemo.POND_PELLET_CAP
 import eu.kanade.domain.nemo.PondEgg
 import eu.kanade.domain.nemo.PondFish
 import eu.kanade.domain.nemo.PondMoment
 import eu.kanade.domain.nemo.PondSchool
 import eu.kanade.domain.nemo.PondSwim
 import eu.kanade.domain.nemo.PondTempo
+import eu.kanade.domain.nemo.claimPellets
 import eu.kanade.domain.nemo.fishForFood
 import eu.kanade.domain.nemo.foodHeightAt
 import eu.kanade.domain.nemo.isLivingPondCategory
@@ -85,6 +90,7 @@ import eu.kanade.domain.nemo.toPondSchool
 import eu.kanade.domain.track.model.AnilistListStatus
 import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.presentation.more.stats.data.ReadingActivity
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
@@ -94,12 +100,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import logcat.LogPriority
 import mihon.app.di.appGraph
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Favorite
 import mihon.icons.materialsymbols.rounded.KeyboardArrowDown
 import mihon.icons.materialsymbols.rounded.KeyboardArrowUp
 import tachiyomi.core.common.preference.Preference
+import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.i18n.MR
@@ -264,6 +272,34 @@ private fun CollapsedPond(onExpand: () -> Unit) {
     }
 }
 
+/** Turns the chapters read today that have not been paid yet into pellets for the pond. */
+private suspend fun claimReadingPellets(context: Context) = withContext(Dispatchers.IO) {
+    // The pond is only decoration, so a history that can't be read just means no new food
+    try {
+        val zone = TimeZone.currentSystemDefault()
+        val today = Clock.System.now().toLocalDateTime(zone).date
+        val readToday = context.appGraph.getHistory.subscribe("").first()
+            .filter { entry -> entry.readAt?.toLocalDateTime(zone)?.date == today }
+            .distinctBy { entry -> entry.chapterId }
+            .size
+
+        val preferences = context.appGraph.nemoPreferences
+        val claimedToday = if (preferences.pondPelletDay.get() == today.toString()) {
+            preferences.pondPelletsClaimed.get()
+        } else {
+            0
+        }
+        val claim = claimPellets(readToday, claimedToday, preferences.pondPellets.get(), POND_PELLET_CAP)
+        preferences.pondPellets.set(claim.balance)
+        preferences.pondPelletsClaimed.set(claim.claimed)
+        preferences.pondPelletDay.set(today.toString())
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        logcat(LogPriority.ERROR, e) { "Could not turn today's reading into fish food" }
+    }
+}
+
 /** The reading streak in days, or 0 when the history can't be read. */
 private suspend fun loadStreak(context: Context): Int = withContext(Dispatchers.IO) {
     // A streak is only decoration, so a history that can't be read just means no sparkles
@@ -314,6 +350,16 @@ internal fun LivingPond(
     onOpen: (Long) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    val context = LocalContext.current
+    val preferences = remember { context.appGraph.nemoPreferences }
+    val pellets by preferences.pondPellets.collectAsState()
+
+    // Chapters read since the pond was last on screen turn into food
+    var resumes by remember { mutableIntStateOf(0) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { resumes++ }
+    LaunchedEffect(resumes) {
+        if (resumes > 0) claimReadingPellets(context)
+    }
 
     val homes = remember {
         mutableStateMapOf<Long, Offset>().apply {
@@ -432,7 +478,10 @@ internal fun LivingPond(
         }
 
         fun feed(tap: Offset) {
-            if (food.size >= MAX_FOOD) return
+            val bank = preferences.pondPellets.get()
+            if (bank <= 0 || food.size >= MAX_FOOD) return
+
+            preferences.pondPellets.set(bank - 1)
 
             val distances = school.fish.mapIndexed { index, fish -> (homeCenter(index, fish) - tap).getDistance() }
             val hungry = fishForFood(distances)
@@ -509,6 +558,7 @@ internal fun LivingPond(
                 NibbleHeart(heart, color = colors.tertiary, onDone = { hearts.remove(heart) })
             }
         }
+        PelletCount(pellets, modifier = Modifier.align(Alignment.TopStart))
         if (school.overflow > 0) {
             Text(
                 text = stringResource(MR.strings.pond_more_fish, school.overflow),
@@ -730,6 +780,24 @@ private fun FoodPellet(food: Food, floor: Float, color: Color, onEaten: () -> Un
     )
 }
 
+/** How much food is in the bank, which is spent one pellet at a time by tapping the water. */
+@Composable
+private fun PelletCount(pellets: Int, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val description = stringResource(MR.strings.pond_pellets, pellets)
+    Row(
+        modifier = modifier
+            .padding(8.dp)
+            .alpha(if (pellets > 0) 1f else EMPTY_BANK_ALPHA)
+            .semantics(mergeDescendants = true) { contentDescription = description },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Box(Modifier.size(FoodSize).background(colors.primary, CircleShape))
+        Text(text = pellets.toString(), style = MaterialTheme.typography.labelSmall, color = colors.onPrimaryContainer)
+    }
+}
+
 /** A small heart that rises from where a fish ate and fades. */
 @Composable
 private fun NibbleHeart(heart: Heart, color: Color, onDone: () -> Unit) {
@@ -777,6 +845,7 @@ private const val MAX_FOOD = 12
 private const val FOOD_SINK_MILLIS = 2_200
 private const val SWELL_SIZE = 1.2f
 private const val SWELL_MILLIS = 160
+private const val EMPTY_BANK_ALPHA = 0.5f
 private const val CHASE_MILLIS = 700
 private const val RETURN_MILLIS = 1_200
 private const val NIBBLE_HOLD_MILLIS = 250L
