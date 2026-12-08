@@ -187,6 +187,10 @@ What was built in Phase 2b, batch 1
   of the End, Slam Dunk, Eyeshield 21, Berserk, Vagabond, Dorohedoro, Mushishi, Gantz, Golden Kamuy, Land of the
   Lustrous, Chainsaw Man and Death Note. Only items and auras so far, built on the existing egg system: 13 new items
   and 3 new auras, and a title's own nod wins over the general words.
+* Batch 2: Ranking of Kings, Fool Night, Ghost in the Shell, Frieren, Gachiakuta, Lord of Mysteries, DanDaDan, To Be
+  Hero X and Zom 100, from the titles the user reads and watches, using only the existing items and auras. The nods
+  for Fool Night, Gachiakuta, To Be Hero X and Zom 100 are guesses at what suits the title, and a custom egg can
+  replace any of them.
 * Not built yet: eye styles, body patterns, quirks and the gallery in Settings. Those need their own slots and are the
   next part of this phase.
 
@@ -266,7 +270,7 @@ Phone check: fish do not jump, do not fight a drag, and settle back where they w
 Done when: you can feed repeatedly without anything odd.
 Risk: movement shares code with drag and saved homes. This is why it comes after variety and not before.
 
-### Phase 4: pellets from reading (medium)
+### Phase 4: pellets from reading (medium, built, not yet checked on a phone)
 
 Goal: reading feeds the pond, without touching the reader.
 
@@ -303,6 +307,14 @@ Phone check: read a chapter, open the pond and see one new pellet, open it again
 read and see no change, run a tracker sync and see no change, restart the app and see the balance kept.
 Done when: the count is right in all of those cases.
 Risk: low. Nothing in the reading or saving path changes.
+
+What was built in Phase 4
+* The pond counts the distinct chapters with a history row today when it is shown and when the app resumes, and pays
+  one pellet for each one not yet paid. The bank is capped at 10 and starts at 3. The balance, the day and the
+  paid count are stored apart from backups. Tapping the water spends one pellet, and with none left the tap does
+  nothing and the count dims.
+* It reads the same history list the streak already reads, not a new lean query, so nothing in the database changed.
+  If that proves slow on a very large history, the lean query described above is the fix.
 
 ### Phase 5: rest and the life of a title (small)
 
