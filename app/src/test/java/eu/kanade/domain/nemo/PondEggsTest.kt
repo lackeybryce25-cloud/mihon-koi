@@ -53,9 +53,25 @@ class PondEggsTest {
             "DanDaDan" to PondEgg(aura = PondAura.STARS, ghost = true),
             "To Be Hero X" to PondEgg(aura = PondAura.SIGNAL),
             "Zom 100: Bucket List of the Dead" to PondEgg(aura = PondAura.ASH),
+            "Jujutsu Kaisen" to PondEgg(accessory = PondAccessory.SUNGLASSES, aura = PondAura.SIGNAL),
+            "JJK 0" to PondEgg(accessory = PondAccessory.SUNGLASSES, aura = PondAura.SIGNAL),
+            "The Darwin Incident" to PondEgg(accessory = PondAccessory.GRAD_CAP),
+            "Hellper" to PondEgg(accessory = PondAccessory.HORNS, aura = PondAura.FLAMES),
+            "Apocalypse Hotel" to PondEgg(accessory = PondAccessory.ANTENNA, aura = PondAura.ASH),
+            "Clevatess" to PondEgg(accessory = PondAccessory.CROWN, aura = PondAura.FLAMES),
+            "Lazarus" to PondEgg(accessory = PondAccessory.HALO, aura = PondAura.NOTES),
+            "Porco Rosso" to PondEgg(accessory = PondAccessory.SUNGLASSES),
+            "The Tale of the Princess Kaguya" to PondEgg(accessory = PondAccessory.BOW, aura = PondAura.MOON),
         )
 
         nods.forEach { (title, expected) -> egg(title) shouldBe expected }
+    }
+
+    @Test
+    fun `lists each built in nod once by name for the gallery`() {
+        PondNods.map { it.first }.distinct() shouldBe PondNods.map { it.first }
+        PondNods.first().first shouldBe "One Piece"
+        PondNods.all { (_, egg) -> egg.accessory != null || egg.aura != null || egg.ghost } shouldBe true
     }
 
     @Test

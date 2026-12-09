@@ -53,7 +53,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -724,15 +723,10 @@ private fun LivingFish(
         movingRight = { facingFood ?: (cos((drift.value + phase) * 2f * PI.toFloat()) > 0f) },
         upsideDown = upsideDown,
         glow = when {
-            fish.egg.ghost -> Modifier.pulsingRings(GhostRing) { glow.value }
+            fish.hasNewChapters -> Modifier.pulsingGlow(colors.tertiary) { glow.value }
+            glowTheme -> Modifier.glowBehind(colors.primary)
             else -> Modifier
-        }.then(
-            when {
-                fish.hasNewChapters -> Modifier.pulsingGlow(colors.tertiary) { glow.value }
-                glowTheme -> Modifier.glowBehind(colors.primary)
-                else -> Modifier
-            },
-        ),
+        },
         modifier = Modifier
             .offset {
                 val spot = home()
@@ -782,14 +776,6 @@ private fun PondSwim.forState(resting: Boolean, ghost: Boolean): PondSwim = when
     resting -> copy(reachX = reachX * REST_REACH, reachY = reachY * REST_REACH)
     ghost -> copy(reachY = reachY * GHOST_FLOAT)
     else -> this
-}
-
-/** Two thin rings round a fish, which read as a ghost where the filled glow of a new chapter does not. */
-private fun Modifier.pulsingRings(color: Color, strength: () -> Float): Modifier = drawBehind {
-    val alpha = (GHOST_RING_ALPHA * strength()).coerceIn(0f, 1f)
-    val stroke = Stroke(width = GHOST_RING_WIDTH)
-    drawCircle(color.copy(alpha = alpha), radius = size.maxDimension * 0.5f, style = stroke)
-    drawCircle(color.copy(alpha = alpha * 0.5f), radius = size.maxDimension * 0.75f, style = stroke)
 }
 
 /** A soft light behind a fish, as strong as [strength] says, which is only read while drawing. */
@@ -924,11 +910,8 @@ private const val HEART_MILLIS = 900
 private const val TICK_GAP_MILLIS = 250L
 private const val PHASE_STEP = 0.37f
 private const val FAREWELL_HOME = 0.5f
-private const val GHOST_RING_ALPHA = 0.7f
-private const val GHOST_RING_WIDTH = 3f
 private const val REST_REACH = 0.4f
 private const val GHOST_FLOAT = 1.8f
-private val GhostRing = Color(0xFFE6DBFF)
 private const val GOLDEN_STEP = 0.618f
 private const val HOME_START = 0.05f
 private const val HOME_ROWS = 3

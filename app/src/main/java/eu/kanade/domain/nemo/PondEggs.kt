@@ -100,6 +100,14 @@ private val TitleEggs: List<Pair<List<String>, PondEgg>> = listOf(
     listOf("dandadan", "dan da dan") to PondEgg(aura = PondAura.STARS, ghost = true),
     listOf("to be hero x") to PondEgg(aura = PondAura.SIGNAL),
     listOf("zom 100") to PondEgg(aura = PondAura.ASH),
+    listOf("jujutsu kaisen", "jjk") to PondEgg(accessory = PondAccessory.SUNGLASSES, aura = PondAura.SIGNAL),
+    listOf("darwin incident") to PondEgg(accessory = PondAccessory.GRAD_CAP),
+    listOf("hellper") to PondEgg(accessory = PondAccessory.HORNS, aura = PondAura.FLAMES),
+    listOf("apocalypse hotel") to PondEgg(accessory = PondAccessory.ANTENNA, aura = PondAura.ASH),
+    listOf("clevatess") to PondEgg(accessory = PondAccessory.CROWN, aura = PondAura.FLAMES),
+    listOf("lazarus") to PondEgg(accessory = PondAccessory.HALO, aura = PondAura.NOTES),
+    listOf("porco rosso") to PondEgg(accessory = PondAccessory.SUNGLASSES),
+    listOf("kaguya") to PondEgg(accessory = PondAccessory.BOW, aura = PondAura.MOON),
     // The general words
     listOf("pirate", "pirates") to PondEgg(accessory = PondAccessory.EYEPATCH),
     listOf("pirate", "pirates") to PondEgg(accessory = PondAccessory.EYEPATCH),
@@ -169,6 +177,15 @@ fun parseCustomEggs(text: String): List<Pair<String, PondEgg>> {
             }
             egg?.let { keyword to it }
         }
+}
+
+/** Every built in nod with the name to show it by, for checking one on a sample fish. */
+val PondNods: List<Pair<String, PondEgg>> = TitleEggs
+    .map { (keywords, egg) -> capitalizedWords(keywords.first()) to egg }
+    .distinctBy { (name, _) -> name }
+
+private fun capitalizedWords(text: String): String {
+    return text.split(' ').joinToString(" ") { word -> word.replaceFirstChar(Char::uppercase) }
 }
 
 /** The names the user can give their own eggs, as they would type them. */

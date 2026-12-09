@@ -191,8 +191,12 @@ What was built in Phase 2b, batch 1
   Hero X and Zom 100, from the titles the user reads and watches, using only the existing items and auras. The nods
   for Fool Night, Gachiakuta, To Be Hero X and Zom 100 are guesses at what suits the title, and a custom egg can
   replace any of them.
-* Not built yet: eye styles, body patterns, quirks and the gallery in Settings. Those need their own slots and are the
-  next part of this phase.
+* Batch 3: Jujutsu Kaisen, The Darwin Incident, Hellper, Apocalypse Hotel, Clevatess, Lazarus, Porco Rosso and
+  Kaguya, from the user's scored lists, using only existing items and auras. The choices are guesses at what suits
+  each title, and a custom egg can replace any of them.
+* The gallery: Settings, Library pond, Pond nods lists every built in nod on a sample fish with the parts it uses.
+  It reads the same list the matching uses, so a new nod appears in it with no extra work.
+* Not built yet: eye styles, body patterns and quirks. Those need their own slots and are the next part of this phase.
 
 ### Phase 2c: real fish in the other categories (small to medium)
 
@@ -336,7 +340,7 @@ What was built in Phase 5
   anywhere. A title never read is not neglected.
 * Anime has no last watched time, so it never rests. There is no pinning, so the pond just keeps its 15 most recently
   read titles and a resting one shows only when fewer than 15 are active.
-* Alongside it: ghost and horror fish are no longer see-through (a pale body, thin breathing rings, not the filled glow of a new chapter, and a wider float), and
+* Alongside it: ghost and horror fish are no longer see-through (a pale body, a thin pale outline with a tail that fades away, and a wider float), and
   a caught up title gets a gold check before its name.
 
 ### Phase 6: the farewell and the Completed aquarium (medium, built, not yet checked on a phone)

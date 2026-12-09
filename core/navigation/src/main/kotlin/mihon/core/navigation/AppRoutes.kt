@@ -151,6 +151,9 @@ data object SettingsSearchRoute : NavKey
 data object StreamingSitesRoute : NavKey
 
 @Serializable
+data object PondNodsRoute : NavKey
+
+@Serializable
 data class SaveStreamingLinkRoute(val address: String) : NavKey
 
 @Serializable

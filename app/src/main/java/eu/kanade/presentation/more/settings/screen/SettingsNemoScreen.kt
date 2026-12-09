@@ -25,6 +25,7 @@ import kotlinx.serialization.Serializable
 import mihon.app.di.appGraph
 import mihon.core.navigation.AnilistLibrarySyncRoute
 import mihon.core.navigation.LocalNavigator
+import mihon.core.navigation.PondNodsRoute
 import mihon.core.navigation.StreamingSitesRoute
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
@@ -107,6 +108,12 @@ data object SettingsNemoScreen : SearchableSettings {
                         title = stringResource(MR.strings.pref_nemo_pond_eggs),
                         subtitle = stringResource(MR.strings.pref_nemo_pond_eggs_summary, PondEggNames.joinToString()),
                         visible = livingPond,
+                    ),
+                    Preference.PreferenceItem.TextPreference(
+                        title = stringResource(MR.strings.pref_nemo_pond_nods),
+                        subtitle = stringResource(MR.strings.pref_nemo_pond_nods_summary),
+                        visible = livingPond,
+                        onClick = { navigator.push(PondNodsRoute) },
                     ),
                 ),
             ),

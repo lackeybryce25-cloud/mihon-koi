@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -66,7 +67,8 @@ internal fun whiskersAt(mouth: PondAnchor): List<String> {
 
 /**
  * The body of a pond fish: its tail and fins, its outline in [bodyColor] with its bands and pattern, and its eye. A
- * [caughtUp] title gets a gold tail and fins, and an elder a silver tail and whiskers.
+ * [caughtUp] title gets a gold tail and fins, and an elder a silver tail and whiskers. A [ghost] has a thin pale
+ * outline and a tail that fades away.
  */
 @Composable
 internal fun PondFishBody(
@@ -76,6 +78,7 @@ internal fun PondFishBody(
     stripeColor: Color,
     caughtUp: Boolean,
     modifier: Modifier = Modifier,
+    ghost: Boolean = false,
 ) {
     val art = layout.art
     val geometry = layout.geometry
@@ -95,7 +98,17 @@ internal fun PondFishBody(
                 scale(geometry.fit, pivot = Offset.Zero) {
                     translate(geometry.tailRoot.x, geometry.tailRoot.y) {
                         scale(geometry.tailScaleX, geometry.tailScaleY, pivot = Offset.Zero) {
-                            drawPath(layout.tail, tailColor)
+                            if (ghost) {
+                                val reach = layout.tail.getBounds()
+                                val fade = Brush.horizontalGradient(
+                                    colors = listOf(tailColor, tailColor.copy(alpha = 0f)),
+                                    startX = reach.left,
+                                    endX = reach.right,
+                                )
+                                drawPath(layout.tail, fade)
+                            } else {
+                                drawPath(layout.tail, tailColor)
+                            }
                         }
                     }
                     scale(traits.length, traits.fatness, pivot = StretchCenter) {
@@ -105,6 +118,7 @@ internal fun PondFishBody(
                             }
                         }
                         drawPath(layout.body, bodyColor)
+                        if (ghost) drawPath(layout.body, GhostLine, style = GhostStroke)
                         clipPath(layout.body) {
                             art.stripes.forEach { (left, width) ->
                                 val band = Size(width, POND_FISH_HEIGHT)
@@ -288,6 +302,8 @@ private val StretchCenter = Offset(POND_FISH_WIDTH / 2f, POND_FISH_HEIGHT / 2f)
 private val Gold = Color(0xFFF4C430)
 private val Silver = Color(0xFFC9CED6)
 private val WhiskerStroke = Stroke(width = 1.2f, cap = StrokeCap.Round)
+private val GhostLine = Color(0xFFE6DBFF)
+private val GhostStroke = Stroke(width = 2.4f)
 
 private const val FIT_MARGIN = 2f
 private const val FRONT_FIN_SHADE = 0.12f

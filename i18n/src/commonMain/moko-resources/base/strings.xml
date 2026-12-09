@@ -1221,6 +1221,9 @@
     <string name="pref_nemo_aquarium_fish">Fish in the aquarium</string>
     <string name="pref_nemo_aquarium_fish_summary">How many fish swim through the categories you are not reading, each the fish its title would be in Reading</string>
     <string name="pref_nemo_pond_eggs">Your own pond easter eggs</string>
+    <string name="pref_nemo_pond_nods">Pond nods</string>
+    <string name="pref_nemo_pond_nods_summary">See the item and glow each title gets on a sample fish</string>
+    <string name="pond_nods_title">Pond nods</string>
     <string name="pref_nemo_pond_eggs_summary">Pairs like \"berserk = flames, frieren = halo\". Names: %s. Write none to clear them</string>
     <string name="pref_category_pond">Library pond</string>
     <string name="pond_collapse">Hide the pond</string>

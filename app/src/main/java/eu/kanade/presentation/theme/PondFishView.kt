@@ -89,6 +89,7 @@ internal fun PondFishWithTitle(
                     stripeColor = stripes,
                     caughtUp = fish.caughtUp,
                     modifier = Modifier.fillMaxWidth(),
+                    ghost = fish.egg.ghost,
                 )
             } else {
                 SwimmerFace(
