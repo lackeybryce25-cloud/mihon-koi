@@ -371,7 +371,7 @@ What was built in Phase 6
   finished titles first, rotating through them in that order. Finished fish get the gold check, a sparkle and, for the
   newest, a crown, and are never shown as neglected. A title's own accessory and aura are kept.
 
-### Phase 7: pond level, plants and decorations (medium)
+### Phase 7: pond level, plants and decorations (medium, built, not yet checked on a phone)
 
 Goal: a reason to keep reading, shown as a pond that grows.
 * A pond level comes from your lifetime chapters read. The level is worked out each time, but the highest level ever
@@ -390,6 +390,21 @@ decoration placement being stable and inside the pond.
 Phone check: the level and decorations match your chapter count, survive a restart, and do not slow the library.
 Done when: a level rise appears once and decorations stay put.
 Risk: medium for look and performance, low for data. One new saved number.
+
+What was built in Phase 7
+* The level counts read chapters across the library, each title once, the same count as the Statistics screen. The
+  curve is 0, 25, 100, 200, 400, 650, 1,000, 1,450, 1,950, 2,500, 3,000, 3,500, 4,000, 4,500 and 5,000 chapters for
+  levels 1 to 15, so it slows down and then stays steady. The highest level reached is the one saved number.
+* The count is read when the app comes back, at most once a minute, and never writes to the library. The saved level
+  draws at once, so the pond never waits for the count.
+* The decorations unlock at levels 1 (pebbles), 2 (seaweed), 4 (lily pad), 6 (rock arch), 9 (coral), 12 (stone
+  lantern) and 15 (sunken ship). Each has a fixed slot across the pond instead of a seed, which keeps the look stable
+  and means hiding one moves nothing. The lily pad floats near the surface and the rest stand on the floor.
+* They show in the Reading pond, the aquarium and the Anime tab, behind the fish and the bubbles, with no tap handling.
+  At most six are drawn, newest first. A size based cap of three, five and six waits for the pond size setting.
+* A Pond decorations switch turns them off while the level keeps counting, and a gallery lists the seven with a tick
+  for each unlocked one. A short toast says when a new level is reached, but not the first time the level is saved.
+* The level up effect is the toast only, not an animation on the pond.
 
 ### Phase 8: visitors (medium)
 
@@ -507,9 +522,9 @@ Each has a default so a phase can start without waiting.
    series of at least 100 chapters.
 9. How long until a fish hibernates? Default: 90 days without reading.
 10. Is there a setting for haptics, or does the phone's own haptics setting decide? Default: the phone decides.
-11. What counts as a lifetime chapter for the pond level? Default: read chapters across the library.
-12. The level curve and the decoration list. Default: levels at 0, 100, 250, 500, 1,000, 2,000, 4,000 and 8,000
-    chapters, with the decorations in Phase 7 unlocking one per level.
+11. What counts as a lifetime chapter for the pond level? Decided: read chapters across the library.
+12. The level curve and the decoration list. Decided: 15 levels from 0 to 5,000 chapters, with seven decorations
+    unlocking at levels 1, 2, 4, 6, 9, 12 and 15 (Phase 7).
 13. Does tapping a visitor, especially the golden koi, give a pellet? Default: no.
 14. Which day is the golden koi's? Default: seeded per month, between the 1st and the 28th.
 15. Do you want the callback gallery? Default: yes. It is the only practical way to check every callback.

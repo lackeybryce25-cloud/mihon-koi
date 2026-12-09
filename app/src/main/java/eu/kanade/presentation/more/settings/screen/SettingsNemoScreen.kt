@@ -25,6 +25,7 @@ import kotlinx.serialization.Serializable
 import mihon.app.di.appGraph
 import mihon.core.navigation.AnilistLibrarySyncRoute
 import mihon.core.navigation.LocalNavigator
+import mihon.core.navigation.PondDecorationsRoute
 import mihon.core.navigation.PondNodsRoute
 import mihon.core.navigation.StreamingSitesRoute
 import tachiyomi.i18n.MR
@@ -47,6 +48,7 @@ data object SettingsNemoScreen : SearchableSettings {
         val showAnime by nemoPreferences.showAnime.collectAsState()
         val offlineCompanion by nemoPreferences.offlineCompanion.collectAsState()
         val livingPond by nemoPreferences.livingPond.collectAsState()
+        val pondDecorations by nemoPreferences.pondDecorations.collectAsState()
         val sourceManager = remember { context.appGraph.sourceManager }
 
         val saveSettings = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/*")) {
@@ -108,6 +110,18 @@ data object SettingsNemoScreen : SearchableSettings {
                         title = stringResource(MR.strings.pref_nemo_pond_eggs),
                         subtitle = stringResource(MR.strings.pref_nemo_pond_eggs_summary, PondEggNames.joinToString()),
                         visible = livingPond,
+                    ),
+                    Preference.PreferenceItem.SwitchPreference(
+                        preference = nemoPreferences.pondDecorations,
+                        title = stringResource(MR.strings.pref_nemo_pond_decorations),
+                        subtitle = stringResource(MR.strings.pref_nemo_pond_decorations_summary),
+                        visible = livingPond,
+                    ),
+                    Preference.PreferenceItem.TextPreference(
+                        title = stringResource(MR.strings.pref_nemo_pond_decorations_choose),
+                        subtitle = stringResource(MR.strings.pref_nemo_pond_decorations_choose_summary),
+                        visible = livingPond && pondDecorations,
+                        onClick = { navigator.push(PondDecorationsRoute) },
                     ),
                     Preference.PreferenceItem.TextPreference(
                         title = stringResource(MR.strings.pref_nemo_pond_nods),

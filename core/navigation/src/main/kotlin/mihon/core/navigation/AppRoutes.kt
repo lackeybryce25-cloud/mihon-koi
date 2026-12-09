@@ -151,6 +151,9 @@ data object SettingsSearchRoute : NavKey
 data object StreamingSitesRoute : NavKey
 
 @Serializable
+data object PondDecorationsRoute : NavKey
+
+@Serializable
 data object PondNodsRoute : NavKey
 
 @Serializable
