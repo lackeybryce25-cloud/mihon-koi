@@ -82,6 +82,7 @@ import eu.kanade.domain.nemo.PondTempo
 import eu.kanade.domain.nemo.claimPellets
 import eu.kanade.domain.nemo.fishForFood
 import eu.kanade.domain.nemo.foodHeightAt
+import eu.kanade.domain.nemo.asFinished
 import eu.kanade.domain.nemo.isLivingPondCategory
 import eu.kanade.domain.nemo.isUpsideDownDay
 import eu.kanade.domain.nemo.parseCustomEggs
@@ -157,6 +158,17 @@ fun LibraryPond(
                 manga.toPondSchool(moment, ZoneId.systemDefault(), customEggs)
             }
             val byId = remember(manga) { manga.associateBy { it.id } }
+            val leaving = remember { mutableStateListOf<LeavingFish>() }
+            LaunchedEffect(school) {
+                sendOffFinished(
+                    context = context,
+                    categoryId = category.id,
+                    finishedName = AnilistListStatus.COMPLETED.categoryName,
+                    school = school,
+                    byId = byId,
+                    leaving = leaving,
+                )
+            }
             LivingPond(
                 appTheme = appTheme,
                 school = school,
@@ -166,18 +178,34 @@ fun LibraryPond(
                 colorsOf = { fish -> rememberCoverColors(byId.getValue(fish.titleId).manga) },
                 newlyOut = MR.strings.pond_fish_new_chapters,
                 onOpen = onOpenManga,
+                leaving = leaving,
+                onLeft = { id -> leaving.removeAll { it.fish.titleId == id } },
             )
         } else {
             val swimmers by preferences.aquariumFish.collectAsState()
             val byId = remember(manga) { manga.associateBy { it.id } }
             val zone = remember { ZoneId.systemDefault() }
+            val finished = category.name.trim().equals(AnilistListStatus.COMPLETED.categoryName, ignoreCase = true)
+            // The finished titles shown are the ones read most recently, so a series just finished turns up first
+            val candidates = remember(manga, finished) {
+                val ordered = if (finished) {
+                    manga.sortedByDescending { it.lastRead?.epochSeconds ?: Long.MIN_VALUE }
+                } else {
+                    manga
+                }
+                ordered.map { it.id }
+            }
             PondAquarium(
                 appTheme = appTheme,
-                candidates = remember(manga) { manga.map { it.id } },
+                candidates = candidates,
+                recentFirst = finished,
                 memory = aquariumPicks,
                 memoryKey = category.id,
                 swimmers = swimmers,
-                fishOf = { id -> byId.getValue(id).toPondFish(moment, zone, customEggs) },
+                fishOf = { id ->
+                    val fish = byId.getValue(id).toPondFish(moment, zone, customEggs)
+                    if (finished) fish.asFinished(newest = id == candidates.firstOrNull()) else fish
+                },
                 colorsOf = { fish -> rememberCoverColors(byId.getValue(fish.titleId).manga) },
                 upsideDown = moment.isUpsideDownDay,
                 waterTint = waterTintFor(category.name),
@@ -312,13 +340,12 @@ private suspend fun loadStreak(context: Context): Int = withContext(Dispatchers.
     }.getOrDefault(0)
 }
 
-/** The tint of the water for a category, which is dim for the titles put aside and gold for the finished ones. */
+/** The tint of the water for a category, which is dim for the titles put aside. */
 internal fun waterTintFor(categoryName: String): Color? {
     return when (categoryName.trim().lowercase()) {
         AnilistListStatus.PAUSED.categoryName.lowercase(),
         AnilistListStatus.DROPPED.categoryName.lowercase(),
         -> Color.Black.copy(alpha = DIM_WATER)
-        AnilistListStatus.COMPLETED.categoryName.lowercase() -> KoiGold.copy(alpha = GOLD_WATER)
         else -> null
     }
 }
@@ -347,6 +374,8 @@ internal fun LivingPond(
     colorsOf: @Composable (PondFish) -> State<Pair<Color, Color>?>,
     newlyOut: StringResource,
     onOpen: (Long) -> Unit,
+    leaving: List<LeavingFish> = emptyList(),
+    onLeft: (Long) -> Unit = {},
 ) {
     val colors = MaterialTheme.colorScheme
     val context = LocalContext.current
@@ -551,6 +580,27 @@ internal fun LivingPond(
                         homes[fish.titleId] = movedHome(fish, index, amount, spot)
                     },
                     onDragEnd = ::saveHomes,
+                )
+            }
+        }
+        leaving.forEachIndexed { index, gone ->
+            key(gone.fish.titleId) {
+                val spot = spotOf(gone.fish)
+                val home = homes[gone.fish.titleId] ?: Offset(FAREWELL_HOME, FAREWELL_HOME)
+                FarewellFish(
+                    gone = gone,
+                    index = index,
+                    width = spot.width,
+                    left = sideMarginPx + home.x * spot.roomX,
+                    top = topPx + home.y * spot.roomY,
+                    fishWidthPx = spot.widthPx,
+                    pondWidthPx = widthPx,
+                    bobPx = with(density) { DRIFT_DISTANCE.toPx() },
+                    leavesRight = home.x >= FAREWELL_HOME,
+                    sparkle = sparkle,
+                    upsideDown = upsideDown,
+                    face = faces?.get(gone.fish.titleId.mod(faces.size)),
+                    onDone = { onLeft(gone.fish.titleId) },
                 )
             }
         }
@@ -852,7 +902,6 @@ private val FoodSize = 6.dp
 private val HeartSize = 12.dp
 private val HEART_RISE = 20.dp
 private const val DIM_WATER = 0.12f
-private const val GOLD_WATER = 0.18f
 private const val MAX_SAVED_HOMES = 300
 private const val DRIFT_MILLIS = 14_000
 private const val SLOW_DRIFT_MILLIS = 22_000
@@ -874,6 +923,7 @@ private const val MOUTH_REACH = 0.4f
 private const val HEART_MILLIS = 900
 private const val TICK_GAP_MILLIS = 250L
 private const val PHASE_STEP = 0.37f
+private const val FAREWELL_HOME = 0.5f
 private const val GHOST_RING_ALPHA = 0.7f
 private const val GHOST_RING_WIDTH = 3f
 private const val REST_REACH = 0.4f

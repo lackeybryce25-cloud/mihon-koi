@@ -339,7 +339,7 @@ What was built in Phase 5
 * Alongside it: ghost and horror fish are no longer see-through (a pale body, thin breathing rings, not the filled glow of a new chapter, and a wider float), and
   a caught up title gets a gold check before its name.
 
-### Phase 6: the farewell and the Completed aquarium (medium)
+### Phase 6: the farewell and the Completed aquarium (medium, built, not yet checked on a phone)
 
 Goal: finishing a series feels like something.
 * When a title leaves the Reading pond because it became Completed, its fish swims off past the edge, once, the next
@@ -355,6 +355,17 @@ Phone check: finish a series, return to the library, and see the farewell once. 
 Done when: it plays once per finished title and never replays when the pond is reopened.
 Risk: low to medium. The detection must not misfire when categories change for other reasons, such as an AniList
 sync moving many titles at once. A sync that moves several titles plays at most a short capped set of farewells.
+
+What was built in Phase 6
+* The Reading pond keeps what it showed last in memory for the run of the app. When it shows again and a fish is
+  gone, the app reads that title's categories, which is the only thing it does with the library. The fish says goodbye
+  only if the title is no longer in the Reading category and is now in Completed. A fish that is gone because of a
+  filter, a search, the pond's room or removal from the library is not in Completed and stays silent.
+* At most three fish say goodbye each time, and a title never says goodbye twice in a run. The farewell is a picture
+  only. It writes nothing to the library, the reader, a title's status or a sync, and it plays for manga, not anime.
+* The Completed water is no longer gold, in the library and the Anime tab. The aquarium shows the most recently read
+  finished titles first, rotating through them in that order. Finished fish get the gold check, a sparkle and, for the
+  newest, a crown, and are never shown as neglected. A title's own accessory and aura are kept.
 
 ### Phase 7: pond level, plants and decorations (medium)
 

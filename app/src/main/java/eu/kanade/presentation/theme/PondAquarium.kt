@@ -56,12 +56,14 @@ private val AquariumLanes = listOf(
  * The pond for a list of titles that aren't being read: some of them swim through as the fish they would be in the
  * living pond. A fish that swims off the edge comes back as another title of [candidates], and tapping one opens its
  * title. [memory] keeps the swimmers of each [memoryKey] while the screen is open, so swiping back finds the same ones.
+ * With [recentFirst], [candidates] are in the order to show them, which replaces the shuffle and the memory.
  * With no titles the plain koi swim instead.
  */
 @Composable
 internal fun PondAquarium(
     appTheme: AppTheme,
     candidates: List<Long>,
+    recentFirst: Boolean = false,
     memory: MutableMap<Long, List<Long>>,
     memoryKey: Long,
     swimmers: Int,
@@ -72,7 +74,9 @@ internal fun PondAquarium(
     onOpen: (Long) -> Unit,
 ) {
     val count = swimmers.coerceIn(1, AquariumLanes.size)
-    val picks = remember(memoryKey, candidates, count) {
+    val picks = remember(memoryKey, candidates, count, recentFirst) {
+        if (recentFirst) return@remember candidates.take(count).toMutableStateList()
+
         val inCategory = candidates.toHashSet()
         val kept = memory[memoryKey].orEmpty().filter { it in inCategory }.distinct().take(count)
         val added = candidates.filter { it !in kept }.shuffled().take(count - kept.size)
@@ -117,7 +121,8 @@ internal fun PondAquarium(
                         face = faces?.get(fish.titleId.mod(faces.size)),
                         glowTheme = appTheme == AppTheme.GLOW,
                         onLapped = {
-                            val next = candidates.filter { it !in picks }.randomOrNull()
+                            val unused = candidates.filter { it !in picks }
+                            val next = if (recentFirst) unused.firstOrNull() else unused.randomOrNull()
                             if (next != null && slot in picks.indices) {
                                 picks[slot] = next
                                 memory[memoryKey] = picks.toList()
