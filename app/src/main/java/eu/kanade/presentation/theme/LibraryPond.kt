@@ -72,6 +72,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.domain.nemo.POND_PELLET_CAP
+import eu.kanade.domain.nemo.PondDecoration
 import eu.kanade.domain.nemo.PondEgg
 import eu.kanade.domain.nemo.PondFish
 import eu.kanade.domain.nemo.PondMoment
@@ -146,6 +147,7 @@ fun LibraryPond(
     val aquariumPicks = remember { mutableMapOf<Long, List<Long>>() }
     val moment = rememberPondMoment(withStreak = !collapsed)
     val customEggs = rememberCustomEggs()
+    val decorations = rememberPondDecorations()
 
     PondShell(
         collapsed = collapsed,
@@ -179,6 +181,7 @@ fun LibraryPond(
                 onOpen = onOpenManga,
                 leaving = leaving,
                 onLeft = { id -> leaving.removeAll { it.fish.titleId == id } },
+                decorations = decorations,
             )
         } else {
             val swimmers by preferences.aquariumFish.collectAsState()
@@ -208,6 +211,7 @@ fun LibraryPond(
                 colorsOf = { fish -> rememberCoverColors(byId.getValue(fish.titleId).manga) },
                 upsideDown = moment.isUpsideDownDay,
                 waterTint = waterTintFor(category.name),
+                decorations = decorations,
                 onOpen = onOpenManga,
             )
         }
@@ -375,6 +379,7 @@ internal fun LivingPond(
     onOpen: (Long) -> Unit,
     leaving: List<LeavingFish> = emptyList(),
     onLeft: (Long) -> Unit = {},
+    decorations: List<PondDecoration> = emptyList(),
 ) {
     val colors = MaterialTheme.colorScheme
     val context = LocalContext.current
@@ -525,6 +530,7 @@ internal fun LivingPond(
                 .pointerInput(school, widthPx, heightPx) { detectTapGestures { tap -> feed(tap) } },
         )
         BubbleField(modifier = Modifier.fillMaxSize())
+        PondDecorations(decorations, LIVING_POND_DECORATION_SHARE, Modifier.fillMaxSize())
         food.forEach { pellet ->
             key(pellet.id) {
                 FoodPellet(pellet, floor = heightPx, color = colors.primary, onEaten = { food.remove(pellet) })

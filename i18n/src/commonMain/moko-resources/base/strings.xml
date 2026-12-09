@@ -1224,6 +1224,25 @@
     <string name="pref_nemo_pond_nods">Pond nods</string>
     <string name="pref_nemo_pond_nods_summary">See the item and glow each title gets on a sample fish</string>
     <string name="pond_nods_title">Pond nods</string>
+    <string name="pref_nemo_pond_decorations">Pond decorations</string>
+    <string name="pref_nemo_pond_decorations_summary">Show what your pond level has unlocked. The level keeps counting while this is off</string>
+    <string name="pref_nemo_pond_decorations_choose">Choose decorations</string>
+    <string name="pref_nemo_pond_decorations_choose_summary">See your pond level and pick which unlocked decorations show</string>
+    <string name="pond_decorations_title">Pond decorations</string>
+    <string name="pond_decorations_cap">The pond shows up to %1$d decorations at once, the newest first</string>
+    <string name="pond_level">Pond level %1$d</string>
+    <string name="pond_level_progress">Chapters read: %1$s. Level %2$d at %3$s chapters</string>
+    <string name="pond_level_top">Chapters read: %1$s. This is the top level</string>
+    <string name="pond_level_up">Your pond reached level %1$d</string>
+    <string name="pond_decoration_unlocks_at">Unlocks at level %1$d</string>
+    <string name="pond_decoration_unlocked_at">Unlocked at level %1$d</string>
+    <string name="pond_decoration_pebbles">Pebbles</string>
+    <string name="pond_decoration_seaweed">Seaweed</string>
+    <string name="pond_decoration_lily_pad">Lily pad</string>
+    <string name="pond_decoration_rock_arch">Rock arch</string>
+    <string name="pond_decoration_coral">Coral</string>
+    <string name="pond_decoration_lantern">Stone lantern</string>
+    <string name="pond_decoration_sunken_ship">Sunken ship</string>
     <string name="pref_nemo_pond_eggs_summary">Pairs like \"berserk = flames, frieren = halo\". Names: %s. Write none to clear them</string>
     <string name="pref_category_pond">Library pond</string>
     <string name="pond_collapse">Hide the pond</string>

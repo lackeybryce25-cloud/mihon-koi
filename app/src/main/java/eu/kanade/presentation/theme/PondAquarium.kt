@@ -7,6 +7,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.BoxWithConstraintsScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -27,6 +28,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import eu.kanade.domain.nemo.PondDecoration
 import eu.kanade.domain.nemo.PondFish
 import eu.kanade.domain.nemo.pondSwimFor
 import eu.kanade.domain.ui.model.AppTheme
@@ -71,6 +73,7 @@ internal fun PondAquarium(
     colorsOf: @Composable (PondFish) -> State<Pair<Color, Color>?>,
     upsideDown: Boolean,
     waterTint: Color?,
+    decorations: List<PondDecoration>,
     onOpen: (Long) -> Unit,
 ) {
     val count = swimmers.coerceIn(1, AquariumLanes.size)
@@ -107,6 +110,7 @@ internal fun PondAquarium(
         waterTint = waterTint,
         appTheme = appTheme,
         swimmers = {
+            PondDecorations(decorations, AQUARIUM_DECORATION_SHARE, Modifier.fillMaxSize())
             picks.forEachIndexed { slot, id ->
                 key(slot) {
                     val fish = remember(id, fishOf) { fishOf(id) }

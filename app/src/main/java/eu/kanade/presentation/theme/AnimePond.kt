@@ -45,6 +45,7 @@ fun AnimePond(
     val moment = rememberPondMoment(withStreak = !collapsed)
     val customEggs = rememberCustomEggs()
     val byId = remember(entries) { entries.associateBy { it.libraryId } }
+    val decorations = rememberPondDecorations()
 
     PondShell(
         collapsed = collapsed,
@@ -62,6 +63,7 @@ fun AnimePond(
                 colorsOf = { fish -> rememberCoverColors(byId.getValue(fish.titleId)) },
                 newlyOut = MR.strings.pond_fish_new_episodes,
                 onOpen = onOpen,
+                decorations = decorations,
             )
         } else {
             val swimmers by preferences.aquariumFish.collectAsState()
@@ -75,6 +77,7 @@ fun AnimePond(
                 colorsOf = { fish -> rememberCoverColors(byId.getValue(fish.titleId)) },
                 upsideDown = moment.isUpsideDownDay,
                 waterTint = waterTintFor(AnilistListStatus.fromTrackStatus(status)?.categoryName.orEmpty()),
+                decorations = decorations,
                 onOpen = onOpen,
             )
         }
