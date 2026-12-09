@@ -331,11 +331,12 @@ Done when: all stages look right on at least three real libraries.
 Risk: low. Everything is worked out from last read time and progress.
 
 What was built in Phase 5
-* A title read more than 90 days ago rests at the bottom of the pond, moving about a seventh as far, and wears the
-  sleep cap in place of its own accessory until it is read again. A title never read does not rest.
+* A title read more than 90 days ago looks neglected: its fish turns grey, drifts about 40 percent as far and wears a
+  rain cloud in place of its own accessory until it is read again. It keeps its place, so fish can still be arranged
+  anywhere. A title never read is not neglected.
 * Anime has no last watched time, so it never rests. There is no pinning, so the pond just keeps its 15 most recently
   read titles and a resting one shows only when fewer than 15 are active.
-* Alongside it: ghost and horror fish are no longer see-through (a pale body, a breathing halo and a wider float), and
+* Alongside it: ghost and horror fish are no longer see-through (a pale body, thin breathing rings, not the filled glow of a new chapter, and a wider float), and
   a caught up title gets a gold check before its name.
 
 ### Phase 6: the farewell and the Completed aquarium (medium)

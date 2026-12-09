@@ -57,7 +57,7 @@ class PondFishTest {
         fish.getValue(2).resting shouldBe false
         fish.getValue(3).resting shouldBe false
         fish.getValue(4).resting shouldBe false
-        fish.getValue(1).egg.accessory shouldBe PondAccessory.SLEEP_CAP
+        fish.getValue(1).egg.accessory shouldBe PondAccessory.RAIN_CLOUD
     }
 
     @Test

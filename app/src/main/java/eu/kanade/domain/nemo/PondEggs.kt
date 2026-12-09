@@ -25,6 +25,7 @@ enum class PondAccessory {
     PARTY_HAT,
     SANTA_HAT,
     SLEEP_CAP,
+    RAIN_CLOUD,
     CROSSED_SWORDS,
     SHACKLE,
     LAUREL,

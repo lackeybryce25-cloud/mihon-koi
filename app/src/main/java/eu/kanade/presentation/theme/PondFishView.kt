@@ -60,7 +60,9 @@ internal fun PondFishWithTitle(
     val colors = MaterialTheme.colorScheme
     val layout = remember(fish.spec, fish.stage) { PondFishLayout(fish.spec, fish.stage) }
     // A ghost is paled rather than made see-through, so dark covers stay easy to find in the water
-    val shown = if (fish.egg.ghost) lerp(body, Color.White, GHOST_PALE) else body
+    val paled = if (fish.egg.ghost) lerp(body, Color.White, GHOST_PALE) else body
+    // A neglected fish loses its colour, which is easy to see without moving it from where it was put
+    val shown = if (fish.resting) lerp(paled, NeglectGrey, NEGLECT_GREY) else paled
 
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
@@ -122,4 +124,6 @@ private val LABEL_HEIGHT = 14.dp
 private const val FISH_ASPECT = 80f / 120f
 private const val LIVING_FACE_RATIO = 0.4f
 private const val GHOST_PALE = 0.35f
+private const val NEGLECT_GREY = 0.6f
+private val NeglectGrey = Color(0xFF8A9099)
 private val CaughtUpGold = Color(0xFFF4C430)

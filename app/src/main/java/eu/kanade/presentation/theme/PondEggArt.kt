@@ -186,6 +186,15 @@ private fun DrawScope.accessory(accessory: PondAccessory, bodyColor: Color) {
             translate(56f, -8f) { drawPath(SleepZLarge, Navy, style = Stroke(width = 1.2f)) }
             translate(64f, -16f) { drawPath(SleepZSmall, Navy, style = Stroke(width = 1.2f)) }
         }
+        PondAccessory.RAIN_CLOUD -> {
+            drawCircle(StormCloud, radius = 5f, center = Offset(23f, 8f))
+            drawCircle(StormCloud, radius = 6.5f, center = Offset(31f, 5f))
+            drawCircle(StormCloud, radius = 5f, center = Offset(38f, 9f))
+            drawRect(StormCloud, topLeft = Offset(23f, 8f), size = Size(15f, 6f))
+            drawLine(Sky, Offset(25f, 17f), Offset(24f, 22f), strokeWidth = 1.2f, cap = StrokeCap.Round)
+            drawLine(Sky, Offset(31f, 18f), Offset(30f, 23f), strokeWidth = 1.2f, cap = StrokeCap.Round)
+            drawLine(Sky, Offset(37f, 17f), Offset(36f, 22f), strokeWidth = 1.2f, cap = StrokeCap.Round)
+        }
         PondAccessory.CROSSED_SWORDS -> {
             drawLine(Silver, Offset(21f, -4f), Offset(39f, 14f), strokeWidth = 2.4f, cap = StrokeCap.Round)
             drawLine(Silver, Offset(39f, -4f), Offset(21f, 14f), strokeWidth = 2.4f, cap = StrokeCap.Round)
@@ -516,6 +525,7 @@ private val Cloud = Color(0xFFDADADA)
 private val Purple = Color(0xFF4B2C6F)
 private val Violet = Color(0xFF8E44FF)
 private val Sky = Color(0xFF3FA7F5)
+private val StormCloud = Color(0xFF7C8594)
 private val Flame = Color(0xFFFF7A1A)
 private val StarYellow = Color(0xFFFFE066)
 private val MoonLight = Color(0xFFFFE9A8)

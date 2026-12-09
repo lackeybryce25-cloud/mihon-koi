@@ -22,7 +22,7 @@ data class PondFish(
     val spec: PondSpec,
     val stage: PondStage,
     val egg: PondEgg,
-    /** Whether the title has gone unread for so long that its fish rests low and still. */
+    /** Whether the title has gone unread for so long that its fish looks neglected, grey and under a rain cloud. */
     val resting: Boolean = false,
 )
 
@@ -66,8 +66,8 @@ fun LibraryManga.toPondFish(moment: PondMoment, zone: ZoneId, customEggs: List<P
         caughtUp = total > 0 && unreadCount == 0L,
         spec = pondSpecFor(id),
         stage = pondStageFor(readCount, total),
-        // A resting fish wears the sleep cap in place of its title's accessory until it wakes
-        egg = if (resting) egg.copy(accessory = PondAccessory.SLEEP_CAP) else egg,
+        // A neglected fish sits under a rain cloud in place of its title's accessory until it is read again
+        egg = if (resting) egg.copy(accessory = PondAccessory.RAIN_CLOUD) else egg,
         resting = resting,
     )
 }
