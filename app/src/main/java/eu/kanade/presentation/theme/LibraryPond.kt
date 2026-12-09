@@ -79,10 +79,10 @@ import eu.kanade.domain.nemo.PondMoment
 import eu.kanade.domain.nemo.PondSchool
 import eu.kanade.domain.nemo.PondSwim
 import eu.kanade.domain.nemo.PondTempo
+import eu.kanade.domain.nemo.asFinished
 import eu.kanade.domain.nemo.claimPellets
 import eu.kanade.domain.nemo.fishForFood
 import eu.kanade.domain.nemo.foodHeightAt
-import eu.kanade.domain.nemo.asFinished
 import eu.kanade.domain.nemo.isLivingPondCategory
 import eu.kanade.domain.nemo.isUpsideDownDay
 import eu.kanade.domain.nemo.parseCustomEggs
