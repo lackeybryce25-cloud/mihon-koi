@@ -316,7 +316,7 @@ What was built in Phase 4
 * It counts the history rows stamped since midnight with a small query, because the history list keeps only the
   latest chapter of each title and would pay one pellet however many chapters of a title you read.
 
-### Phase 5: rest and the life of a title (small)
+### Phase 5: rest and the life of a title (small, built, not yet checked on a phone)
 
 Goal: the pond shows where each title is in its life, using only data the app already has. Nothing new is saved.
 * Hibernation: a fish whose title has not been read for a long time (draft: 90 days) rests low in the water, dimmer and
@@ -329,6 +329,14 @@ Tests: CI tests for the stage rules (boundaries, a title with no reading, a titl
 Phone check: a long untouched title rests, and wakes after you read it. Stages change at the expected progress.
 Done when: all stages look right on at least three real libraries.
 Risk: low. Everything is worked out from last read time and progress.
+
+What was built in Phase 5
+* A title read more than 90 days ago rests at the bottom of the pond, moving about a seventh as far, and wears the
+  sleep cap in place of its own accessory until it is read again. A title never read does not rest.
+* Anime has no last watched time, so it never rests. There is no pinning, so the pond just keeps its 15 most recently
+  read titles and a resting one shows only when fewer than 15 are active.
+* Alongside it: ghost and horror fish are no longer see-through (a pale body, a breathing halo and a wider float), and
+  a caught up title gets a gold check before its name.
 
 ### Phase 6: the farewell and the Completed aquarium (medium)
 

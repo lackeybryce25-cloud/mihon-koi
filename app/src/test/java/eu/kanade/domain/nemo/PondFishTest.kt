@@ -45,6 +45,22 @@ class PondFishTest {
     }
 
     @Test
+    fun `rests only after more than ninety days unread`() {
+        val fish = listOf(
+            title(1, lastRead = "2026-03-11T10:00:00Z"),
+            title(2, lastRead = "2026-03-12T10:00:00Z"),
+            title(3, lastRead = "2026-06-01T10:00:00Z"),
+            title(4, lastRead = null),
+        ).school().fish.associateBy { it.titleId }
+
+        fish.getValue(1).resting shouldBe true
+        fish.getValue(2).resting shouldBe false
+        fish.getValue(3).resting shouldBe false
+        fish.getValue(4).resting shouldBe false
+        fish.getValue(1).egg.accessory shouldBe PondAccessory.SLEEP_CAP
+    }
+
+    @Test
     fun `sizes a fish by how far through the title is`() {
         val fish = listOf(title(1, read = 5, total = 10), title(2, read = 0, total = 0)).school().fish
 

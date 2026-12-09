@@ -504,14 +504,19 @@ internal fun LivingPond(
         school.fish.forEachIndexed { index, fish ->
             key(fish.titleId) {
                 val spot = spotOf(fish)
-                val swim = remember(fish.titleId) { pondSwimFor(fish.titleId) }
+                val swim = remember(fish.titleId, fish.resting, fish.egg.ghost) {
+                    pondSwimFor(fish.titleId).forState(resting = fish.resting, ghost = fish.egg.ghost)
+                }
                 LivingFish(
                     fish = fish,
                     colorsOf = colorsOf,
                     newlyOut = newlyOut,
                     index = index,
                     width = spot.width,
-                    home = { homes[fish.titleId] ?: defaultHome(index) },
+                    home = {
+                        val spot = homes[fish.titleId] ?: defaultHome(index)
+                        if (fish.resting) Offset(spot.x, maxOf(spot.y, REST_DEPTH)) else spot
+                    },
                     swim = swim,
                     fishWidthPx = spot.widthPx,
                     fishHeightPx = spot.heightPx,
@@ -671,10 +676,15 @@ private fun LivingFish(
         movingRight = { facingFood ?: (cos((drift.value + phase) * 2f * PI.toFloat()) > 0f) },
         upsideDown = upsideDown,
         glow = when {
-            fish.hasNewChapters -> Modifier.pulsingGlow(colors.tertiary) { glow.value }
-            glowTheme -> Modifier.glowBehind(colors.primary)
+            fish.egg.ghost -> Modifier.pulsingGlow(GhostHalo) { glow.value }
             else -> Modifier
-        },
+        }.then(
+            when {
+                fish.hasNewChapters -> Modifier.pulsingGlow(colors.tertiary) { glow.value }
+                glowTheme -> Modifier.glowBehind(colors.primary)
+                else -> Modifier
+            },
+        ),
         modifier = Modifier
             .offset {
                 val spot = home()
@@ -717,6 +727,13 @@ private fun LivingFish(
                 }
             },
     )
+}
+
+/** A resting fish barely moves, and a ghost floats a little higher and lower than the others. */
+private fun PondSwim.forState(resting: Boolean, ghost: Boolean): PondSwim = when {
+    resting -> copy(reachX = reachX * REST_REACH, reachY = reachY * REST_REACH)
+    ghost -> copy(reachY = reachY * GHOST_FLOAT)
+    else -> this
 }
 
 /** A soft light behind a fish, as strong as [strength] says, which is only read while drawing. */
@@ -851,6 +868,10 @@ private const val MOUTH_REACH = 0.4f
 private const val HEART_MILLIS = 900
 private const val TICK_GAP_MILLIS = 250L
 private const val PHASE_STEP = 0.37f
+private const val REST_DEPTH = 0.85f
+private const val REST_REACH = 0.15f
+private const val GHOST_FLOAT = 1.8f
+private val GhostHalo = Color(0xFFCFE8FF)
 private const val GOLDEN_STEP = 0.618f
 private const val HOME_START = 0.05f
 private const val HOME_ROWS = 3

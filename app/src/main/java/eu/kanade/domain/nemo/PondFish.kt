@@ -7,6 +7,7 @@ import tachiyomi.domain.library.model.LibraryManga
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.temporal.ChronoUnit
 
 /** A title as a fish in a pond. */
 data class PondFish(
@@ -21,6 +22,8 @@ data class PondFish(
     val spec: PondSpec,
     val stage: PondStage,
     val egg: PondEgg,
+    /** Whether the title has gone unread for so long that its fish rests low and still. */
+    val resting: Boolean = false,
 )
 
 /** The fish of the living pond and how many titles had no room in it. */
@@ -44,6 +47,15 @@ fun LibraryManga.toPondFish(moment: PondMoment, zone: ZoneId, customEggs: List<P
     val total = totalChapters
     val newestUpload = latestUpload
     val lastReadAt = lastRead
+    val resting = isPondFishResting(lastReadAt?.let { localDate(it.epochSeconds, zone) }, moment.today)
+    val egg = pondEggFor(
+        title = manga.title,
+        genres = manga.genre.orEmpty(),
+        readCount = readCount,
+        addedOn = manga.favoriteAt?.let { localDate(it.epochSeconds, zone) },
+        moment = moment,
+        customEggs = customEggs,
+    )
     return PondFish(
         titleId = id,
         title = manga.title,
@@ -54,16 +66,19 @@ fun LibraryManga.toPondFish(moment: PondMoment, zone: ZoneId, customEggs: List<P
         caughtUp = total > 0 && unreadCount == 0L,
         spec = pondSpecFor(id),
         stage = pondStageFor(readCount, total),
-        egg = pondEggFor(
-            title = manga.title,
-            genres = manga.genre.orEmpty(),
-            readCount = readCount,
-            addedOn = manga.favoriteAt?.let { localDate(it.epochSeconds, zone) },
-            moment = moment,
-            customEggs = customEggs,
-        ),
+        // A resting fish wears the sleep cap in place of its title's accessory until it wakes
+        egg = if (resting) egg.copy(accessory = PondAccessory.SLEEP_CAP) else egg,
+        resting = resting,
     )
 }
+
+/** Whether a title last read on [lastReadOn] has gone unread for longer than the pond waits before it rests. */
+fun isPondFishResting(lastReadOn: LocalDate?, today: LocalDate): Boolean {
+    if (lastReadOn == null) return false
+    return ChronoUnit.DAYS.between(lastReadOn, today) > REST_AFTER_DAYS
+}
+
+private const val REST_AFTER_DAYS = 90L
 
 /**
  * The shows with an episode airing soonest first, then the ones started most recently, as many as the pond has room
