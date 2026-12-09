@@ -34,6 +34,18 @@ class NemoPreferences(
     /** Whether the library pond is folded away to a thin strip. */
     val livingPondCollapsed: Preference<Boolean> = preferenceStore.getBoolean("pref_nemo_living_pond_collapsed", false)
 
+    /** Whether the pond draws the decorations its level has unlocked. The level keeps counting while this is off. */
+    val pondDecorations: Preference<Boolean> = preferenceStore.getBoolean("pref_nemo_pond_decorations", true)
+
+    /** The decorations the user unticked in the gallery, by [PondDecoration] name. */
+    val hiddenPondDecorations: Preference<Set<String>> = preferenceStore.getStringSet(
+        "pref_nemo_hidden_pond_decorations",
+        emptySet(),
+    )
+
+    /** The highest pond level reached, so the level never drops when titles are removed. Not in backups. */
+    val pondLevel: Preference<Int> = preferenceStore.getInt(Preference.appStateKey("pref_nemo_pond_level"), 0)
+
     /** How many fish swim through the aquarium of a category that isn't being read. */
     val aquariumFish: Preference<Int> = preferenceStore.getInt("pref_nemo_aquarium_fish", 3)
 
