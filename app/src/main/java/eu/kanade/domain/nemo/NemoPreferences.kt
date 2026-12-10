@@ -37,6 +37,12 @@ class NemoPreferences(
     /** Whether the pond draws the decorations its level has unlocked. The level keeps counting while this is off. */
     val pondDecorations: Preference<Boolean> = preferenceStore.getBoolean("pref_nemo_pond_decorations", true)
 
+    /** How many of the unlocked decorations the pond draws, from one of each to clusters. */
+    val pondDecorationDensity: Preference<PondDecorationDensity> = preferenceStore.getEnum(
+        "pref_nemo_pond_decoration_density",
+        PondDecorationDensity.NORMAL,
+    )
+
     /** The decorations the user unticked in the gallery, by [PondDecoration] name. */
     val hiddenPondDecorations: Preference<Set<String>> = preferenceStore.getStringSet(
         "pref_nemo_hidden_pond_decorations",

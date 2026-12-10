@@ -405,6 +405,10 @@ What was built in Phase 7
 * A Pond decorations switch turns them off while the level keeps counting, and a gallery lists the seven with a tick
   for each unlocked one. A short toast says when a new level is reached, but not the first time the level is saved.
 * The level up effect is the toast only, not an animation on the pond.
+* A wide pond is drawn in stretches of about 360dp, up to four, each with the same decorations and every second one
+  mirrored. Decorations grow up to 1.2 times between 360dp and 720dp wide. Decoration density chooses Light (one of
+  each across the whole pond), Normal (one of each per stretch, the default, identical to Light on a phone) or Lush
+  (smaller copies beside the pebbles, seaweed, lily pad, coral and lantern). Slots are fixed, so nothing moves.
 
 ### Phase 8: visitors (medium)
 

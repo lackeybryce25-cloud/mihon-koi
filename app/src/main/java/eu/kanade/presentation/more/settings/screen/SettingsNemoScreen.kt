@@ -8,6 +8,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import dev.icerock.moko.resources.StringResource
+import eu.kanade.domain.nemo.PondDecorationDensity
 import eu.kanade.domain.nemo.PondEggNames
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.theme.AQUARIUM_MAX_FISH
@@ -117,6 +119,12 @@ data object SettingsNemoScreen : SearchableSettings {
                         subtitle = stringResource(MR.strings.pref_nemo_pond_decorations_summary),
                         visible = livingPond,
                     ),
+                    Preference.PreferenceItem.ListPreference(
+                        preference = nemoPreferences.pondDecorationDensity,
+                        entries = PondDecorationDensity.entries.associateWith { stringResource(it.titleRes()) },
+                        title = stringResource(MR.strings.pref_nemo_pond_decoration_density),
+                        visible = livingPond && pondDecorations,
+                    ),
                     Preference.PreferenceItem.TextPreference(
                         title = stringResource(MR.strings.pref_nemo_pond_decorations_choose),
                         subtitle = stringResource(MR.strings.pref_nemo_pond_decorations_choose_summary),
@@ -217,6 +225,12 @@ data object SettingsNemoScreen : SearchableSettings {
     }
 
     private const val NO_SOURCE = -1L
+
+    private fun PondDecorationDensity.titleRes(): StringResource = when (this) {
+        PondDecorationDensity.LIGHT -> MR.strings.pond_density_light
+        PondDecorationDensity.NORMAL -> MR.strings.pond_density_normal
+        PondDecorationDensity.LUSH -> MR.strings.pond_density_lush
+    }
 
     /** Only the app settings, which hold the fork's own choices, and never the private ones like sign-ins. */
     private val settingsBackup = BackupOptions(

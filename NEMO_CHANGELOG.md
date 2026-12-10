@@ -68,6 +68,7 @@ Changes made in this fork on top of Mihon. Upstream changes are in [CHANGELOG.md
 - The app now tells you when a new version is ready and installs it over the old one, keeping your library, so you no longer need to uninstall first. The first update after this one still needs a fresh install, so make a backup before it
 - Fish in the living pond carry a small nod to some titles, such as a skull helm, a hard hat, a laurel wreath, a gas mask, a notebook or a ring of blades, with floating ash, spores or signal rings around them. Titles like MAD, VERSUS, Centuria, Plinivs, Berserk, Dorohedoro and Chainsaw Man have one, and you can still set your own
 - Your pond now has a level that grows with the chapters you have read, from 1 to 15, and the water fills with decorations as it rises: pebbles, seaweed, a lily pad, a rock arch, coral, a stone lantern and finally a sunken ship. They sit behind the fish in every pond, never block a tap, and a toast tells you when a new level is reached. The level never drops, even if you remove titles. Turn them off with Pond decorations, or pick which unlocked ones show under Choose decorations (Settings, Nemo, Library pond)
+- Pond decorations now fill a wide pond, such as on a tablet: they repeat across the width and grow a little, and a new Decoration density setting chooses Light (one of each), Normal (the default) or Lush (clusters of each) (Settings, Nemo, Library pond)
 
 ### Changed
 - App renamed to Mihon Koi with a new clownfish logo. Your downloads, backups and saved pages stay in the same folder.

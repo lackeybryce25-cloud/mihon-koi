@@ -26,7 +26,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import eu.kanade.domain.nemo.PondDecoration
+import eu.kanade.domain.nemo.PondDecorationDensity
 import eu.kanade.domain.nemo.PondMaxLevel
+import eu.kanade.domain.nemo.decorationBandsFor
+import eu.kanade.domain.nemo.decorationScaleFor
+import eu.kanade.domain.nemo.decorationSpots
 import eu.kanade.domain.nemo.decorationsToDraw
 import eu.kanade.domain.nemo.pondLevelToShow
 import eu.kanade.tachiyomi.util.system.toast
@@ -40,24 +44,33 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.util.collectAsState
 
+/** The decorations to draw and how many of them, as the pond shows them now. */
+internal data class ShownDecorations(val decorations: List<PondDecoration>, val amount: PondDecorationDensity) {
+    companion object {
+        val None = ShownDecorations(emptyList(), PondDecorationDensity.NORMAL)
+    }
+}
+
 /**
  * The decorations of the pond, drawn behind its fish. They have no tap handling, so the water under them still feeds.
- * [heightShare] is how much of the pond's height the tallest decoration may take.
+ * [heightShare] is how much of the pond's height the tallest decoration may take. A wide pond gets the decorations
+ * again for every stretch of about a phone's width, and a little larger.
  */
 @Composable
 internal fun PondDecorations(
-    decorations: List<PondDecoration>,
+    shown: ShownDecorations,
     heightShare: Float,
     modifier: Modifier = Modifier,
 ) {
-    if (decorations.isEmpty()) return
+    if (shown.decorations.isEmpty()) return
 
     Canvas(modifier = modifier) {
-        val unit = size.height * heightShare / TALLEST_UNITS
-        decorations.forEach { decoration ->
-            val resting = if (decoration == PondDecoration.LILY_PAD) SURFACE_LINE else FLOOR_LINE
-            val anchor = Offset(size.width * decoration.slot, size.height * resting)
-            drawDecoration(decoration, anchor, unit)
+        val widthDp = size.width / density
+        val unit = size.height * heightShare / TALLEST_UNITS * decorationScaleFor(widthDp)
+        decorationSpots(shown.decorations, shown.amount, decorationBandsFor(widthDp)).forEach { spot ->
+            val resting = if (spot.decoration == PondDecoration.LILY_PAD) SURFACE_LINE else FLOOR_LINE
+            val anchor = Offset(size.width * spot.x, size.height * resting)
+            drawDecoration(spot.decoration, anchor, unit * spot.size)
         }
     }
 }
@@ -297,14 +310,17 @@ private fun DrawScope.sunkenShip() {
 
 /** The decorations to draw now, which is none with the switch off, and the same in every pond. */
 @Composable
-internal fun rememberPondDecorations(): List<PondDecoration> {
+internal fun rememberPondDecorations(): ShownDecorations {
     val context = LocalContext.current
     val preferences = remember { context.appGraph.nemoPreferences }
-    val shown by preferences.pondDecorations.collectAsState()
+    val switchedOn by preferences.pondDecorations.collectAsState()
     val hidden by preferences.hiddenPondDecorations.collectAsState()
-    val level = rememberPondLevel(announce = shown)
+    val amount by preferences.pondDecorationDensity.collectAsState()
+    val level = rememberPondLevel(announce = switchedOn)
 
-    return remember(level, shown, hidden) { if (shown) decorationsToDraw(level, hidden) else emptyList() }
+    return remember(level, switchedOn, hidden, amount) {
+        ShownDecorations(if (switchedOn) decorationsToDraw(level, hidden) else emptyList(), amount)
+    }
 }
 
 /**

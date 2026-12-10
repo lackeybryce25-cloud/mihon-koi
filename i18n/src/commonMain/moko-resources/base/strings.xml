@@ -1226,6 +1226,10 @@
     <string name="pond_nods_title">Pond nods</string>
     <string name="pref_nemo_pond_decorations">Pond decorations</string>
     <string name="pref_nemo_pond_decorations_summary">Show what your pond level has unlocked. The level keeps counting while this is off</string>
+    <string name="pref_nemo_pond_decoration_density">Decoration density</string>
+    <string name="pond_density_light">Light, one of each</string>
+    <string name="pond_density_normal">Normal, repeated across a wide pond</string>
+    <string name="pond_density_lush">Lush, clusters of each</string>
     <string name="pref_nemo_pond_decorations_choose">Choose decorations</string>
     <string name="pref_nemo_pond_decorations_choose_summary">See your pond level and pick which unlocked decorations show</string>
     <string name="pond_decorations_title">Pond decorations</string>

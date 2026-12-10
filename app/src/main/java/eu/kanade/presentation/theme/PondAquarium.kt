@@ -28,7 +28,6 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import eu.kanade.domain.nemo.PondDecoration
 import eu.kanade.domain.nemo.PondFish
 import eu.kanade.domain.nemo.pondSwimFor
 import eu.kanade.domain.ui.model.AppTheme
@@ -73,7 +72,7 @@ internal fun PondAquarium(
     colorsOf: @Composable (PondFish) -> State<Pair<Color, Color>?>,
     upsideDown: Boolean,
     waterTint: Color?,
-    decorations: List<PondDecoration>,
+    decorations: ShownDecorations,
     onOpen: (Long) -> Unit,
 ) {
     val count = swimmers.coerceIn(1, AquariumLanes.size)

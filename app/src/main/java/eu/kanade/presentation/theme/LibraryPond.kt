@@ -72,7 +72,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.domain.nemo.POND_PELLET_CAP
-import eu.kanade.domain.nemo.PondDecoration
 import eu.kanade.domain.nemo.PondEgg
 import eu.kanade.domain.nemo.PondFish
 import eu.kanade.domain.nemo.PondMoment
@@ -379,7 +378,7 @@ internal fun LivingPond(
     onOpen: (Long) -> Unit,
     leaving: List<LeavingFish> = emptyList(),
     onLeft: (Long) -> Unit = {},
-    decorations: List<PondDecoration> = emptyList(),
+    decorations: ShownDecorations = ShownDecorations.None,
 ) {
     val colors = MaterialTheme.colorScheme
     val context = LocalContext.current
