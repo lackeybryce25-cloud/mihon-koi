@@ -334,8 +334,8 @@ class MangaViewModel(
                 fetchAllFromSource(
                     manga = manga,
                     manualFetch = false,
-                    fetchDetails = needRefreshInfo,
-                    fetchChapters = needRefreshChapter,
+                    updateDetails = needRefreshInfo,
+                    updateChapters = needRefreshChapter,
                 )
                 isRefreshingData.value = false
             }
@@ -352,8 +352,8 @@ class MangaViewModel(
             fetchAllFromSource(
                 manga = getMangaAndChapters.awaitManga(mangaId),
                 manualFetch = manualFetch,
-                fetchDetails = true,
-                fetchChapters = true,
+                updateDetails = true,
+                updateChapters = true,
             )
             isRefreshingData.value = false
         }
@@ -362,15 +362,15 @@ class MangaViewModel(
     private suspend fun fetchAllFromSource(
         manga: Manga,
         manualFetch: Boolean,
-        fetchDetails: Boolean,
-        fetchChapters: Boolean,
+        updateDetails: Boolean,
+        updateChapters: Boolean,
     ) {
         try {
             val update = updateMangaFromRemote(
                 source = sourceManager.getOrStub(manga.source),
                 manga = manga,
-                fetchDetails = fetchDetails,
-                fetchChapters = fetchChapters,
+                updateDetails = updateDetails,
+                updateChapters = updateChapters,
                 manualFetch = manualFetch,
             )
                 .getOrThrow()
