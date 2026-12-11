@@ -1117,7 +1117,7 @@ class MangaViewModel(
                     fetchChapters = false,
                 )
                 val sourceTitle = try {
-                    details.manga.title
+                    details.manga().title
                 } catch (_: UninitializedPropertyAccessException) {
                     ""
                 }
