@@ -2,6 +2,7 @@ package tachiyomi.domain.manga.repository
 
 import kotlinx.coroutines.flow.Flow
 import tachiyomi.domain.library.model.LibraryManga
+import tachiyomi.domain.manga.model.FallbackSource
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.MangaRemoteUpdate
 import tachiyomi.domain.manga.model.MangaStatus
@@ -49,6 +50,13 @@ interface MangaRepository {
     fun getExcludedScanlatorsAsFlow(mangaId: Long): Flow<Set<String>>
 
     suspend fun setExcludedScanlators(mangaId: Long, excludedScanlators: Set<String>)
+
+    suspend fun getFallbackSource(mangaId: Long): FallbackSource?
+
+    fun getFallbackSourceAsFlow(mangaId: Long): Flow<FallbackSource?>
+
+    /** Links [mangaId] to [fallbackSource], or removes its link when it's null. */
+    suspend fun setFallbackSource(mangaId: Long, fallbackSource: FallbackSource?)
 
     suspend fun update(update: MangaUpdate): Boolean
 

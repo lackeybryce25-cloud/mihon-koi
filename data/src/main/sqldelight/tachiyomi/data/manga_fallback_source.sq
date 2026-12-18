@@ -1,0 +1,25 @@
+CREATE TABLE manga_fallback_source(
+    manga_id INTEGER NOT NULL PRIMARY KEY,
+    source_id INTEGER NOT NULL,
+    url TEXT NOT NULL,
+    title TEXT NOT NULL,
+    FOREIGN KEY(manga_id) REFERENCES manga (id)
+    ON DELETE CASCADE
+);
+
+getByMangaId:
+SELECT source_id, url, title
+FROM manga_fallback_source
+WHERE manga_id = :mangaId;
+
+upsert:
+INSERT INTO manga_fallback_source(manga_id, source_id, url, title)
+VALUES (:mangaId, :sourceId, :url, :title)
+ON CONFLICT(manga_id) DO UPDATE SET
+    source_id = excluded.source_id,
+    url = excluded.url,
+    title = excluded.title;
+
+delete:
+DELETE FROM manga_fallback_source
+WHERE manga_id = :mangaId;

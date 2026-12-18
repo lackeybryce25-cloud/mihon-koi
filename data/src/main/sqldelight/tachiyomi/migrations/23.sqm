@@ -1,0 +1,8 @@
+CREATE TABLE manga_fallback_source(
+    manga_id INTEGER NOT NULL PRIMARY KEY,
+    source_id INTEGER NOT NULL,
+    url TEXT NOT NULL,
+    title TEXT NOT NULL,
+    FOREIGN KEY(manga_id) REFERENCES manga (id)
+    ON DELETE CASCADE
+);

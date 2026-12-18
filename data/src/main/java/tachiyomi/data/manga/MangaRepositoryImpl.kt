@@ -20,6 +20,7 @@ import tachiyomi.data.subscribeToList
 import tachiyomi.data.subscribeToOne
 import tachiyomi.data.subscribeToOneOrNull
 import tachiyomi.domain.library.model.LibraryManga
+import tachiyomi.domain.manga.model.FallbackSource
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.MangaRemoteUpdate
 import tachiyomi.domain.manga.model.MangaStatus
@@ -157,6 +158,31 @@ class MangaRepositoryImpl(
             .getExcludedScanlatorsByMangaId(mangaId)
             .subscribeToList()
             .map { it.toSet() }
+    }
+
+    override suspend fun getFallbackSource(mangaId: Long): FallbackSource? {
+        return database.manga_fallback_sourceQueries
+            .getByMangaId(mangaId, ::FallbackSource)
+            .awaitAsOneOrNull()
+    }
+
+    override fun getFallbackSourceAsFlow(mangaId: Long): Flow<FallbackSource?> {
+        return database.manga_fallback_sourceQueries
+            .getByMangaId(mangaId, ::FallbackSource)
+            .subscribeToOneOrNull()
+    }
+
+    override suspend fun setFallbackSource(mangaId: Long, fallbackSource: FallbackSource?) {
+        if (fallbackSource == null) {
+            database.manga_fallback_sourceQueries.delete(mangaId)
+        } else {
+            database.manga_fallback_sourceQueries.upsert(
+                mangaId = mangaId,
+                sourceId = fallbackSource.sourceId,
+                url = fallbackSource.url,
+                title = fallbackSource.title,
+            )
+        }
     }
 
     override suspend fun setExcludedScanlators(mangaId: Long, excludedScanlators: Set<String>) {
