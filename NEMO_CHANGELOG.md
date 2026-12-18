@@ -70,6 +70,7 @@ Changes made in this fork on top of Mihon. Upstream changes are in [CHANGELOG.md
 - Your pond now has a level that grows with the chapters you have read, from 1 to 15, and the water fills with decorations as it rises: pebbles, seaweed, a lily pad, a rock arch, coral, a stone lantern and finally a sunken ship. They sit behind the fish in every pond, never block a tap, and a toast tells you when a new level is reached. The level never drops, even if you remove titles. Turn them off with Pond decorations, or pick which unlocked ones show under Choose decorations (Settings, Nemo, Library pond)
 - Pond decorations now fill a wide pond, such as on a tablet: they repeat across the width and grow a little, and a new Decoration density setting chooses Light (one of each), Normal (the default) or Lush (clusters of each) (Settings, Nemo, Library pond)
 - New Pond size setting (Settings, Nemo, Library pond): Compact, Half or Full. It sets how tall the pond is in the library and on the Anime tab, and how many decorations fit, three, five or six. Half is the pond as it was, with up to five decorations
+- Set the episodes you have watched with a scroll wheel in a show's tracking sheet on the Anime tab, the same as the wheel for chapters on a manga
 
 ### Changed
 - App renamed to Mihon Koi with a new clownfish logo. Your downloads, backups and saved pages stay in the same folder.

@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
@@ -28,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -35,13 +35,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.domain.nemo.ChipChoice
 import eu.kanade.domain.nemo.DiaryEntry
 import eu.kanade.domain.nemo.SavedStreamingLink
 import eu.kanade.domain.nemo.StreamingSite
+import eu.kanade.domain.nemo.episodeWheelRange
 import eu.kanade.domain.nemo.hostOf
 import eu.kanade.domain.nemo.isChipHidden
 import eu.kanade.presentation.components.AdaptiveSheet
@@ -49,6 +49,7 @@ import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.DiaryPanel
 import eu.kanade.presentation.manga.components.MangaCover
+import eu.kanade.presentation.track.TrackChapterSelector
 import eu.kanade.presentation.track.TrackDateSelector
 import eu.kanade.presentation.track.TrackScoreSelector
 import eu.kanade.presentation.track.TrackStatusSelector
@@ -323,15 +324,22 @@ private fun AnimeTracking(
                 )
             }
         }
-        TrackingEdit.Episodes -> EpisodesDialog(
-            progress = entry.progress,
-            episodes = entry.episodes,
-            onConfirm = {
-                onSave(entry.copy(progress = it))
-                close()
-            },
-            onDismissRequest = close,
-        )
+        TrackingEdit.Episodes -> {
+            var selection by remember { mutableIntStateOf(entry.progress) }
+            AdaptiveSheet(onDismissRequest = close) {
+                TrackChapterSelector(
+                    selection = selection,
+                    onSelectionChange = { selection = it },
+                    range = remember { episodeWheelRange(entry.progress, entry.episodes) },
+                    onConfirm = {
+                        onSave(entry.copy(progress = selection))
+                        close()
+                    },
+                    onDismissRequest = close,
+                    title = stringResource(MR.strings.anime_episodes),
+                )
+            }
+        }
         TrackingEdit.Score -> {
             var selection by remember { mutableStateOf(scoreFormat.labels[scoreFormat.indexOf(entry.score)]) }
             AdaptiveSheet(onDismissRequest = close) {
@@ -432,45 +440,6 @@ private fun TrackingRow(label: String, value: String, onClick: () -> Unit) {
             )
         }
     }
-}
-
-@Composable
-private fun EpisodesDialog(
-    progress: Int,
-    episodes: Int?,
-    onConfirm: (Int) -> Unit,
-    onDismissRequest: () -> Unit,
-) {
-    var text by remember { mutableStateOf(progress.toString()) }
-    val maximum = episodes ?: Int.MAX_VALUE
-    val entered = text.toIntOrNull()?.takeIf { it in 0..maximum }
-
-    AlertDialog(
-        onDismissRequest = onDismissRequest,
-        title = { Text(text = stringResource(MR.strings.anime_episodes)) },
-        text = {
-            OutlinedTextField(
-                value = text,
-                onValueChange = { text = it.filter(Char::isDigit) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                isError = entered == null,
-                singleLine = true,
-            )
-        },
-        confirmButton = {
-            TextButton(
-                onClick = { entered?.let(onConfirm) },
-                enabled = entered != null,
-            ) {
-                Text(text = stringResource(MR.strings.action_ok))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismissRequest) {
-                Text(text = stringResource(MR.strings.action_cancel))
-            }
-        },
-    )
 }
 
 @Composable
