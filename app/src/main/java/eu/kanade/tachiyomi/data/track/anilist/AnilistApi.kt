@@ -34,6 +34,7 @@ import mihon.graphql.anilist.AniListUpdateAnimeProgressMutation
 import mihon.graphql.anilist.AniListUpdateMangaMutation
 import mihon.graphql.anilist.AniListUpdateMangaStatusMutation
 import mihon.graphql.anilist.type.FuzzyDateInput
+import mihon.graphql.anilist.type.MediaListStatus
 import mihon.graphql.anilist.type.MediaSeason
 import mihon.graphql.anilist.type.MediaType
 import okhttp3.OkHttpClient
@@ -337,6 +338,7 @@ class AnilistApi(
                         averageScore = media.averageScore,
                         genres = media.genres.orEmpty().filterNotNull(),
                         onList = media.mediaListEntry != null,
+                        planning = media.mediaListEntry?.status == MediaListStatus.PLANNING,
                     )
                 }
             }
@@ -360,6 +362,7 @@ class AnilistApi(
                         averageScore = media.averageScore,
                         genres = media.genres.orEmpty().filterNotNull(),
                         onList = media.mediaListEntry != null,
+                        planning = media.mediaListEntry?.status == MediaListStatus.PLANNING,
                     )
                 }
             }
@@ -383,6 +386,7 @@ class AnilistApi(
                         averageScore = media.averageScore,
                         genres = media.genres,
                         onList = media.mediaListEntry != null,
+                        planning = media.mediaListEntry?.status == MediaListStatus.PLANNING,
                     )
                 }
             }
@@ -406,6 +410,7 @@ class AnilistApi(
                         averageScore = media.averageScore,
                         genres = media.genres,
                         onList = media.mediaListEntry != null,
+                        planning = media.mediaListEntry?.status == MediaListStatus.PLANNING,
                     ),
                     isAnime = media.type == MediaType.ANIME,
                     description = media.description?.htmlDecode()?.trim(),
@@ -424,6 +429,7 @@ class AnilistApi(
                                 averageScore = recommended.averageScore,
                                 genres = recommended.genres,
                                 onList = recommended.mediaListEntry != null,
+                                planning = recommended.mediaListEntry?.status == MediaListStatus.PLANNING,
                             )
                         },
                 )
@@ -438,6 +444,7 @@ class AnilistApi(
         averageScore: Int?,
         genres: List<String?>?,
         onList: Boolean,
+        planning: Boolean,
     ) = AnilistDiscoverItem(
         mediaId = id.toLong(),
         title = title.orEmpty(),
@@ -445,6 +452,7 @@ class AnilistApi(
         averageScore = averageScore,
         genres = genres.orEmpty().filterNotNull(),
         onList = onList,
+        planning = planning,
     )
 
     /** Puts a manga or anime on the user's list as Planning. AniList takes the same call for both. */

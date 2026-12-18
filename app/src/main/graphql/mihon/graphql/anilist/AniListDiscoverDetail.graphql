@@ -22,6 +22,7 @@ query AniListDiscoverDetail($id: Int!) {
     }
     mediaListEntry {
       id
+      status
     }
     studios(isMain: true) {
       nodes {
@@ -44,6 +45,7 @@ query AniListDiscoverDetail($id: Int!) {
           }
           mediaListEntry {
             id
+            status
           }
         }
       }

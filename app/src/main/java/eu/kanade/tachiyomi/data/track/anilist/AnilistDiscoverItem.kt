@@ -10,6 +10,8 @@ data class AnilistDiscoverItem(
     val genres: List<String>,
     /** Whether it is on the user's AniList list already. */
     val onList: Boolean,
+    /** Whether it is on the user's AniList list as Planning, which is also [onList]. */
+    val planning: Boolean = false,
 )
 
 /** One entry's page on Discover: what AniList says about it and what it recommends next to it. */

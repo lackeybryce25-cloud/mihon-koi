@@ -259,6 +259,16 @@
     <string name="discover_manga_hint">Manga you add shows up in your library the next time you run the AniList library sync</string>
     <string name="discover_add_planning">Add to Planning</string>
     <string name="discover_on_list">On your list</string>
+    <string name="discover_in_library">In your library</string>
+    <string name="discover_in_planning">In Planning</string>
+    <string name="discover_hide_title">Hide from Discover?</string>
+    <string name="discover_hide_message">%1$s will not show in Discover again. You can bring it back in Settings, Nemo, Discover.</string>
+    <string name="discover_hide_confirm">Hide</string>
+    <string name="discover_hidden_title">Hidden titles</string>
+    <string name="discover_hidden_summary">Bring back titles you hid from Discover</string>
+    <string name="discover_hidden_empty">You have not hidden any titles</string>
+    <string name="discover_restore">Restore</string>
+    <string name="discover_restore_all">Restore all</string>
     <string name="discover_added">Added to Planning on AniList</string>
     <string name="discover_add_failed">Could not add it to AniList</string>
     <string name="discover_error">Could not load AniList: %1$s</string>

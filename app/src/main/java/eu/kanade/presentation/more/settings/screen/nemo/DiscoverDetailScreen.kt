@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import eu.kanade.domain.nemo.discoverMarkerFor
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.manga.components.MangaCover
 import eu.kanade.tachiyomi.data.track.anilist.AnilistDiscoverDetail
@@ -37,6 +38,8 @@ import java.util.Locale
 @Composable
 fun DiscoverDetailScreen(
     state: DiscoverViewModel.DetailState,
+    libraryIds: Set<Long>,
+    hiddenIds: Set<Long>,
     onBack: () -> Unit,
     onAdd: (AnilistDiscoverItem) -> Unit,
     onOpen: (Long) -> Unit,
@@ -60,7 +63,13 @@ fun DiscoverDetailScreen(
                 is DiscoverViewModel.DetailState.Error -> EmptyScreen(
                     message = stringResource(MR.strings.discover_error, state.reason),
                 )
-                is DiscoverViewModel.DetailState.Ready -> DetailContent(state.detail, onAdd, onOpen)
+                is DiscoverViewModel.DetailState.Ready -> DetailContent(
+                    detail = state.detail,
+                    libraryIds = libraryIds,
+                    hiddenIds = hiddenIds,
+                    onAdd = onAdd,
+                    onOpen = onOpen,
+                )
             }
         }
     }
@@ -70,10 +79,14 @@ fun DiscoverDetailScreen(
 @Composable
 private fun DetailContent(
     detail: AnilistDiscoverDetail,
+    libraryIds: Set<Long>,
+    hiddenIds: Set<Long>,
     onAdd: (AnilistDiscoverItem) -> Unit,
     onOpen: (Long) -> Unit,
 ) {
     val item = detail.item
+    val marker = discoverMarkerFor(item.mediaId, libraryIds, item.onList, item.planning)
+    val recommendations = detail.recommendations.filter { it.mediaId !in hiddenIds }
     val countLabel = detail.count?.let {
         stringResource(if (detail.isAnime) MR.strings.discover_info_episodes else MR.strings.discover_info_chapters, it)
     }
@@ -110,9 +123,10 @@ private fun DetailContent(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    if (item.onList) {
+                    val label = marker.label()
+                    if (label != null) {
                         Text(
-                            text = stringResource(MR.strings.discover_on_list),
+                            text = stringResource(label),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.primary,
                         )
@@ -141,7 +155,7 @@ private fun DetailContent(
                 modifier = Modifier.padding(horizontal = 16.dp),
             )
         }
-        if (detail.recommendations.isNotEmpty()) {
+        if (recommendations.isNotEmpty()) {
             item {
                 Text(
                     text = stringResource(MR.strings.discover_recommendations),
@@ -154,7 +168,7 @@ private fun DetailContent(
                     contentPadding = PaddingValues(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    items(detail.recommendations, key = { it.mediaId }) { recommended ->
+                    items(recommendations, key = { it.mediaId }) { recommended ->
                         Column(
                             modifier = Modifier
                                 .width(96.dp)

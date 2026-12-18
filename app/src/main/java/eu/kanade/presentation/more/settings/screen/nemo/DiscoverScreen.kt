@@ -1,6 +1,6 @@
 package eu.kanade.presentation.more.settings.screen.nemo
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -12,16 +12,19 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -37,6 +40,11 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import eu.kanade.domain.nemo.DiscoverMarker
+import eu.kanade.domain.nemo.HiddenDiscover
+import eu.kanade.domain.nemo.discoverMarkerFor
+import eu.kanade.domain.nemo.libraryAniListIds
+import eu.kanade.domain.nemo.withHiddenDiscover
 import eu.kanade.presentation.components.AppBarTitle
 import eu.kanade.presentation.components.SearchToolbar
 import eu.kanade.presentation.manga.components.MangaCover
@@ -58,6 +66,7 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import logcat.LogPriority
+import mihon.app.di.appGraph
 import mihon.graphql.anilist.type.MediaSeason
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.BookmarkAdd
@@ -65,6 +74,8 @@ import mihon.icons.materialsymbols.rounded.KeyboardArrowLeft
 import mihon.icons.materialsymbols.rounded.KeyboardArrowRight
 import tachiyomi.core.common.util.system.koiLog
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.domain.manga.interactor.GetLibraryManga
+import tachiyomi.domain.track.interactor.GetTracksPerManga
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
@@ -81,7 +92,14 @@ fun DiscoverScreen() {
     val tab by viewModel.tab.collectAsState()
     val season by viewModel.season.collectAsState()
     val detail by viewModel.detail.collectAsState()
+    val libraryIds by viewModel.libraryIds.collectAsState()
     var searchQuery by rememberSaveable { mutableStateOf<String?>(null) }
+
+    val preferences = remember { context.appGraph.nemoPreferences }
+    val hiddenSaved by remember { preferences.hiddenDiscover.changes() }
+        .collectAsState(initial = preferences.hiddenDiscover.get())
+    val hiddenIds = remember(hiddenSaved) { HiddenDiscover.parseAll(hiddenSaved).mapTo(HashSet()) { it.mediaId } }
+    var hiding by remember { mutableStateOf<AnilistDiscoverItem?>(null) }
 
     // Kept here, not in the list, because the list leaves the screen while an entry is open
     val listState = rememberLazyListState()
@@ -96,6 +114,8 @@ fun DiscoverScreen() {
     if (detail != DiscoverViewModel.DetailState.Closed) {
         DiscoverDetailScreen(
             state = detail,
+            libraryIds = libraryIds,
+            hiddenIds = hiddenIds,
             onBack = viewModel::closeDetail,
             onAdd = viewModel::addToPlanning,
             onOpen = viewModel::openDetail,
@@ -154,13 +174,39 @@ fun DiscoverScreen() {
                     message = stringResource(MR.strings.discover_error, current.reason),
                 )
                 is DiscoverViewModel.State.Ready -> DiscoverList(
-                    items = current.items,
+                    items = remember(current.items, hiddenIds) { current.items.filter { it.mediaId !in hiddenIds } },
+                    libraryIds = libraryIds,
                     listState = listState,
                     onAdd = viewModel::addToPlanning,
                     onOpen = { viewModel.openDetail(it.mediaId) },
+                    onHide = { hiding = it },
                 )
             }
         }
+    }
+
+    hiding?.let { item ->
+        AlertDialog(
+            onDismissRequest = { hiding = null },
+            title = { Text(text = stringResource(MR.strings.discover_hide_title)) },
+            text = { Text(text = stringResource(MR.strings.discover_hide_message, item.title)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val hidden = HiddenDiscover(item.mediaId, item.title)
+                        preferences.hiddenDiscover.set(withHiddenDiscover(hiddenSaved, hidden))
+                        hiding = null
+                    },
+                ) {
+                    Text(text = stringResource(MR.strings.discover_hide_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { hiding = null }) {
+                    Text(text = stringResource(MR.strings.action_cancel))
+                }
+            },
+        )
     }
 }
 
@@ -189,9 +235,11 @@ private fun SeasonRow(season: DiscoverSeason, onStep: (Int) -> Unit) {
 @Composable
 private fun DiscoverList(
     items: List<AnilistDiscoverItem>,
+    libraryIds: Set<Long>,
     listState: LazyListState,
     onAdd: (AnilistDiscoverItem) -> Unit,
     onOpen: (AnilistDiscoverItem) -> Unit,
+    onHide: (AnilistDiscoverItem) -> Unit,
 ) {
     if (items.isEmpty()) {
         EmptyScreen(message = stringResource(MR.strings.discover_nothing))
@@ -207,7 +255,7 @@ private fun DiscoverList(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { onOpen(item) }
+                    .combinedClickable(onClick = { onOpen(item) }, onLongClick = { onHide(item) })
                     .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -222,9 +270,10 @@ private fun DiscoverList(
                         maxLines = 2,
                     )
                 }
-                if (item.onList) {
+                val label = discoverMarkerFor(item.mediaId, libraryIds, item.onList, item.planning).label()
+                if (label != null) {
                     Text(
-                        text = stringResource(MR.strings.discover_on_list),
+                        text = stringResource(label),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -245,6 +294,14 @@ private fun DiscoverList(
 private fun AnilistDiscoverItem.details(): String {
     val score = averageScore?.let { stringResource(MR.strings.discover_score, it) }
     return listOfNotNull(score, genres.take(MAX_GENRES).joinToString().ifEmpty { null }).joinToString(" · ")
+}
+
+/** The words for what a title already is to you, or null for one you have nothing of. */
+internal fun DiscoverMarker.label(): StringResource? = when (this) {
+    DiscoverMarker.IN_LIBRARY -> MR.strings.discover_in_library
+    DiscoverMarker.PLANNING -> MR.strings.discover_in_planning
+    DiscoverMarker.ON_LIST -> MR.strings.discover_on_list
+    DiscoverMarker.NONE -> null
 }
 
 private const val MAX_GENRES = 3
@@ -294,6 +351,8 @@ data class DiscoverSeason(val name: SeasonName, val year: Int) {
 @ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())
 class DiscoverViewModel(
     private val trackerManager: TrackerManager,
+    private val getLibraryManga: GetLibraryManga,
+    private val getTracksPerManga: GetTracksPerManga,
 ) : ViewModel() {
 
     private val anilist get() = trackerManager.aniList
@@ -310,6 +369,10 @@ class DiscoverViewModel(
     val detail: StateFlow<DetailState>
         field = MutableStateFlow<DetailState>(DetailState.Closed)
 
+    /** The AniList ids of the library titles, to mark what you already have. */
+    val libraryIds: StateFlow<Set<Long>>
+        field = MutableStateFlow<Set<Long>>(emptySet())
+
     private var query = ""
     private var searchJob: Job? = null
 
@@ -321,6 +384,21 @@ class DiscoverViewModel(
 
     init {
         load()
+        loadLibraryIds()
+    }
+
+    private fun loadLibraryIds() {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val libraryMangaIds = getLibraryManga.await().mapTo(HashSet()) { it.id }
+                val tracks = getTracksPerManga.await().values.flatten()
+                libraryIds.value = libraryAniListIds(libraryMangaIds, tracks, anilist.id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logcat(LogPriority.ERROR, e) { "Could not read the library titles for Discover" }
+            }
+        }
     }
 
     fun selectTab(selected: DiscoverTab) {
@@ -440,7 +518,7 @@ class DiscoverViewModel(
     }
 
     private fun AnilistDiscoverItem.markedOnList(mediaId: Long): AnilistDiscoverItem {
-        return if (this.mediaId == mediaId) copy(onList = true) else this
+        return if (this.mediaId == mediaId) copy(onList = true, planning = true) else this
     }
 
     sealed interface State {

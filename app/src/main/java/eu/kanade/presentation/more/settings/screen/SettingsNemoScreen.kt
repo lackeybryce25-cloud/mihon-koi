@@ -27,6 +27,7 @@ import eu.kanade.tachiyomi.util.system.workManager
 import kotlinx.serialization.Serializable
 import mihon.app.di.appGraph
 import mihon.core.navigation.AnilistLibrarySyncRoute
+import mihon.core.navigation.DiscoverHiddenRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.PondDecorationsRoute
 import mihon.core.navigation.PondNodsRoute
@@ -170,6 +171,16 @@ data object SettingsNemoScreen : SearchableSettings {
                         subtitle = stringResource(MR.strings.streaming_sites_summary),
                         visible = showAnime,
                         onClick = { navigator.push(StreamingSitesRoute) },
+                    ),
+                ),
+            ),
+            Preference.PreferenceGroup(
+                title = stringResource(MR.strings.discover),
+                preferenceItems = listOf(
+                    Preference.PreferenceItem.TextPreference(
+                        title = stringResource(MR.strings.discover_hidden_title),
+                        subtitle = stringResource(MR.strings.discover_hidden_summary),
+                        onClick = { navigator.push(DiscoverHiddenRoute) },
                     ),
                 ),
             ),
