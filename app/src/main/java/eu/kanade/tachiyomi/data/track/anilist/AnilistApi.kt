@@ -5,7 +5,9 @@ import androidx.core.net.toUri
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.api.Optional
 import com.apollographql.apollo.network.okHttpClient
+import eu.kanade.domain.nemo.DiscoverFilters
 import eu.kanade.domain.nemo.DiscoverShelf
+import eu.kanade.domain.nemo.DiscoverSort
 import eu.kanade.tachiyomi.data.database.models.Track
 import eu.kanade.tachiyomi.data.track.anilist.dto.ALUser
 import eu.kanade.tachiyomi.data.track.model.TrackSearch
@@ -21,6 +23,7 @@ import mihon.graphql.anilist.AniListAddMangaMutation
 import mihon.graphql.anilist.AniListDeleteMangaMutation
 import mihon.graphql.anilist.AniListDiscoverAnimeQuery
 import mihon.graphql.anilist.AniListDiscoverDetailQuery
+import mihon.graphql.anilist.AniListDiscoverFilteredQuery
 import mihon.graphql.anilist.AniListDiscoverMangaQuery
 import mihon.graphql.anilist.AniListDiscoverSearchQuery
 import mihon.graphql.anilist.AniListDiscoverShelfQuery
@@ -36,6 +39,7 @@ import mihon.graphql.anilist.AniListUpdateAnimeProgressMutation
 import mihon.graphql.anilist.AniListUpdateMangaMutation
 import mihon.graphql.anilist.AniListUpdateMangaStatusMutation
 import mihon.graphql.anilist.type.FuzzyDateInput
+import mihon.graphql.anilist.type.MediaFormat
 import mihon.graphql.anilist.type.MediaListStatus
 import mihon.graphql.anilist.type.MediaSeason
 import mihon.graphql.anilist.type.MediaSort
@@ -421,6 +425,55 @@ class AnilistApi(
                 }
             }
             ?: throw Exception("Failed to get the AniList ${shelf.id} shelf")
+    }
+
+    /** [page] of the anime or manga that match [filters] and the words in [search], if there are any. */
+    suspend fun getFilteredMedia(
+        type: MediaType,
+        filters: DiscoverFilters,
+        search: String?,
+        page: Int,
+    ): AnilistDiscoverPage {
+        val searchText = search?.takeIf { it.isNotBlank() }
+        val sort = when (filters.sort) {
+            DiscoverSort.DEFAULT -> if (searchText != null) MediaSort.SEARCH_MATCH else MediaSort.POPULARITY_DESC
+            DiscoverSort.POPULARITY -> MediaSort.POPULARITY_DESC
+            DiscoverSort.SCORE -> MediaSort.SCORE_DESC
+            DiscoverSort.NEWEST -> MediaSort.START_DATE_DESC
+        }
+        val query = AniListDiscoverFilteredQuery(
+            page = page,
+            type = type,
+            sort = listOf(sort),
+            search = Optional.presentIfNotNull(searchText),
+            genre = Optional.presentIfNotNull(filters.genre),
+            format = Optional.presentIfNotNull(filters.format?.let { MediaFormat.safeValueOf(it.id) }),
+            status = Optional.presentIfNotNull(filters.status?.let { MediaStatus.safeValueOf(it.id) }),
+            scoreAbove = Optional.presentIfNotNull(filters.minScore?.let { it - 1 }),
+            startedAfter = Optional.presentIfNotNull(filters.startedAfter()),
+            startedBefore = Optional.presentIfNotNull(filters.startedBefore()),
+        )
+        return graphQlClient
+            .query(query)
+            .execute()
+            .dataOrElse(
+                errorLog = "AniList: Failed to get filtered media",
+                default = { null },
+            ) { data ->
+                val items = data.Page?.media.orEmpty().filterNotNull().map { media ->
+                    discoverItem(
+                        id = media.id,
+                        title = media.title?.let { it.userPreferred ?: it.romaji ?: it.english },
+                        coverUrl = media.coverImage?.large,
+                        averageScore = media.averageScore,
+                        genres = media.genres,
+                        onList = media.mediaListEntry != null,
+                        planning = media.mediaListEntry?.status == MediaListStatus.PLANNING,
+                    )
+                }
+                AnilistDiscoverPage(items, hasNextPage = data.Page?.pageInfo?.hasNextPage == true)
+            }
+            ?: throw Exception("Failed to get filtered AniList media")
     }
 
     private fun shelfQuery(

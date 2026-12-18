@@ -2,6 +2,7 @@ package eu.kanade.presentation.more.settings.screen.nemo
 
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -14,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -41,6 +43,7 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import eu.kanade.domain.nemo.DiscoverFilters
 import eu.kanade.domain.nemo.DiscoverMarker
 import eu.kanade.domain.nemo.DiscoverShelf
 import eu.kanade.domain.nemo.HiddenDiscover
@@ -99,6 +102,8 @@ fun DiscoverScreen() {
     val detail by viewModel.detail.collectAsState()
     val libraryIds by viewModel.libraryIds.collectAsState()
     val shelf by viewModel.shelf.collectAsState()
+    val filters by viewModel.filters.collectAsState()
+    var filtering by rememberSaveable { mutableStateOf(false) }
     var searchQuery by rememberSaveable { mutableStateOf<String?>(null) }
 
     val preferences = remember { context.appGraph.nemoPreferences }
@@ -116,7 +121,7 @@ fun DiscoverScreen() {
 
     // Kept here, not in the list, because the list leaves the screen while an entry is open
     val listState = rememberLazyListState()
-    LaunchedEffect(tab, shelf, season, searchQuery) {
+    LaunchedEffect(tab, shelf, season, searchQuery, filters) {
         listState.scrollToItem(0)
     }
 
@@ -162,10 +167,27 @@ fun DiscoverScreen() {
                         label = { Text(stringResource(entry.label)) },
                     )
                 }
+                FilterChip(
+                    selected = filters.isActive,
+                    onClick = { filtering = true },
+                    label = {
+                        Text(
+                            text = if (filters.activeCount > 0) {
+                                stringResource(MR.strings.discover_filters_count, filters.activeCount)
+                            } else {
+                                stringResource(MR.strings.discover_filters)
+                            },
+                        )
+                    },
+                )
             }
 
-            // The results of a search are not on a shelf
-            if (searchQuery.isNullOrBlank()) {
+            if (filters.isActive) {
+                FilteredRow(onClear = viewModel::clearFilters)
+            }
+
+            // The results of a search or of filters are not on a shelf
+            if (searchQuery.isNullOrBlank() && !filters.isActive) {
                 if (shelves.size > 1) {
                     ShelfRow(shelves = shelves, selected = shelf, onSelect = viewModel::selectShelf)
                 }
@@ -189,16 +211,41 @@ fun DiscoverScreen() {
                 is DiscoverViewModel.State.Error -> EmptyScreen(
                     message = stringResource(MR.strings.discover_error, current.reason),
                 )
-                is DiscoverViewModel.State.Ready -> DiscoverList(
-                    items = remember(current.items, hiddenIds) { current.items.filter { it.mediaId !in hiddenIds } },
-                    libraryIds = libraryIds,
-                    listState = listState,
-                    onAdd = viewModel::addToPlanning,
-                    onOpen = { viewModel.openDetail(it.mediaId) },
-                    onHide = { hiding = it },
-                )
+                is DiscoverViewModel.State.Ready -> {
+                    val visible = remember(current.items, hiddenIds) {
+                        current.items.filter { it.mediaId !in hiddenIds }
+                    }
+                    if (visible.isEmpty() && current.hasMore) {
+                        // Everything on this page is hidden, so the next page is fetched instead of an empty list
+                        LaunchedEffect(current.items.size) { viewModel.loadMore() }
+                        LoadingScreen()
+                    } else {
+                        DiscoverList(
+                            items = visible,
+                            hasMore = current.hasMore,
+                            libraryIds = libraryIds,
+                            listState = listState,
+                            onAdd = viewModel::addToPlanning,
+                            onOpen = { viewModel.openDetail(it.mediaId) },
+                            onHide = { hiding = it },
+                            onLoadMore = viewModel::loadMore,
+                        )
+                    }
+                }
             }
         }
+    }
+
+    if (filtering) {
+        DiscoverFiltersSheet(
+            filters = filters,
+            anime = tab.isAnime,
+            onApply = {
+                viewModel.setFilters(it)
+                filtering = false
+            },
+            onDismiss = { filtering = false },
+        )
     }
 
     hiding?.let { item ->
@@ -223,6 +270,25 @@ fun DiscoverScreen() {
                 }
             },
         )
+    }
+}
+
+@Composable
+private fun FilteredRow(onClear: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, end = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            text = stringResource(MR.strings.discover_filters_active),
+            style = MaterialTheme.typography.titleSmall,
+        )
+        TextButton(onClick = onClear) {
+            Text(text = stringResource(MR.strings.discover_filters_clear))
+        }
     }
 }
 
@@ -267,11 +333,13 @@ private fun SeasonRow(season: DiscoverSeason, onStep: (Int) -> Unit) {
 @Composable
 private fun DiscoverList(
     items: List<AnilistDiscoverItem>,
+    hasMore: Boolean,
     libraryIds: Set<Long>,
     listState: LazyListState,
     onAdd: (AnilistDiscoverItem) -> Unit,
     onOpen: (AnilistDiscoverItem) -> Unit,
     onHide: (AnilistDiscoverItem) -> Unit,
+    onLoadMore: () -> Unit,
 ) {
     if (items.isEmpty()) {
         EmptyScreen(message = stringResource(MR.strings.discover_nothing))
@@ -316,6 +384,17 @@ private fun DiscoverList(
                             contentDescription = stringResource(MR.strings.discover_add_planning),
                         )
                     }
+                }
+            }
+        }
+        if (hasMore) {
+            item(key = "more") {
+                LaunchedEffect(items.size) { onLoadMore() }
+                Box(
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator()
                 }
             }
         }
@@ -408,6 +487,9 @@ class DiscoverViewModel(
     val season: StateFlow<DiscoverSeason>
         field = MutableStateFlow(DiscoverSeason.current())
 
+    val filters: StateFlow<DiscoverFilters>
+        field = MutableStateFlow(DiscoverFilters.parse(nemoPreferences.discoverFiltersAnime.get(), anime = true))
+
     val shelf: StateFlow<DiscoverShelf>
         field = MutableStateFlow(
             shelvesFor(parseShelfSettings(nemoPreferences.discoverShelves.get()), anime = true).firstOrNull()
@@ -423,6 +505,13 @@ class DiscoverViewModel(
 
     private var query = ""
     private var searchJob: Job? = null
+
+    /** The page of filtered results that comes next, and the loads that are running, so one is never doubled. */
+    private var nextPage = 2
+    private var loadingMore = false
+
+    /** Changes with every [load], so a page that arrives for results the user already left can be thrown away. */
+    private var generation = 0
 
     /** The entries opened one from another through recommendations, so back goes to the one before. */
     private val openedEntries = mutableListOf<Long>()
@@ -454,8 +543,29 @@ class DiscoverViewModel(
         tab.value = selected
         val shelves = shelvesFor(parseShelfSettings(nemoPreferences.discoverShelves.get()), selected.isAnime)
         shelf.value = shelves.first()
+        filters.value = savedFilters(selected.isAnime)
         load()
     }
+
+    private fun filterPreference(anime: Boolean) = if (anime) {
+        nemoPreferences.discoverFiltersAnime
+    } else {
+        nemoPreferences.discoverFiltersManga
+    }
+
+    private fun savedFilters(anime: Boolean) = DiscoverFilters.parse(filterPreference(anime).get(), anime)
+
+    /** Uses [changed] from now on, remembers it for this tab and shows the results. */
+    fun setFilters(changed: DiscoverFilters) {
+        val normalized = changed.normalized()
+        if (filters.value == normalized) return
+
+        filters.value = normalized
+        filterPreference(tab.value.isAnime).set(normalized.encode())
+        load()
+    }
+
+    fun clearFilters() = setFilters(DiscoverFilters())
 
     fun selectShelf(selected: DiscoverShelf) {
         if (shelf.value == selected) return
@@ -530,8 +640,23 @@ class DiscoverViewModel(
         val requestedSeason = season.value
         val requestedShelf = shelf.value
         val requestedQuery = query
+        val requestedFilters = filters.value
+        val requestedGeneration = ++generation
+        nextPage = 2
         viewModelScope.launch(Dispatchers.IO) {
             try {
+                if (requestedFilters.isActive) {
+                    val page = anilist.getFilteredMedia(
+                        isAnime = requestedTab.isAnime,
+                        filters = requestedFilters,
+                        search = requestedQuery,
+                        page = 1,
+                    )
+                    koiLog { "Discover: ${page.items.size} filtered items for $requestedTab, $requestedFilters" }
+                    if (generation == requestedGeneration) state.value = State.Ready(page.items, page.hasNextPage)
+                    return@launch
+                }
+
                 val items = when {
                     requestedQuery.isNotEmpty() ->
                         anilist.searchMedia(requestedTab == DiscoverTab.Anime, requestedQuery)
@@ -541,15 +666,55 @@ class DiscoverViewModel(
                     else -> anilist.getDiscoverShelf(requestedShelf)
                 }
                 koiLog { "Discover: ${items.size} items for $requestedShelf, $requestedSeason, '$requestedQuery'" }
-                // A slower answer for a shelf, season or search the user already left would replace the one they want
-                val isCurrent = tab.value == requestedTab && shelf.value == requestedShelf &&
-                    season.value == requestedSeason && query == requestedQuery
-                if (isCurrent) state.value = State.Ready(items)
+                // A slower answer for a shelf, season, search or filter the user already left would replace the one
+                // they want
+                if (generation == requestedGeneration) state.value = State.Ready(items)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 logcat(LogPriority.ERROR, e) { "Could not load AniList discover" }
                 state.value = State.Error(e.message.orEmpty())
+            }
+        }
+    }
+
+    /** Adds the next page of filtered results to the end of the list, if there is one. */
+    fun loadMore() {
+        val current = state.value
+        if (current !is State.Ready || !current.hasMore || loadingMore) return
+
+        loadingMore = true
+        val requestedGeneration = generation
+        val requestedPage = nextPage
+        val requestedTab = tab.value
+        val requestedFilters = filters.value
+        val requestedQuery = query
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val page = anilist.getFilteredMedia(
+                    isAnime = requestedTab.isAnime,
+                    filters = requestedFilters,
+                    search = requestedQuery,
+                    page = requestedPage,
+                )
+                if (generation != requestedGeneration) return@launch
+
+                nextPage = requestedPage + 1
+                state.update { latest ->
+                    if (latest !is State.Ready) return@update latest
+                    val known = latest.items.mapTo(HashSet()) { it.mediaId }
+                    latest.copy(
+                        items = latest.items + page.items.filter { it.mediaId !in known },
+                        hasMore = page.hasNextPage,
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logcat(LogPriority.ERROR, e) { "Could not load page $requestedPage of the Discover results" }
+                eventChannel.send(MR.strings.discover_more_failed)
+            } finally {
+                loadingMore = false
             }
         }
     }
@@ -591,7 +756,7 @@ class DiscoverViewModel(
         data object Loading : State
         data object NotLoggedIn : State
         data class Error(val reason: String) : State
-        data class Ready(val items: List<AnilistDiscoverItem>) : State
+        data class Ready(val items: List<AnilistDiscoverItem>, val hasMore: Boolean = false) : State
     }
 
     sealed interface DetailState {

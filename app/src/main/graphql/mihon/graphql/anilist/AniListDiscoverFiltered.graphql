@@ -1,0 +1,46 @@
+query AniListDiscoverFiltered(
+  $page: Int!,
+  $type: MediaType!,
+  $sort: [MediaSort]!,
+  $search: String,
+  $genre: String,
+  $format: MediaFormat,
+  $status: MediaStatus,
+  $scoreAbove: Int,
+  $startedAfter: FuzzyDateInt,
+  $startedBefore: FuzzyDateInt,
+) {
+  Page(page: $page, perPage: 30) {
+    pageInfo {
+      hasNextPage
+    }
+    media(
+      type: $type,
+      sort: $sort,
+      search: $search,
+      genre: $genre,
+      format: $format,
+      status: $status,
+      averageScore_greater: $scoreAbove,
+      startDate_greater: $startedAfter,
+      startDate_lesser: $startedBefore,
+      isAdult: false,
+    ) {
+      id
+      averageScore
+      genres
+      coverImage {
+        large
+      }
+      title {
+        userPreferred
+        romaji
+        english
+      }
+      mediaListEntry {
+        id
+        status
+      }
+    }
+  }
+}

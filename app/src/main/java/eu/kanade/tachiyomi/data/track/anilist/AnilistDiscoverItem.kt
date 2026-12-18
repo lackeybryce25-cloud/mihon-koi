@@ -28,3 +28,6 @@ data class AnilistDiscoverDetail(
     val studios: List<String>,
     val recommendations: List<AnilistDiscoverItem>,
 )
+
+/** One page of [items] of a filtered search, and whether AniList has [hasNextPage] after it. */
+data class AnilistDiscoverPage(val items: List<AnilistDiscoverItem>, val hasNextPage: Boolean)

@@ -37,6 +37,12 @@ class NemoPreferences(
     /** The titles hidden from Discover, each as the AniList id, a bar and the name. */
     val hiddenDiscover: Preference<Set<String>> = preferenceStore.getStringSet("pref_nemo_discover_hidden", emptySet())
 
+    /** The Discover filters last used on the anime tab, as [DiscoverFilters.encode] writes them. */
+    val discoverFiltersAnime: Preference<String> = preferenceStore.getString("pref_nemo_discover_filters_anime", "")
+
+    /** The Discover filters last used on the manga tab, as [DiscoverFilters.encode] writes them. */
+    val discoverFiltersManga: Preference<String> = preferenceStore.getString("pref_nemo_discover_filters_manga", "")
+
     /** Whether the turtle, the jellyfish and the golden koi visit the pond. */
     val pondVisitors: Preference<Boolean> = preferenceStore.getBoolean("pref_nemo_pond_visitors", true)
 

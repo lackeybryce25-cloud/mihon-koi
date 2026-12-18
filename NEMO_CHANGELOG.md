@@ -76,6 +76,7 @@ Changes made in this fork on top of Mihon. Upstream changes are in [CHANGELOG.md
 - A wide pond with more decorations no longer looks copied and pasted: each stretch now places things a little differently, sizes and flips them, and leaves some of the single decorations out of some stretches. Phones look the same as before
 - Discover shelves: each tab now has chips for more lists. Anime has Popular this season, Airing now, Top rated, Hidden gems and Upcoming, and manga has Trending, Top rated and Hidden gems. Settings, Nemo, Discover, Shelves lets you reorder them and switch them off
 - Pond visitors in the Reading pond and the Anime pond: a turtle crosses on weekends, jellyfish drift through at night (10 pm to 5 am) and a golden koi swims by on one day each month. Only one visitor comes at a time, and they can be switched off in Settings, Nemo
+- Discover filters: a Filters button opens a sheet to narrow the lists by genre, format, status, minimum score and the year a title started, and to sort by popularity, score or newest. Results load more as you scroll, the last filters are remembered for each tab, and Clear brings back the usual shelves
 
 ### Changed
 - App renamed to Mihon Koi with a new clownfish logo. Your downloads, backups and saved pages stay in the same folder.
