@@ -37,6 +37,9 @@ class NemoPreferences(
     /** The titles hidden from Discover, each as the AniList id, a bar and the name. */
     val hiddenDiscover: Preference<Set<String>> = preferenceStore.getStringSet("pref_nemo_discover_hidden", emptySet())
 
+    /** Whether the turtle, the jellyfish and the golden koi visit the pond. */
+    val pondVisitors: Preference<Boolean> = preferenceStore.getBoolean("pref_nemo_pond_visitors", true)
+
     /** The order of the Discover shelves and which are off, as [parseShelfSettings] reads it. */
     val discoverShelves: Preference<String> = preferenceStore.getString("pref_nemo_discover_shelves", "")
 

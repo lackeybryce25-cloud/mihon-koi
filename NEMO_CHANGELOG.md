@@ -75,6 +75,7 @@ Changes made in this fork on top of Mihon. Upstream changes are in [CHANGELOG.md
 - Three new pond decorations: driftwood at level 3, a lotus at level 5 and a treasure chest at level 8, each with a tick in Choose decorations. A new Decoration colors setting (Settings, Nemo, Library pond) can wash the decorations in your theme's color or soften them. A small pond still draws only the newest decorations, so untick the ones you would rather keep
 - A wide pond with more decorations no longer looks copied and pasted: each stretch now places things a little differently, sizes and flips them, and leaves some of the single decorations out of some stretches. Phones look the same as before
 - Discover shelves: each tab now has chips for more lists. Anime has Popular this season, Airing now, Top rated, Hidden gems and Upcoming, and manga has Trending, Top rated and Hidden gems. Settings, Nemo, Discover, Shelves lets you reorder them and switch them off
+- Pond visitors in the Reading pond and the Anime pond: a turtle crosses on weekends, jellyfish drift through at night (10 pm to 5 am) and a golden koi swims by on one day each month. Only one visitor comes at a time, and they can be switched off in Settings, Nemo
 
 ### Changed
 - App renamed to Mihon Koi with a new clownfish logo. Your downloads, backups and saved pages stay in the same folder.

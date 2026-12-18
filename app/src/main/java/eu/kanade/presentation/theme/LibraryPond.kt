@@ -89,6 +89,7 @@ import eu.kanade.domain.nemo.parseCustomEggs
 import eu.kanade.domain.nemo.pondSwimFor
 import eu.kanade.domain.nemo.toPondFish
 import eu.kanade.domain.nemo.toPondSchool
+import eu.kanade.domain.nemo.visitorFor
 import eu.kanade.domain.track.model.AnilistListStatus
 import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.presentation.more.stats.data.ReadingActivity
@@ -389,6 +390,8 @@ internal fun LivingPond(
     val context = LocalContext.current
     val preferences = remember { context.appGraph.nemoPreferences }
     val pellets by preferences.pondPellets.collectAsState()
+    val visitorsOn by preferences.pondVisitors.collectAsState()
+    val visitor = remember(moment, visitorsOn) { if (visitorsOn) visitorFor(moment.today, moment.hour) else null }
 
     // Chapters read since the pond was last on screen turn into food
     var resumes by remember { mutableIntStateOf(0) }
@@ -535,6 +538,7 @@ internal fun LivingPond(
         )
         BubbleField(modifier = Modifier.fillMaxSize())
         PondDecorations(decorations, LIVING_POND_DECORATION_SHARE, Modifier.fillMaxSize())
+        if (visitor != null) PondVisitorLayer(visitor, Modifier.fillMaxSize())
         food.forEach { pellet ->
             key(pellet.id) {
                 FoodPellet(pellet, floor = heightPx, color = colors.primary, onEaten = { food.remove(pellet) })

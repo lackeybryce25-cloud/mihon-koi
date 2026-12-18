@@ -124,6 +124,12 @@ data object SettingsNemoScreen : SearchableSettings {
                         visible = livingPond,
                     ),
                     Preference.PreferenceItem.SwitchPreference(
+                        preference = nemoPreferences.pondVisitors,
+                        title = stringResource(MR.strings.pref_nemo_pond_visitors),
+                        subtitle = stringResource(MR.strings.pref_nemo_pond_visitors_summary),
+                        visible = livingPond,
+                    ),
+                    Preference.PreferenceItem.SwitchPreference(
                         preference = nemoPreferences.pondDecorations,
                         title = stringResource(MR.strings.pref_nemo_pond_decorations),
                         subtitle = stringResource(MR.strings.pref_nemo_pond_decorations_summary),
