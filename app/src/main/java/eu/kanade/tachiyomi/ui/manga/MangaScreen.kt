@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.result.LocalResultEventBus
+import androidx.navigation3.runtime.result.ResultEffect
 import androidx.navigation3.runtime.result.ResultEventBus
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import eu.kanade.domain.manga.model.toSManga
@@ -26,6 +27,7 @@ import eu.kanade.presentation.manga.ChapterSettingsDialog
 import eu.kanade.presentation.manga.DuplicateMangaDialog
 import eu.kanade.presentation.manga.EditCoverAction
 import eu.kanade.presentation.manga.MangaScreen
+import eu.kanade.presentation.manga.components.BackupSourceDialog
 import eu.kanade.presentation.manga.components.DeleteChaptersDialog
 import eu.kanade.presentation.manga.components.EditTitleDialog
 import eu.kanade.presentation.manga.components.MangaCoverDialog
@@ -40,6 +42,7 @@ import eu.kanade.tachiyomi.source.isLocalOrStub
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSearchEvent
 import eu.kanade.tachiyomi.ui.home.TabEvent
+import eu.kanade.tachiyomi.ui.manga.fallback.BackupSourcePicked
 import eu.kanade.tachiyomi.ui.reader.ReaderActivity
 import eu.kanade.tachiyomi.util.system.copyToClipboard
 import eu.kanade.tachiyomi.util.system.launchOrToast
@@ -53,6 +56,7 @@ import logcat.LogPriority
 import mihon.core.navigation.BrowseSourceRoute
 import mihon.core.navigation.CategoryRoute
 import mihon.core.navigation.CoverPickerRoute
+import mihon.core.navigation.FallbackSourceSearchRoute
 import mihon.core.navigation.GlobalSearchRoute
 import mihon.core.navigation.HomeRoute
 import mihon.core.navigation.LocalAssistUrl
@@ -171,6 +175,9 @@ fun MangaScreen(
         onMigrateClicked = {
             navigator.push(MigrationConfigRoute(successState.manga.id))
         }.takeIf { successState.manga.favorite },
+        onBackupSourceClicked = viewModel::showBackupSourceDialog.takeIf {
+            successState.manga.favorite && !successState.manga.isLocal()
+        },
         onEditNotesClicked = { navigator.push(MangaNotesRoute(mangaId = successState.manga.id)) },
         onEditTitleClicked = viewModel::showEditTitleDialog.takeIf { successState.manga.favorite },
         onMultiBookmarkClicked = viewModel::bookmarkChapters,
@@ -184,6 +191,10 @@ fun MangaScreen(
     )
 
     var showScanlatorsDialog by remember { mutableStateOf(false) }
+
+    ResultEffect<BackupSourcePicked> {
+        if (it.mangaId == mangaId) viewModel.useAsBackupSource(it.pickedMangaId)
+    }
 
     val onDismissRequest = { viewModel.dismissDialog() }
     when (val dialog = successState.dialog) {
@@ -297,6 +308,16 @@ fun MangaScreen(
             } else {
                 LoadingScreen(Modifier.systemBarsPadding())
             }
+        }
+        is MangaViewModel.Dialog.BackupSource -> {
+            BackupSourceDialog(
+                ownSourceName = successState.source.name,
+                current = dialog.current,
+                currentSourceName = dialog.currentSourceName,
+                onDismissRequest = onDismissRequest,
+                onChoose = { navigator.push(FallbackSourceSearchRoute(mangaId)) },
+                onRemove = viewModel::removeBackupSource,
+            )
         }
         is MangaViewModel.Dialog.EditTitle -> {
             EditTitleDialog(

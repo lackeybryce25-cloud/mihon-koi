@@ -47,6 +47,7 @@ import eu.kanade.tachiyomi.ui.download.DownloadQueueScreen
 import eu.kanade.tachiyomi.ui.home.HomeScreen
 import eu.kanade.tachiyomi.ui.manga.MangaScreen
 import eu.kanade.tachiyomi.ui.manga.cover.CoverPickerScreen
+import eu.kanade.tachiyomi.ui.manga.fallback.FallbackSourceSearchScreen
 import eu.kanade.tachiyomi.ui.manga.notes.MangaNotesScreen
 import eu.kanade.tachiyomi.ui.manga.track.TrackInfoDialog
 import eu.kanade.tachiyomi.ui.more.NewUpdateScreen
@@ -117,6 +118,9 @@ fun EntryProviderScope<NavKey>.appEntries() {
     }
     entry<MigrateSearchRoute> { route ->
         MigrateSearchScreen(route.mangaId)
+    }
+    entry<FallbackSourceSearchRoute> { route ->
+        FallbackSourceSearchScreen(route.mangaId)
     }
     entry<MigrateSourceSearchRoute> { route ->
         MigrateSourceSearchScreen(route.currentMangaId, route.sourceId, route.query)

@@ -1,7 +1,9 @@
 package eu.kanade.presentation.manga.components
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -23,6 +25,7 @@ import eu.kanade.tachiyomi.util.system.isReleaseBuildType
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
 import tachiyomi.domain.manga.interactor.FetchInterval
+import tachiyomi.domain.manga.model.FallbackSource
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.WheelTextPicker
 import tachiyomi.presentation.core.components.material.padding
@@ -147,6 +150,67 @@ fun SetIntervalDialog(
                 onDismissRequest()
             }) {
                 Text(text = stringResource(MR.strings.action_ok))
+            }
+        },
+    )
+}
+
+/**
+ * Shows the backup source a manga's chapters are read from when [ownSourceName] fails, and lets the user pick or
+ * remove one.
+ */
+@Composable
+fun BackupSourceDialog(
+    ownSourceName: String,
+    current: FallbackSource?,
+    currentSourceName: String?,
+    onDismissRequest: () -> Unit,
+    onChoose: () -> Unit,
+    onRemove: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismissRequest,
+        dismissButton = {
+            TextButton(onClick = onDismissRequest) {
+                Text(text = stringResource(MR.strings.action_cancel))
+            }
+        },
+        confirmButton = {
+            Row {
+                if (current != null) {
+                    TextButton(
+                        onClick = {
+                            onDismissRequest()
+                            onRemove()
+                        },
+                    ) {
+                        Text(text = stringResource(MR.strings.action_remove))
+                    }
+                }
+                TextButton(
+                    onClick = {
+                        onDismissRequest()
+                        onChoose()
+                    },
+                ) {
+                    Text(text = stringResource(MR.strings.backup_source_choose))
+                }
+            }
+        },
+        title = {
+            Text(text = stringResource(MR.strings.backup_source))
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small)) {
+                Text(text = stringResource(MR.strings.backup_source_summary, ownSourceName))
+                Text(
+                    text = if (current != null) {
+                        stringResource(MR.strings.backup_source_current, current.title, currentSourceName.orEmpty())
+                    } else {
+                        stringResource(MR.strings.backup_source_none)
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                )
             }
         },
     )

@@ -22,6 +22,8 @@ import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceViewModel
 import eu.kanade.tachiyomi.ui.browse.source.browse.SourceFilterDialog
 import eu.kanade.tachiyomi.ui.home.TabEvent
+import eu.kanade.tachiyomi.ui.manga.fallback.BackupSourcePicked
+import mihon.core.navigation.FallbackSourceSearchRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaRoute
 import mihon.core.navigation.MigrationListRoute
@@ -89,8 +91,15 @@ fun MigrateSourceSearchScreen(
             val migrateListRoute = navigator
                 .routes.filterIsInstance<MigrationListRoute>()
                 .lastOrNull()
+            val previousRoute = navigator.routes.getOrNull(navigator.routes.lastIndex - 1)
 
-            if (migrateListRoute == null) {
+            // Opened from picking a backup source, so the pick goes back to the manga instead of migrating
+            if (previousRoute is FallbackSourceSearchRoute) {
+                resultEventBus.sendResult(
+                    result = BackupSourcePicked(mangaId = currentMangaId, pickedMangaId = it.id),
+                )
+                navigator.popTo { screen -> screen is MangaRoute }
+            } else if (migrateListRoute == null) {
                 viewModel.showMigrateDialog(currentMangaId = currentMangaId, target = it)
             } else {
                 resultEventBus.sendResult(

@@ -26,7 +26,9 @@ import eu.kanade.domain.base.BasePreferences
 import eu.kanade.domain.chapter.interactor.GetAvailableScanlators
 import eu.kanade.domain.chapter.interactor.SetReadStatus
 import eu.kanade.domain.manga.interactor.GetExcludedScanlators
+import eu.kanade.domain.manga.interactor.GetFallbackSource
 import eu.kanade.domain.manga.interactor.SetExcludedScanlators
+import eu.kanade.domain.manga.interactor.SetFallbackSource
 import eu.kanade.domain.manga.interactor.UpdateManga
 import eu.kanade.domain.manga.model.chaptersFiltered
 import eu.kanade.domain.manga.model.downloadedFilter
@@ -99,8 +101,10 @@ import tachiyomi.domain.chapter.service.getChapterSort
 import tachiyomi.domain.chapter.service.missingChaptersCount
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.manga.interactor.GetDuplicateLibraryManga
+import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.interactor.GetMangaWithChapters
 import tachiyomi.domain.manga.interactor.SetMangaChapterFlags
+import tachiyomi.domain.manga.model.FallbackSource
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.MangaWithChapterCount
 import tachiyomi.domain.manga.model.applyFilter
@@ -145,6 +149,9 @@ class MangaViewModel(
     private val sourceManager: SourceManager,
     private val refreshTracks: RefreshTracks,
     private val coverCache: CoverCache,
+    private val getManga: GetManga,
+    private val getFallbackSource: GetFallbackSource,
+    private val setFallbackSource: SetFallbackSource,
 ) : ViewModel() {
 
     private val subscriberGate = SubscriberGate()
@@ -1072,6 +1079,7 @@ class MangaViewModel(
         data object SettingsSheet : Dialog
         data object FullCover : Dialog
         data class EditTitle(val manga: Manga) : Dialog
+        data class BackupSource(val current: FallbackSource?, val currentSourceName: String?) : Dialog
     }
 
     fun dismissDialog() {
@@ -1141,6 +1149,30 @@ class MangaViewModel(
     fun showMigrateDialog(duplicate: Manga) {
         val manga = successState?.manga ?: return
         dialog.value = Dialog.Migrate(target = manga, current = duplicate)
+    }
+
+    fun showBackupSourceDialog() {
+        viewModelScope.launch {
+            val current = getFallbackSource.await(mangaId)
+            val currentSourceName = current?.let { sourceManager.getOrStub(it.sourceId).name }
+            dialog.value = Dialog.BackupSource(current, currentSourceName)
+        }
+    }
+
+    /** Reads this manga's chapters from [pickedMangaId], a search result on another source, when its own fails. */
+    fun useAsBackupSource(pickedMangaId: Long) {
+        viewModelScope.launch {
+            val picked = getManga.await(pickedMangaId) ?: return@launch
+            setFallbackSource.await(mangaId, FallbackSource(picked.source, picked.url, picked.title))
+            val sourceName = sourceManager.getOrStub(picked.source).name
+            snackbarHostState.showSnackbar(context.stringResource(MR.strings.backup_source_set, sourceName))
+        }
+    }
+
+    fun removeBackupSource() {
+        viewModelScope.launch {
+            setFallbackSource.await(mangaId, null)
+        }
     }
 
     fun setExcludedScanlators(excludedScanlators: Set<String>) {
