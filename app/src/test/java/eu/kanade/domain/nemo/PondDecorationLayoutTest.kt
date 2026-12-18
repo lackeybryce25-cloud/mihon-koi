@@ -1,7 +1,9 @@
 package eu.kanade.domain.nemo
 
 import io.kotest.matchers.floats.plusOrMinus
+import io.kotest.matchers.ints.shouldBeLessThan
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 import org.junit.jupiter.api.Test
 
 class PondDecorationLayoutTest {
@@ -49,12 +51,53 @@ class PondDecorationLayoutTest {
     }
 
     @Test
-    fun `normal repeats the decorations for every stretch and mirrors every second one`() {
+    fun `the first stretch has every decoration at its slot and at the usual size`() {
+        val all = PondDecoration.entries
+        val spots = decorationSpots(all, PondDecorationDensity.NORMAL, bands = 3).take(all.size)
+
+        spots.map { it.decoration } shouldBe all
+        spots.zip(all).forEach { (spot, decoration) -> (spot.x * 3f) shouldBe (decoration.slot plusOrMinus 0.0001f) }
+        spots.all { it.size == 1f && !it.flipped } shouldBe true
+    }
+
+    @Test
+    fun `later stretches are mirrored across the pond and varied`() {
         val spots = decorationSpots(listOf(PondDecoration.CORAL), PondDecorationDensity.NORMAL, bands = 2)
 
         spots.size shouldBe 2
-        spots[0].x shouldBe (PondDecoration.CORAL.slot / 2f plusOrMinus 0.0001f)
-        spots[1].x shouldBe ((1f + 1f - PondDecoration.CORAL.slot) / 2f plusOrMinus 0.0001f)
+        val mirroredSlot = 1f - PondDecoration.CORAL.slot
+        (spots[1].x * 2f - 1f) shouldBe (mirroredSlot plusOrMinus 0.061f)
+        (spots[1].size in 0.85f..1.15f) shouldBe true
+    }
+
+    @Test
+    fun `later stretches are not a copy of the first`() {
+        val spots = decorationSpots(everything, PondDecorationDensity.NORMAL, bands = 4)
+        val inStretch = spots.groupBy { (it.x * 4f).toInt().coerceAtMost(3) }
+
+        val first = inStretch.getValue(0).map { it.decoration to it.size }
+        (1..3).forEach { stretch ->
+            inStretch.getValue(stretch).map { it.decoration to it.size } shouldNotBe first
+        }
+        spots.drop(everything.size).any { it.flipped } shouldBe true
+    }
+
+    @Test
+    fun `ground cover is in every stretch and the first stretch keeps everything`() {
+        val all = PondDecoration.entries
+        val spots = decorationSpots(all, PondDecorationDensity.NORMAL, bands = 4)
+
+        listOf(PondDecoration.PEBBLES, PondDecoration.SEAWEED, PondDecoration.CORAL).forEach { cover ->
+            spots.count { it.decoration == cover } shouldBe 4
+        }
+        all.forEach { decoration -> spots.any { it.decoration == decoration } shouldBe true }
+    }
+
+    @Test
+    fun `some stretches leave out decorations that stand alone`() {
+        val spots = decorationSpots(everything, PondDecorationDensity.NORMAL, bands = 4)
+
+        spots.size shouldBeLessThan everything.size * 4
     }
 
     @Test

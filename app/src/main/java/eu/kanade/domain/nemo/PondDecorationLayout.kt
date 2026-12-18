@@ -26,8 +26,16 @@ enum class PondDecorationTint {
     SOFT,
 }
 
-/** Where one drawing of a decoration goes: [x] across the pond from 0 to 1, and its [size] next to the usual one. */
-data class DecorationSpot(val decoration: PondDecoration, val x: Float, val size: Float)
+/**
+ * Where one drawing of a decoration goes: [x] across the pond from 0 to 1, its [size] next to the usual one, and
+ * whether it is drawn [flipped] left to right.
+ */
+data class DecorationSpot(
+    val decoration: PondDecoration,
+    val x: Float,
+    val size: Float,
+    val flipped: Boolean = false,
+)
 
 /** The number of stretches of about 360dp that a pond [widthDp] wide is drawn in, from 1. */
 fun decorationBandsFor(widthDp: Float): Int = (widthDp / BAND_DP).roundToInt().coerceIn(1, MAX_BANDS)
@@ -38,10 +46,12 @@ fun decorationScaleFor(widthDp: Float): Float {
 }
 
 /**
- * Every drawing of [decorations] for a pond made of [bands] stretches. Each stretch has the same decorations in the
- * same slots, and every second stretch is mirrored so a wide pond does not repeat itself. [PondDecorationDensity.LUSH]
- * adds smaller copies beside the decorations that grow in groups. The slots are fixed, so nothing moves when a
- * decoration is hidden or the pond is redrawn.
+ * Every drawing of [decorations] for a pond made of [bands] stretches. The first stretch has every decoration at its
+ * slot. The others are mirrored across the pond and each decoration in them is nudged, resized and flipped a little
+ * differently, and the ones that stand alone are left out of some stretches, so a wide pond does not repeat itself.
+ * [PondDecorationDensity.LUSH] adds smaller copies beside the decorations that grow in groups, each varied the same
+ * way. Nothing is random: the same decoration in the same stretch is always laid out the same, so nothing moves when
+ * a decoration is hidden or the pond is redrawn.
  */
 fun decorationSpots(
     decorations: List<PondDecoration>,
@@ -54,16 +64,58 @@ fun decorationSpots(
         repeat(stretches) { stretch ->
             val mirrored = stretch % 2 == 1
             decorations.forEach { decoration ->
+                if (stretch > 0 && decoration.leftOutOf(stretch)) return@forEach
+
                 val copies = if (amount == PondDecorationDensity.LUSH) decoration.lushCopies() else 1
                 repeat(copies) { copy ->
                     val neighbour = Neighbours.getOrNull(copy - 1)
-                    val slot = decoration.slot + (neighbour?.shift ?: 0f)
+                    val varied = stretch > 0 || copy > 0
+                    val slot = decoration.slot + (neighbour?.shift ?: 0f) + if (varied) {
+                        decoration.variation(stretch, copy, Salt.SHIFT) * MAX_SHIFT
+                    } else {
+                        0f
+                    }
                     val inStretch = (if (mirrored) 1f - slot else slot).coerceIn(EDGE, 1f - EDGE)
-                    add(DecorationSpot(decoration, (stretch + inStretch) / stretches, neighbour?.size ?: 1f))
+                    val size = (neighbour?.size ?: 1f) * if (varied) {
+                        1f + decoration.variation(stretch, copy, Salt.SIZE) * MAX_SIZE_CHANGE
+                    } else {
+                        1f
+                    }
+                    val flipped = varied && decoration.variation(stretch, copy, Salt.FLIP) > 0f
+                    add(DecorationSpot(decoration, (stretch + inStretch) / stretches, size, flipped))
                 }
             }
         }
     }
+}
+
+/** Whether [this] is missing from [stretch]. Only the ones that stand alone are, and the first stretch keeps all. */
+private fun PondDecoration.leftOutOf(stretch: Int): Boolean {
+    if (!standsAlone()) return false
+    return (variation(stretch, copy = 0, Salt.LEAVE_OUT) + 1f) / 2f < LEAVE_OUT_SHARE
+}
+
+private fun PondDecoration.standsAlone(): Boolean = when (this) {
+    PondDecoration.PEBBLES, PondDecoration.SEAWEED, PondDecoration.CORAL -> false
+    PondDecoration.DRIFTWOOD,
+    PondDecoration.LILY_PAD,
+    PondDecoration.LOTUS,
+    PondDecoration.ROCK_ARCH,
+    PondDecoration.TREASURE_CHEST,
+    PondDecoration.LANTERN,
+    PondDecoration.SUNKEN_SHIP,
+    -> true
+}
+
+private enum class Salt { SHIFT, SIZE, FLIP, LEAVE_OUT }
+
+/** A fixed number from -1 to 1 for this decoration, stretch, copy and [salt], so a layout never changes. */
+private fun PondDecoration.variation(stretch: Int, copy: Int, salt: Salt): Float {
+    var hash = ordinal * 7_919 + stretch * 104_729 + copy * 1_299_709 + salt.ordinal * 15_485_863
+    hash = (hash xor (hash ushr 15)) * MIX_ONE
+    hash = (hash xor (hash ushr 13)) * MIX_TWO
+    hash = hash xor (hash ushr 16)
+    return (hash and 0xFFFF) / 32_767.5f - 1f
 }
 
 /** A copy that stands beside the first: [shift] across a stretch, from -1 to 1, and its [size] next to the first. */
@@ -90,3 +142,8 @@ private const val BAND_DP = 360f
 private const val MAX_BANDS = 4
 private const val MAX_WIDTH_GROWTH = 0.2f
 private const val EDGE = 0.05f
+private const val MAX_SHIFT = 0.06f
+private const val MAX_SIZE_CHANGE = 0.15f
+private const val LEAVE_OUT_SHARE = 0.35f
+private const val MIX_ONE = -2_048_144_789
+private const val MIX_TWO = -1_028_477_387

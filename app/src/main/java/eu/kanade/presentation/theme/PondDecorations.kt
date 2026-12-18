@@ -85,7 +85,7 @@ internal fun PondDecorations(
             spots.forEach { spot ->
                 val resting = if (spot.decoration.onSurface) SURFACE_LINE else FLOOR_LINE
                 val anchor = Offset(size.width * spot.x, size.height * resting)
-                drawDecoration(spot.decoration, anchor, unit * spot.size)
+                drawDecoration(spot.decoration, anchor, unit * spot.size, spot.flipped)
             }
         }
     }
@@ -123,20 +123,27 @@ internal fun DrawScope.drawDecorationSample(decoration: PondDecoration) {
  * Draws [decoration] with its middle over [anchor.x] and its foot on [anchor.y], or for the lily pad the water line,
  * at [unit] pixels for each drawing unit. The drawings share one coordinate space, with the foot near y = 85.
  */
-private fun DrawScope.drawDecoration(decoration: PondDecoration, anchor: Offset, unit: Float) {
-    translate(anchor.x - decoration.middleX() * unit, anchor.y - decoration.footY() * unit) {
-        scale(unit, unit, pivot = Offset.Zero) {
-            when (decoration) {
-                PondDecoration.PEBBLES -> pebbles()
-                PondDecoration.SEAWEED -> seaweed()
-                PondDecoration.DRIFTWOOD -> driftwood()
-                PondDecoration.LILY_PAD -> lilyPad()
-                PondDecoration.LOTUS -> lotus()
-                PondDecoration.ROCK_ARCH -> rockArch()
-                PondDecoration.TREASURE_CHEST -> treasureChest()
-                PondDecoration.CORAL -> coral()
-                PondDecoration.LANTERN -> lantern()
-                PondDecoration.SUNKEN_SHIP -> sunkenShip()
+private fun DrawScope.drawDecoration(
+    decoration: PondDecoration,
+    anchor: Offset,
+    unit: Float,
+    flipped: Boolean = false,
+) {
+    translate(anchor.x, anchor.y) {
+        scale(if (flipped) -unit else unit, unit, pivot = Offset.Zero) {
+            translate(-decoration.middleX(), -decoration.footY()) {
+                when (decoration) {
+                    PondDecoration.PEBBLES -> pebbles()
+                    PondDecoration.SEAWEED -> seaweed()
+                    PondDecoration.DRIFTWOOD -> driftwood()
+                    PondDecoration.LILY_PAD -> lilyPad()
+                    PondDecoration.LOTUS -> lotus()
+                    PondDecoration.ROCK_ARCH -> rockArch()
+                    PondDecoration.TREASURE_CHEST -> treasureChest()
+                    PondDecoration.CORAL -> coral()
+                    PondDecoration.LANTERN -> lantern()
+                    PondDecoration.SUNKEN_SHIP -> sunkenShip()
+                }
             }
         }
     }
