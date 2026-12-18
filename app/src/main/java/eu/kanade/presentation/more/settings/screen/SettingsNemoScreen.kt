@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.LocalContext
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.domain.nemo.PondDecorationDensity
 import eu.kanade.domain.nemo.PondEggNames
+import eu.kanade.domain.nemo.PondSize
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.theme.AQUARIUM_MAX_FISH
 import eu.kanade.tachiyomi.data.backup.create.BackupCreateWorker
@@ -111,6 +112,12 @@ data object SettingsNemoScreen : SearchableSettings {
                         preference = nemoPreferences.pondEggs,
                         title = stringResource(MR.strings.pref_nemo_pond_eggs),
                         subtitle = stringResource(MR.strings.pref_nemo_pond_eggs_summary, PondEggNames.joinToString()),
+                        visible = livingPond,
+                    ),
+                    Preference.PreferenceItem.ListPreference(
+                        preference = nemoPreferences.pondSize,
+                        entries = PondSize.entries.associateWith { stringResource(it.titleRes()) },
+                        title = stringResource(MR.strings.pref_nemo_pond_size),
                         visible = livingPond,
                     ),
                     Preference.PreferenceItem.SwitchPreference(
@@ -225,6 +232,12 @@ data object SettingsNemoScreen : SearchableSettings {
     }
 
     private const val NO_SOURCE = -1L
+
+    private fun PondSize.titleRes(): StringResource = when (this) {
+        PondSize.COMPACT -> MR.strings.pond_size_compact
+        PondSize.HALF -> MR.strings.pond_size_half
+        PondSize.FULL -> MR.strings.pond_size_full
+    }
 
     private fun PondDecorationDensity.titleRes(): StringResource = when (this) {
         PondDecorationDensity.LIGHT -> MR.strings.pond_density_light

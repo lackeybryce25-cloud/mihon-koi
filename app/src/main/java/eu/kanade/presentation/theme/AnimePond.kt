@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import eu.kanade.domain.nemo.isLivingPondStatus
 import eu.kanade.domain.nemo.isUpsideDownDay
 import eu.kanade.domain.nemo.toAnimePondSchool
@@ -45,7 +46,8 @@ fun AnimePond(
     val moment = rememberPondMoment(withStreak = !collapsed)
     val customEggs = rememberCustomEggs()
     val byId = remember(entries) { entries.associateBy { it.libraryId } }
-    val decorations = rememberPondDecorations()
+    val size by preferences.pondSize.collectAsState()
+    val decorations = rememberPondDecorations(size)
 
     PondShell(
         collapsed = collapsed,
@@ -64,6 +66,7 @@ fun AnimePond(
                 newlyOut = MR.strings.pond_fish_new_episodes,
                 onOpen = onOpen,
                 decorations = decorations,
+                height = size.livingHeightDp.dp,
             )
         } else {
             val swimmers by preferences.aquariumFish.collectAsState()
@@ -78,6 +81,7 @@ fun AnimePond(
                 upsideDown = moment.isUpsideDownDay,
                 waterTint = waterTintFor(AnilistListStatus.fromTrackStatus(status)?.categoryName.orEmpty()),
                 decorations = decorations,
+                height = size.aquariumHeightDp.dp,
                 onOpen = onOpen,
             )
         }

@@ -25,7 +25,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import dev.icerock.moko.resources.StringResource
-import eu.kanade.domain.nemo.POND_MAX_DECORATIONS
 import eu.kanade.domain.nemo.PondDecoration
 import eu.kanade.domain.nemo.chaptersForNextLevel
 import eu.kanade.domain.nemo.pondLevelToShow
@@ -48,6 +47,7 @@ fun PondDecorationsScreen() {
     val preferences = remember { context.appGraph.nemoPreferences }
     val savedLevel by preferences.pondLevel.collectAsState()
     val hidden by preferences.hiddenPondDecorations.collectAsState()
+    val size by preferences.pondSize.collectAsState()
     val chapters by produceState<Int?>(initialValue = null) { value = readLifetimeChapters(context) }
     val level = pondLevelToShow(chaptersRead = chapters ?: 0, highest = savedLevel)
 
@@ -78,7 +78,7 @@ fun PondDecorationsScreen() {
             }
             item {
                 Text(
-                    text = stringResource(MR.strings.pond_decorations_cap, POND_MAX_DECORATIONS),
+                    text = stringResource(MR.strings.pond_decorations_cap, size.decorationCap),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),

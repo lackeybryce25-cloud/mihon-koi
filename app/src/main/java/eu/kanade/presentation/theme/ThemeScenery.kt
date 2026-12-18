@@ -144,7 +144,8 @@ internal fun koiFor(appTheme: AppTheme): List<Koi> {
 
 /**
  * A pond with koi swimming and bubbles rising, in the colors of the current theme. [waterTint] colors the water, and
- * [swimmers] swim in place of the koi when they are given. It shows nothing when [appTheme] is null, which by default
+ * [swimmers] swim in place of the koi when they are given. [height] is the pond's own, which the pond size setting
+ * chooses. It shows nothing when [appTheme] is null, which by default
  * is when the theme has no scenery or decorations are turned off.
  */
 @Composable
@@ -152,6 +153,7 @@ fun KoiPond(
     modifier: Modifier = Modifier,
     waterTint: Color? = null,
     appTheme: AppTheme? = LocalDecoratedTheme.current,
+    height: Dp = PondHeight,
     swimmers: (@Composable BoxWithConstraintsScope.() -> Unit)? = null,
 ) {
     if (appTheme == null) return
@@ -160,20 +162,20 @@ fun KoiPond(
     BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
-            .height(PondHeight)
+            .height(height)
             .clip(RoundedCornerShape(bottomStart = PondCorner, bottomEnd = PondCorner))
             .background(Brush.verticalGradient(listOf(colors.primaryContainer, colors.surface))),
     ) {
         if (waterTint != null) Box(modifier = Modifier.fillMaxSize().background(waterTint))
         BubbleField(modifier = Modifier.fillMaxSize())
-        if (swimmers == null) PlainKoi(appTheme) else swimmers()
+        if (swimmers == null) PlainKoi(appTheme, depthScale = height / PondHeight) else swimmers()
         PondEdge(appTheme, modifier = Modifier.align(Alignment.BottomCenter))
     }
 }
 
 /** The koi of the theme, swimming back and forth across the pond. */
 @Composable
-private fun BoxWithConstraintsScope.PlainKoi(appTheme: AppTheme) {
+private fun BoxWithConstraintsScope.PlainKoi(appTheme: AppTheme, depthScale: Float) {
     val colors = MaterialTheme.colorScheme
     val koi = koiFor(appTheme)
     val transition = rememberInfiniteTransition(label = "koi")
@@ -188,7 +190,7 @@ private fun BoxWithConstraintsScope.PlainKoi(appTheme: AppTheme) {
     koi.forEach { fish ->
         Column(
             modifier = Modifier
-                .padding(top = fish.top)
+                .padding(top = fish.top * depthScale)
                 .graphicsLayer {
                     val travel = widthPx + size.width
                     val progress = (lap.value * fish.laps + fish.phase) % 1f

@@ -76,6 +76,7 @@ import eu.kanade.domain.nemo.PondEgg
 import eu.kanade.domain.nemo.PondFish
 import eu.kanade.domain.nemo.PondMoment
 import eu.kanade.domain.nemo.PondSchool
+import eu.kanade.domain.nemo.PondSize
 import eu.kanade.domain.nemo.PondSwim
 import eu.kanade.domain.nemo.PondTempo
 import eu.kanade.domain.nemo.asFinished
@@ -139,6 +140,7 @@ fun LibraryPond(
     val preferences = remember { context.appGraph.nemoPreferences }
     val enabled by preferences.livingPond.collectAsState()
     val collapsed by preferences.livingPondCollapsed.collectAsState()
+    val size by preferences.pondSize.collectAsState()
     if (!enabled || category == null) return
 
     // Outside the fish themes the pond still shows, in the theme's own colors
@@ -146,7 +148,7 @@ fun LibraryPond(
     val aquariumPicks = remember { mutableMapOf<Long, List<Long>>() }
     val moment = rememberPondMoment(withStreak = !collapsed)
     val customEggs = rememberCustomEggs()
-    val decorations = rememberPondDecorations()
+    val decorations = rememberPondDecorations(size)
 
     PondShell(
         collapsed = collapsed,
@@ -181,6 +183,7 @@ fun LibraryPond(
                 leaving = leaving,
                 onLeft = { id -> leaving.removeAll { it.fish.titleId == id } },
                 decorations = decorations,
+                height = size.livingHeightDp.dp,
             )
         } else {
             val swimmers by preferences.aquariumFish.collectAsState()
@@ -211,6 +214,7 @@ fun LibraryPond(
                 upsideDown = moment.isUpsideDownDay,
                 waterTint = waterTintFor(category.name),
                 decorations = decorations,
+                height = size.aquariumHeightDp.dp,
                 onOpen = onOpenManga,
             )
         }
@@ -379,6 +383,7 @@ internal fun LivingPond(
     leaving: List<LeavingFish> = emptyList(),
     onLeft: (Long) -> Unit = {},
     decorations: ShownDecorations = ShownDecorations.None,
+    height: Dp = PondSize.HALF.livingHeightDp.dp,
 ) {
     val colors = MaterialTheme.colorScheme
     val context = LocalContext.current
@@ -466,7 +471,7 @@ internal fun LivingPond(
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxWidth()
-            .height(LivingPondHeight)
+            .height(height)
             .clip(RoundedCornerShape(bottomStart = PondCorner, bottomEnd = PondCorner))
             .background(Brush.verticalGradient(listOf(colors.primaryContainer, colors.surface))),
     ) {
@@ -883,7 +888,6 @@ private fun NibbleHeart(heart: Heart, color: Color, onDone: () -> Unit) {
     )
 }
 
-private val LivingPondHeight = 168.dp
 private val CollapsedHeight = 32.dp
 private val CollapseButtonSize = 32.dp
 internal val HAT_ROOM = 16.dp

@@ -34,6 +34,9 @@ class NemoPreferences(
     /** Whether the library pond is folded away to a thin strip. */
     val livingPondCollapsed: Preference<Boolean> = preferenceStore.getBoolean("pref_nemo_living_pond_collapsed", false)
 
+    /** How much of the screen the pond takes, in the library and on the Anime tab. */
+    val pondSize: Preference<PondSize> = preferenceStore.getEnum("pref_nemo_pond_size", PondSize.HALF)
+
     /** Whether the pond draws the decorations its level has unlocked. The level keeps counting while this is off. */
     val pondDecorations: Preference<Boolean> = preferenceStore.getBoolean("pref_nemo_pond_decorations", true)
 

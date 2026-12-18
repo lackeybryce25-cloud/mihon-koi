@@ -27,8 +27,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.domain.nemo.PondFish
+import eu.kanade.domain.nemo.PondSize
 import eu.kanade.domain.nemo.pondSwimFor
 import eu.kanade.domain.ui.model.AppTheme
 import kotlin.math.PI
@@ -74,6 +76,7 @@ internal fun PondAquarium(
     waterTint: Color?,
     decorations: ShownDecorations,
     onOpen: (Long) -> Unit,
+    height: Dp = PondSize.HALF.aquariumHeightDp.dp,
 ) {
     val count = swimmers.coerceIn(1, AquariumLanes.size)
     val picks = remember(memoryKey, candidates, count, recentFirst) {
@@ -102,12 +105,13 @@ internal fun PondAquarium(
     val faces = swimmerFaces(appTheme)
 
     if (picks.isEmpty()) {
-        KoiPond(waterTint = waterTint, appTheme = appTheme)
+        KoiPond(waterTint = waterTint, appTheme = appTheme, height = height)
         return
     }
     KoiPond(
         waterTint = waterTint,
         appTheme = appTheme,
+        height = height,
         swimmers = {
             PondDecorations(decorations, AQUARIUM_DECORATION_SHARE, Modifier.fillMaxSize())
             picks.forEachIndexed { slot, id ->

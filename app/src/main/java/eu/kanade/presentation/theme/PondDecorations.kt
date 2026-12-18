@@ -31,6 +31,7 @@ import eu.kanade.domain.nemo.PondMaxLevel
 import eu.kanade.domain.nemo.decorationBandsFor
 import eu.kanade.domain.nemo.decorationScaleFor
 import eu.kanade.domain.nemo.decorationSpots
+import eu.kanade.domain.nemo.PondSize
 import eu.kanade.domain.nemo.decorationsToDraw
 import eu.kanade.domain.nemo.pondLevelToShow
 import eu.kanade.tachiyomi.util.system.toast
@@ -310,7 +311,7 @@ private fun DrawScope.sunkenShip() {
 
 /** The decorations to draw now, which is none with the switch off, and the same in every pond. */
 @Composable
-internal fun rememberPondDecorations(): ShownDecorations {
+internal fun rememberPondDecorations(size: PondSize): ShownDecorations {
     val context = LocalContext.current
     val preferences = remember { context.appGraph.nemoPreferences }
     val switchedOn by preferences.pondDecorations.collectAsState()
@@ -318,8 +319,9 @@ internal fun rememberPondDecorations(): ShownDecorations {
     val amount by preferences.pondDecorationDensity.collectAsState()
     val level = rememberPondLevel(announce = switchedOn)
 
-    return remember(level, switchedOn, hidden, amount) {
-        ShownDecorations(if (switchedOn) decorationsToDraw(level, hidden) else emptyList(), amount)
+    return remember(level, switchedOn, hidden, amount, size) {
+        val drawn = if (switchedOn) decorationsToDraw(level, hidden, size.decorationCap) else emptyList()
+        ShownDecorations(drawn, amount)
     }
 }
 
