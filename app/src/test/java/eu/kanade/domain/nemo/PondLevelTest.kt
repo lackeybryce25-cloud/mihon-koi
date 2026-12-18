@@ -67,14 +67,16 @@ class PondLevelTest {
         decorationsToDraw(level = 7, hidden = emptySet()) shouldBe listOf(
             PondDecoration.PEBBLES,
             PondDecoration.SEAWEED,
+            PondDecoration.DRIFTWOOD,
             PondDecoration.LILY_PAD,
+            PondDecoration.LOTUS,
             PondDecoration.ROCK_ARCH,
         )
     }
 
     @Test
     fun `a hidden decoration is left out`() {
-        decorationsToDraw(level = 7, hidden = setOf("SEAWEED", "ROCK_ARCH")) shouldBe listOf(
+        decorationsToDraw(level = 7, hidden = setOf("SEAWEED", "ROCK_ARCH", "DRIFTWOOD", "LOTUS")) shouldBe listOf(
             PondDecoration.PEBBLES,
             PondDecoration.LILY_PAD,
         )
@@ -84,15 +86,15 @@ class PondLevelTest {
     fun `the oldest decoration makes way when more are unlocked than the cap`() {
         val drawn = decorationsToDraw(level = PondMaxLevel, hidden = emptySet())
         drawn.size shouldBe POND_MAX_DECORATIONS
-        drawn.first() shouldBe PondDecoration.SEAWEED
+        drawn.first() shouldBe PondDecoration.LOTUS
         drawn.last() shouldBe PondDecoration.SUNKEN_SHIP
     }
 
     @Test
     fun `a smaller cap keeps the newest`() {
         decorationsToDraw(level = 7, hidden = emptySet(), cap = 3) shouldBe listOf(
-            PondDecoration.SEAWEED,
             PondDecoration.LILY_PAD,
+            PondDecoration.LOTUS,
             PondDecoration.ROCK_ARCH,
         )
     }
@@ -101,7 +103,7 @@ class PondLevelTest {
     fun `every decoration sits inside the pond and the floor ones do not crowd each other`() {
         PondDecoration.entries.all { it.slot in 0.05f..0.95f } shouldBe true
 
-        val floorSlots = PondDecoration.entries.filter { it != PondDecoration.LILY_PAD }.map { it.slot }.sorted()
+        val floorSlots = PondDecoration.entries.filter { !it.onSurface }.map { it.slot }.sorted()
         floorSlots.zipWithNext().all { (left, right) -> right - left >= 0.09f } shouldBe true
     }
 
@@ -109,6 +111,7 @@ class PondLevelTest {
     fun `every decoration has its own unlock level and the first one is level one`() {
         val levels = PondDecoration.entries.map { it.unlockLevel }
         levels.distinct() shouldBe levels
+        levels.sorted() shouldBe levels
         levels.first() shouldBe 1
         levels.all { it in 1..PondMaxLevel } shouldBe true
     }

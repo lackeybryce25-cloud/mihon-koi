@@ -14,6 +14,18 @@ enum class PondDecorationDensity {
     LUSH,
 }
 
+/** The colors the decorations are drawn in. */
+enum class PondDecorationTint {
+    /** The colors each decoration was drawn in. */
+    NATURAL,
+
+    /** The natural colors with the theme's own color washed over them, so the pond matches the app. */
+    THEMED,
+
+    /** The natural colors with half their strength, so the decorations stay in the background. */
+    SOFT,
+}
+
 /** Where one drawing of a decoration goes: [x] across the pond from 0 to 1, and its [size] next to the usual one. */
 data class DecorationSpot(val decoration: PondDecoration, val x: Float, val size: Float)
 
@@ -65,9 +77,13 @@ private val Neighbours = listOf(
 
 private fun PondDecoration.lushCopies(): Int = when (this) {
     PondDecoration.PEBBLES -> 4
-    PondDecoration.SEAWEED, PondDecoration.LILY_PAD, PondDecoration.CORAL -> 3
+    PondDecoration.SEAWEED, PondDecoration.LILY_PAD, PondDecoration.LOTUS, PondDecoration.CORAL -> 3
     PondDecoration.LANTERN -> 2
-    PondDecoration.ROCK_ARCH, PondDecoration.SUNKEN_SHIP -> 1
+    PondDecoration.ROCK_ARCH,
+    PondDecoration.SUNKEN_SHIP,
+    PondDecoration.DRIFTWOOD,
+    PondDecoration.TREASURE_CHEST,
+    -> 1
 }
 
 private const val BAND_DP = 360f

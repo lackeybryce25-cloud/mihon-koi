@@ -2,6 +2,7 @@ package eu.kanade.presentation.theme
 
 import android.content.Context
 import androidx.compose.foundation.Canvas
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -13,12 +14,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
@@ -27,11 +33,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import eu.kanade.domain.nemo.PondDecoration
 import eu.kanade.domain.nemo.PondDecorationDensity
+import eu.kanade.domain.nemo.PondDecorationTint
 import eu.kanade.domain.nemo.PondMaxLevel
+import eu.kanade.domain.nemo.PondSize
 import eu.kanade.domain.nemo.decorationBandsFor
 import eu.kanade.domain.nemo.decorationScaleFor
 import eu.kanade.domain.nemo.decorationSpots
-import eu.kanade.domain.nemo.PondSize
 import eu.kanade.domain.nemo.decorationsToDraw
 import eu.kanade.domain.nemo.pondLevelToShow
 import eu.kanade.tachiyomi.util.system.toast
@@ -46,7 +53,11 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.util.collectAsState
 
 /** The decorations to draw and how many of them, as the pond shows them now. */
-internal data class ShownDecorations(val decorations: List<PondDecoration>, val amount: PondDecorationDensity) {
+internal data class ShownDecorations(
+    val decorations: List<PondDecoration>,
+    val amount: PondDecorationDensity,
+    val tint: PondDecorationTint = PondDecorationTint.NATURAL,
+) {
     companion object {
         val None = ShownDecorations(emptyList(), PondDecorationDensity.NORMAL)
     }
@@ -65,21 +76,46 @@ internal fun PondDecorations(
 ) {
     if (shown.decorations.isEmpty()) return
 
+    val filter = tintFilter(shown.tint, MaterialTheme.colorScheme.primary)
     Canvas(modifier = modifier) {
         val widthDp = size.width / density
         val unit = size.height * heightShare / TALLEST_UNITS * decorationScaleFor(widthDp)
-        decorationSpots(shown.decorations, shown.amount, decorationBandsFor(widthDp)).forEach { spot ->
-            val resting = if (spot.decoration == PondDecoration.LILY_PAD) SURFACE_LINE else FLOOR_LINE
-            val anchor = Offset(size.width * spot.x, size.height * resting)
-            drawDecoration(spot.decoration, anchor, unit * spot.size)
+        val spots = decorationSpots(shown.decorations, shown.amount, decorationBandsFor(widthDp))
+        drawWithFilter(filter) {
+            spots.forEach { spot ->
+                val resting = if (spot.decoration.onSurface) SURFACE_LINE else FLOOR_LINE
+                val anchor = Offset(size.width * spot.x, size.height * resting)
+                drawDecoration(spot.decoration, anchor, unit * spot.size)
+            }
         }
+    }
+}
+
+private fun tintFilter(tint: PondDecorationTint, themeColor: Color): ColorFilter? = when (tint) {
+    PondDecorationTint.NATURAL -> null
+    PondDecorationTint.THEMED -> ColorFilter.tint(themeColor.copy(alpha = THEMED_STRENGTH), BlendMode.SrcAtop)
+    PondDecorationTint.SOFT -> ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(SOFT_SATURATION) })
+}
+
+/** Draws [content] through [filter] together, so the colors change once for the whole decoration layer. */
+private fun DrawScope.drawWithFilter(filter: ColorFilter?, content: DrawScope.() -> Unit) {
+    if (filter == null) {
+        content()
+        return
+    }
+
+    drawIntoCanvas { canvas ->
+        val paint = Paint().apply { colorFilter = filter }
+        canvas.saveLayer(Rect(Offset.Zero, size), paint)
+        content()
+        canvas.restore()
     }
 }
 
 /** A decoration drawn alone and as large as the canvas allows, for the gallery. */
 internal fun DrawScope.drawDecorationSample(decoration: PondDecoration) {
     val unit = minOf(size.height * SAMPLE_FILL / TALLEST_UNITS, size.width * SAMPLE_FILL / decoration.widthUnits())
-    val resting = if (decoration == PondDecoration.LILY_PAD) SAMPLE_SURFACE_LINE else SAMPLE_FLOOR_LINE
+    val resting = if (decoration.onSurface) SAMPLE_SURFACE_LINE else SAMPLE_FLOOR_LINE
     drawDecoration(decoration, anchor = Offset(size.width / 2f, size.height * resting), unit = unit)
 }
 
@@ -93,8 +129,11 @@ private fun DrawScope.drawDecoration(decoration: PondDecoration, anchor: Offset,
             when (decoration) {
                 PondDecoration.PEBBLES -> pebbles()
                 PondDecoration.SEAWEED -> seaweed()
+                PondDecoration.DRIFTWOOD -> driftwood()
                 PondDecoration.LILY_PAD -> lilyPad()
+                PondDecoration.LOTUS -> lotus()
                 PondDecoration.ROCK_ARCH -> rockArch()
+                PondDecoration.TREASURE_CHEST -> treasureChest()
                 PondDecoration.CORAL -> coral()
                 PondDecoration.LANTERN -> lantern()
                 PondDecoration.SUNKEN_SHIP -> sunkenShip()
@@ -106,11 +145,12 @@ private fun DrawScope.drawDecoration(decoration: PondDecoration, anchor: Offset,
 private fun PondDecoration.middleX(): Float = when (this) {
     PondDecoration.SEAWEED, PondDecoration.CORAL -> 76f
     PondDecoration.SUNKEN_SHIP -> 170f
+    PondDecoration.DRIFTWOOD -> 82f
     else -> 80f
 }
 
 private fun PondDecoration.footY(): Float = when (this) {
-    PondDecoration.LILY_PAD -> 34f
+    PondDecoration.LILY_PAD, PondDecoration.LOTUS -> 34f
     PondDecoration.LANTERN -> 84f
     PondDecoration.SUNKEN_SHIP -> 96f
     else -> 86f
@@ -119,8 +159,11 @@ private fun PondDecoration.footY(): Float = when (this) {
 private fun PondDecoration.widthUnits(): Float = when (this) {
     PondDecoration.PEBBLES -> 54f
     PondDecoration.SEAWEED -> 70f
+    PondDecoration.DRIFTWOOD -> 108f
     PondDecoration.LILY_PAD -> 60f
+    PondDecoration.LOTUS -> 64f
     PondDecoration.ROCK_ARCH -> 84f
+    PondDecoration.TREASURE_CHEST -> 72f
     PondDecoration.CORAL -> 84f
     PondDecoration.LANTERN -> 48f
     PondDecoration.SUNKEN_SHIP -> 180f
@@ -167,6 +210,80 @@ private fun DrawScope.seaweed() {
         moveTo(108f, 86f)
         cubicTo(114f, 78f, 102f, 72f, 108f, 64f)
     }
+}
+
+private fun DrawScope.driftwood() {
+    val bark = Color(0xFF8B6B4A)
+    fill(bark) {
+        moveTo(30f, 84f)
+        quadraticTo(34f, 74f, 52f, 72f)
+        lineTo(118f, 70f)
+        quadraticTo(132f, 72f, 134f, 82f)
+        lineTo(130f, 86f)
+        lineTo(36f, 86f)
+        close()
+    }
+    stroke(Color(0xFF6F5238), 5f) {
+        moveTo(96f, 72f)
+        lineTo(104f, 56f)
+        lineTo(112f, 50f)
+        moveTo(104f, 56f)
+        lineTo(98f, 46f)
+    }
+    stroke(Color(0xFF6F5238), 1f) {
+        moveTo(46f, 78f)
+        lineTo(84f, 77f)
+        moveTo(58f, 83f)
+        lineTo(112f, 82f)
+    }
+    oval(Color(0xFFC9AA7C), 132f, 80f, 3.5f, 5f)
+    oval(Color(0xFF5E9A4A), 78f, 71f, 11f, 2.5f)
+    oval(Color(0xFF5E9A4A), 50f, 73f, 6f, 2f)
+}
+
+private fun DrawScope.lotus() {
+    stroke(Color(0xFF3F7F4A), 2f) {
+        moveTo(80f, 38f)
+        cubicTo(76f, 54f, 84f, 70f, 80f, 86f)
+    }
+    oval(Color(0xFF5FAE4A), 56f, 36f, 10f, 3f)
+    oval(Color(0xFF4F9D58), 82f, 35f, 24f, 5f)
+    val outer = Color(0xFFF6C1D9)
+    fill(outer) {
+        moveTo(80f, 32f)
+        quadraticTo(66f, 24f, 64f, 12f)
+        quadraticTo(78f, 16f, 80f, 32f)
+    }
+    fill(outer) {
+        moveTo(80f, 32f)
+        quadraticTo(94f, 24f, 96f, 12f)
+        quadraticTo(82f, 16f, 80f, 32f)
+    }
+    fill(Color(0xFFF28BB0)) {
+        moveTo(80f, 32f)
+        quadraticTo(72f, 18f, 80f, 6f)
+        quadraticTo(88f, 18f, 80f, 32f)
+    }
+    drawCircle(Color(0xFFF7D77A), 2.5f, Offset(80f, 31f))
+}
+
+private fun DrawScope.treasureChest() {
+    val gold = Color(0xFFD4A93C)
+    drawRect(Color(0xFF8A5A2B), Offset(56f, 64f), Size(48f, 22f))
+    fill(Color(0xFF9C6A34)) {
+        moveTo(56f, 64f)
+        quadraticTo(56f, 50f, 80f, 50f)
+        quadraticTo(104f, 50f, 104f, 64f)
+        close()
+    }
+    drawRect(gold, Offset(56f, 62f), Size(48f, 4f))
+    drawRect(gold, Offset(62f, 56f), Size(4f, 30f))
+    drawRect(gold, Offset(94f, 56f), Size(4f, 30f))
+    drawRect(gold, Offset(75f, 60f), Size(10f, 10f))
+    drawCircle(Color(0xFF4A3018), 1.6f, Offset(80f, 65f))
+    oval(gold, 110f, 84f, 4f, 2f)
+    oval(Color(0xFFE8C45A), 117f, 85f, 3f, 1.8f)
+    oval(gold, 108f, 86f, 3f, 1.5f)
 }
 
 private fun DrawScope.lilyPad() {
@@ -317,11 +434,12 @@ internal fun rememberPondDecorations(size: PondSize): ShownDecorations {
     val switchedOn by preferences.pondDecorations.collectAsState()
     val hidden by preferences.hiddenPondDecorations.collectAsState()
     val amount by preferences.pondDecorationDensity.collectAsState()
+    val tint by preferences.pondDecorationTint.collectAsState()
     val level = rememberPondLevel(announce = switchedOn)
 
-    return remember(level, switchedOn, hidden, amount, size) {
+    return remember(level, switchedOn, hidden, amount, tint, size) {
         val drawn = if (switchedOn) decorationsToDraw(level, hidden, size.decorationCap) else emptyList()
-        ShownDecorations(drawn, amount)
+        ShownDecorations(drawn, amount, tint)
     }
 }
 
@@ -387,6 +505,8 @@ private const val LEVEL_CHECK_GAP_MILLIS = 60_000L
 
 // The tallest drawing is about this many units, so a share of the pond's height turns into a size for all of them
 private const val TALLEST_UNITS = 60f
+private const val THEMED_STRENGTH = 0.4f
+private const val SOFT_SATURATION = 0.5f
 
 // Where the foot of a decoration and the pad sit, as a share of the pond's height
 private const val FLOOR_LINE = 0.97f

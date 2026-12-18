@@ -49,6 +49,12 @@ class NemoPreferences(
         PondDecorationDensity.NORMAL,
     )
 
+    /** The colors the decorations are drawn in. */
+    val pondDecorationTint: Preference<PondDecorationTint> = preferenceStore.getEnum(
+        "pref_nemo_pond_decoration_tint",
+        PondDecorationTint.NATURAL,
+    )
+
     /** The decorations the user unticked in the gallery, by [PondDecoration] name. */
     val hiddenPondDecorations: Preference<Set<String>> = preferenceStore.getStringSet(
         "pref_nemo_hidden_pond_decorations",

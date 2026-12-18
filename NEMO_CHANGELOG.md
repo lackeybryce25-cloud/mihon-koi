@@ -72,6 +72,7 @@ Changes made in this fork on top of Mihon. Upstream changes are in [CHANGELOG.md
 - New Pond size setting (Settings, Nemo, Library pond): Compact, Half or Full. It sets how tall the pond is in the library and on the Anime tab, and how many decorations fit, three, five or six. Half is the pond as it was, with up to five decorations
 - Set the episodes you have watched with a scroll wheel in a show's tracking sheet on the Anime tab, the same as the wheel for chapters on a manga
 - Discover now tells you what you already have: a title in your library says In your library, one on your AniList Planning list says In Planning, and one on another list says On your list. Hold a title in Discover to hide it for good, and bring hidden titles back in Settings, Nemo, Discover, Hidden titles
+- Three new pond decorations: driftwood at level 3, a lotus at level 5 and a treasure chest at level 8, each with a tick in Choose decorations. A new Decoration colors setting (Settings, Nemo, Library pond) can wash the decorations in your theme's color or soften them. A small pond still draws only the newest decorations, so untick the ones you would rather keep
 
 ### Changed
 - App renamed to Mihon Koi with a new clownfish logo. Your downloads, backups and saved pages stay in the same folder.

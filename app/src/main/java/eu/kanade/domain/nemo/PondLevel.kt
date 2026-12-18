@@ -12,13 +12,18 @@ val PondMaxLevel: Int = PondLevelChapters.size
 
 /**
  * A decoration of the pond, drawn once the pond reaches [unlockLevel]. [slot] is where it sits across the pond, from 0
- * to 1, which is fixed so the pond looks the same each time and no decoration moves when another is hidden.
+ * to 1, which is fixed so the pond looks the same each time and no decoration moves when another is hidden. One
+ * that is [onSurface] floats at the water line and the rest stand on the floor. The entries stay in the order of their
+ * unlock levels, since the newest are the ones that win a place in a small pond.
  */
-enum class PondDecoration(val unlockLevel: Int, val slot: Float) {
+enum class PondDecoration(val unlockLevel: Int, val slot: Float, val onSurface: Boolean = false) {
     PEBBLES(unlockLevel = 1, slot = 0.29f),
     SEAWEED(unlockLevel = 2, slot = 0.17f),
-    LILY_PAD(unlockLevel = 4, slot = 0.66f),
+    DRIFTWOOD(unlockLevel = 3, slot = 0.92f),
+    LILY_PAD(unlockLevel = 4, slot = 0.66f, onSurface = true),
+    LOTUS(unlockLevel = 5, slot = 0.31f, onSurface = true),
     ROCK_ARCH(unlockLevel = 6, slot = 0.42f),
+    TREASURE_CHEST(unlockLevel = 8, slot = 0.68f),
     CORAL(unlockLevel = 9, slot = 0.56f),
     LANTERN(unlockLevel = 12, slot = 0.07f),
     SUNKEN_SHIP(unlockLevel = 15, slot = 0.80f),

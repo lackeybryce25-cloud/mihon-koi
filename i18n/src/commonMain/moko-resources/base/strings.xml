@@ -1247,6 +1247,10 @@
     <string name="pond_size_compact">Compact, a short pond</string>
     <string name="pond_size_half">Half, the usual pond</string>
     <string name="pond_size_full">Full, a tall pond</string>
+    <string name="pref_nemo_pond_decoration_tint">Decoration colors</string>
+    <string name="pond_tint_natural">Natural</string>
+    <string name="pond_tint_themed">Themed, washed in the theme\'s color</string>
+    <string name="pond_tint_soft">Soft, quieter colors</string>
     <string name="pref_nemo_pond_decoration_density">Decoration density</string>
     <string name="pond_density_light">Light, one of each</string>
     <string name="pond_density_normal">Normal, repeated across a wide pond</string>
@@ -1263,6 +1267,9 @@
     <string name="pond_decoration_unlocked_at">Unlocked at level %1$d</string>
     <string name="pond_decoration_pebbles">Pebbles</string>
     <string name="pond_decoration_seaweed">Seaweed</string>
+    <string name="pond_decoration_driftwood">Driftwood</string>
+    <string name="pond_decoration_lotus">Lotus</string>
+    <string name="pond_decoration_treasure_chest">Treasure chest</string>
     <string name="pond_decoration_lily_pad">Lily pad</string>
     <string name="pond_decoration_rock_arch">Rock arch</string>
     <string name="pond_decoration_coral">Coral</string>

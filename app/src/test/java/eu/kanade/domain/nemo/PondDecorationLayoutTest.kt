@@ -68,6 +68,9 @@ class PondDecorationLayoutTest {
         copies(PondDecoration.PEBBLES) shouldBe 4
         copies(PondDecoration.SEAWEED) shouldBe 3
         copies(PondDecoration.LILY_PAD) shouldBe 3
+        copies(PondDecoration.LOTUS) shouldBe 3
+        copies(PondDecoration.DRIFTWOOD) shouldBe 1
+        copies(PondDecoration.TREASURE_CHEST) shouldBe 1
         copies(PondDecoration.CORAL) shouldBe 3
         copies(PondDecoration.LANTERN) shouldBe 2
         copies(PondDecoration.ROCK_ARCH) shouldBe 1

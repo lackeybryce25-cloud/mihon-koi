@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.domain.nemo.PondDecorationDensity
+import eu.kanade.domain.nemo.PondDecorationTint
 import eu.kanade.domain.nemo.PondEggNames
 import eu.kanade.domain.nemo.PondSize
 import eu.kanade.presentation.more.settings.Preference
@@ -133,6 +134,12 @@ data object SettingsNemoScreen : SearchableSettings {
                         title = stringResource(MR.strings.pref_nemo_pond_decoration_density),
                         visible = livingPond && pondDecorations,
                     ),
+                    Preference.PreferenceItem.ListPreference(
+                        preference = nemoPreferences.pondDecorationTint,
+                        entries = PondDecorationTint.entries.associateWith { stringResource(it.titleRes()) },
+                        title = stringResource(MR.strings.pref_nemo_pond_decoration_tint),
+                        visible = livingPond && pondDecorations,
+                    ),
                     Preference.PreferenceItem.TextPreference(
                         title = stringResource(MR.strings.pref_nemo_pond_decorations_choose),
                         subtitle = stringResource(MR.strings.pref_nemo_pond_decorations_choose_summary),
@@ -248,6 +255,12 @@ data object SettingsNemoScreen : SearchableSettings {
         PondSize.COMPACT -> MR.strings.pond_size_compact
         PondSize.HALF -> MR.strings.pond_size_half
         PondSize.FULL -> MR.strings.pond_size_full
+    }
+
+    private fun PondDecorationTint.titleRes(): StringResource = when (this) {
+        PondDecorationTint.NATURAL -> MR.strings.pond_tint_natural
+        PondDecorationTint.THEMED -> MR.strings.pond_tint_themed
+        PondDecorationTint.SOFT -> MR.strings.pond_tint_soft
     }
 
     private fun PondDecorationDensity.titleRes(): StringResource = when (this) {

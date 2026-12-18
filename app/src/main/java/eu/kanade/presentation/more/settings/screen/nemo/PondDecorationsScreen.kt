@@ -145,6 +145,9 @@ private fun DecorationRow(decoration: PondDecoration, unlocked: Boolean, shown: 
 private fun PondDecoration.nameRes(): StringResource = when (this) {
     PondDecoration.PEBBLES -> MR.strings.pond_decoration_pebbles
     PondDecoration.SEAWEED -> MR.strings.pond_decoration_seaweed
+    PondDecoration.DRIFTWOOD -> MR.strings.pond_decoration_driftwood
+    PondDecoration.LOTUS -> MR.strings.pond_decoration_lotus
+    PondDecoration.TREASURE_CHEST -> MR.strings.pond_decoration_treasure_chest
     PondDecoration.LILY_PAD -> MR.strings.pond_decoration_lily_pad
     PondDecoration.ROCK_ARCH -> MR.strings.pond_decoration_rock_arch
     PondDecoration.CORAL -> MR.strings.pond_decoration_coral
