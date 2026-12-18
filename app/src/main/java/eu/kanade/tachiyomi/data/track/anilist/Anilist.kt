@@ -4,6 +4,7 @@ import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import eu.kanade.domain.nemo.DiscoverShelf
 import eu.kanade.domain.track.model.toDbTrack
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.data.database.models.Track
@@ -250,6 +251,8 @@ class Anilist(
     }
 
     suspend fun getTrendingManga(): List<AnilistDiscoverItem> = api.getTrendingManga()
+
+    suspend fun getDiscoverShelf(shelf: DiscoverShelf): List<AnilistDiscoverItem> = api.getDiscoverShelf(shelf)
 
     suspend fun searchMedia(isAnime: Boolean, text: String): List<AnilistDiscoverItem> {
         return api.searchMedia(if (isAnime) MediaType.ANIME else MediaType.MANGA, text)

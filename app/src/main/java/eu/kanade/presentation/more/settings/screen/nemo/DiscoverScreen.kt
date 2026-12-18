@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
@@ -41,9 +42,13 @@ import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.domain.nemo.DiscoverMarker
+import eu.kanade.domain.nemo.DiscoverShelf
 import eu.kanade.domain.nemo.HiddenDiscover
+import eu.kanade.domain.nemo.NemoPreferences
 import eu.kanade.domain.nemo.discoverMarkerFor
 import eu.kanade.domain.nemo.libraryAniListIds
+import eu.kanade.domain.nemo.parseShelfSettings
+import eu.kanade.domain.nemo.shelvesFor
 import eu.kanade.domain.nemo.withHiddenDiscover
 import eu.kanade.presentation.components.AppBarTitle
 import eu.kanade.presentation.components.SearchToolbar
@@ -93,6 +98,7 @@ fun DiscoverScreen() {
     val season by viewModel.season.collectAsState()
     val detail by viewModel.detail.collectAsState()
     val libraryIds by viewModel.libraryIds.collectAsState()
+    val shelf by viewModel.shelf.collectAsState()
     var searchQuery by rememberSaveable { mutableStateOf<String?>(null) }
 
     val preferences = remember { context.appGraph.nemoPreferences }
@@ -101,9 +107,16 @@ fun DiscoverScreen() {
     val hiddenIds = remember(hiddenSaved) { HiddenDiscover.parseAll(hiddenSaved).mapTo(HashSet()) { it.mediaId } }
     var hiding by remember { mutableStateOf<AnilistDiscoverItem?>(null) }
 
+    val shelvesSaved by remember { preferences.discoverShelves.changes() }
+        .collectAsState(initial = preferences.discoverShelves.get())
+    val shelves = remember(shelvesSaved, tab) { shelvesFor(parseShelfSettings(shelvesSaved), tab == DiscoverTab.Anime) }
+    LaunchedEffect(shelves) {
+        viewModel.keepShelfIn(shelves)
+    }
+
     // Kept here, not in the list, because the list leaves the screen while an entry is open
     val listState = rememberLazyListState()
-    LaunchedEffect(tab, season, searchQuery) {
+    LaunchedEffect(tab, shelf, season, searchQuery) {
         listState.scrollToItem(0)
     }
 
@@ -151,11 +164,14 @@ fun DiscoverScreen() {
                 }
             }
 
-            // The results of a search have no season and are not the trending ones
+            // The results of a search are not on a shelf
             if (searchQuery.isNullOrBlank()) {
-                if (tab == DiscoverTab.Anime) {
+                if (shelves.size > 1) {
+                    ShelfRow(shelves = shelves, selected = shelf, onSelect = viewModel::selectShelf)
+                }
+                if (shelf == DiscoverShelf.SEASON) {
                     SeasonRow(season = season, onStep = viewModel::stepSeason)
-                } else {
+                } else if (tab == DiscoverTab.Manga) {
                     Text(
                         text = stringResource(MR.strings.discover_manga_hint),
                         style = MaterialTheme.typography.bodySmall,
@@ -207,6 +223,22 @@ fun DiscoverScreen() {
                 }
             },
         )
+    }
+}
+
+@Composable
+private fun ShelfRow(shelves: List<DiscoverShelf>, selected: DiscoverShelf, onSelect: (DiscoverShelf) -> Unit) {
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        items(shelves, key = { it.id }) { entry ->
+            FilterChip(
+                selected = selected == entry,
+                onClick = { onSelect(entry) },
+                label = { Text(stringResource(entry.label())) },
+            )
+        }
     }
 }
 
@@ -296,6 +328,15 @@ private fun AnilistDiscoverItem.details(): String {
     return listOfNotNull(score, genres.take(MAX_GENRES).joinToString().ifEmpty { null }).joinToString(" · ")
 }
 
+internal fun DiscoverShelf.label(): StringResource = when (this) {
+    DiscoverShelf.SEASON -> MR.strings.discover_shelf_season
+    DiscoverShelf.AIRING -> MR.strings.discover_shelf_airing
+    DiscoverShelf.TOP_ANIME, DiscoverShelf.TOP_MANGA -> MR.strings.discover_shelf_top
+    DiscoverShelf.GEMS_ANIME, DiscoverShelf.GEMS_MANGA -> MR.strings.discover_shelf_gems
+    DiscoverShelf.UPCOMING -> MR.strings.discover_shelf_upcoming
+    DiscoverShelf.TRENDING_MANGA -> MR.strings.discover_shelf_trending
+}
+
 /** The words for what a title already is to you, or null for one you have nothing of. */
 internal fun DiscoverMarker.label(): StringResource? = when (this) {
     DiscoverMarker.IN_LIBRARY -> MR.strings.discover_in_library
@@ -307,9 +348,9 @@ internal fun DiscoverMarker.label(): StringResource? = when (this) {
 private const val MAX_GENRES = 3
 private const val SEARCH_DELAY_MILLIS = 500L
 
-enum class DiscoverTab(val label: StringResource) {
-    Anime(MR.strings.discover_anime),
-    Manga(MR.strings.discover_manga),
+enum class DiscoverTab(val label: StringResource, val isAnime: Boolean) {
+    Anime(MR.strings.discover_anime, isAnime = true),
+    Manga(MR.strings.discover_manga, isAnime = false),
 }
 
 /** The seasons in the order AniList counts them, where December belongs to the winter of the next year. */
@@ -353,6 +394,7 @@ class DiscoverViewModel(
     private val trackerManager: TrackerManager,
     private val getLibraryManga: GetLibraryManga,
     private val getTracksPerManga: GetTracksPerManga,
+    private val nemoPreferences: NemoPreferences,
 ) : ViewModel() {
 
     private val anilist get() = trackerManager.aniList
@@ -365,6 +407,12 @@ class DiscoverViewModel(
 
     val season: StateFlow<DiscoverSeason>
         field = MutableStateFlow(DiscoverSeason.current())
+
+    val shelf: StateFlow<DiscoverShelf>
+        field = MutableStateFlow(
+            shelvesFor(parseShelfSettings(nemoPreferences.discoverShelves.get()), anime = true).firstOrNull()
+                ?: DiscoverShelf.SEASON,
+        )
 
     val detail: StateFlow<DetailState>
         field = MutableStateFlow<DetailState>(DetailState.Closed)
@@ -404,6 +452,21 @@ class DiscoverViewModel(
     fun selectTab(selected: DiscoverTab) {
         if (tab.value == selected) return
         tab.value = selected
+        val shelves = shelvesFor(parseShelfSettings(nemoPreferences.discoverShelves.get()), selected.isAnime)
+        shelf.value = shelves.first()
+        load()
+    }
+
+    fun selectShelf(selected: DiscoverShelf) {
+        if (shelf.value == selected) return
+        shelf.value = selected
+        load()
+    }
+
+    /** Moves to the first of [shelves] when the shelf on show is not one of them, as when it was just switched off. */
+    fun keepShelfIn(shelves: List<DiscoverShelf>) {
+        if (shelves.isEmpty() || shelf.value in shelves) return
+        shelf.value = shelves.first()
         load()
     }
 
@@ -465,19 +528,22 @@ class DiscoverViewModel(
         state.value = State.Loading
         val requestedTab = tab.value
         val requestedSeason = season.value
+        val requestedShelf = shelf.value
         val requestedQuery = query
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val items = when {
                     requestedQuery.isNotEmpty() ->
                         anilist.searchMedia(requestedTab == DiscoverTab.Anime, requestedQuery)
-                    requestedTab == DiscoverTab.Anime ->
+                    requestedShelf == DiscoverShelf.SEASON ->
                         anilist.getSeasonalAnime(requestedSeason.name.api, requestedSeason.year)
-                    else -> anilist.getTrendingManga()
+                    requestedShelf == DiscoverShelf.TRENDING_MANGA -> anilist.getTrendingManga()
+                    else -> anilist.getDiscoverShelf(requestedShelf)
                 }
-                koiLog { "Discover: ${items.size} items for $requestedTab, $requestedSeason, search '$requestedQuery'" }
-                // A slower answer for a tab, season or search the user already left would replace the one they want
-                val isCurrent = tab.value == requestedTab && season.value == requestedSeason && query == requestedQuery
+                koiLog { "Discover: ${items.size} items for $requestedShelf, $requestedSeason, '$requestedQuery'" }
+                // A slower answer for a shelf, season or search the user already left would replace the one they want
+                val isCurrent = tab.value == requestedTab && shelf.value == requestedShelf &&
+                    season.value == requestedSeason && query == requestedQuery
                 if (isCurrent) state.value = State.Ready(items)
             } catch (e: CancellationException) {
                 throw e

@@ -37,6 +37,9 @@ class NemoPreferences(
     /** The titles hidden from Discover, each as the AniList id, a bar and the name. */
     val hiddenDiscover: Preference<Set<String>> = preferenceStore.getStringSet("pref_nemo_discover_hidden", emptySet())
 
+    /** The order of the Discover shelves and which are off, as [parseShelfSettings] reads it. */
+    val discoverShelves: Preference<String> = preferenceStore.getString("pref_nemo_discover_shelves", "")
+
     /** How much of the screen the pond takes, in the library and on the Anime tab. */
     val pondSize: Preference<PondSize> = preferenceStore.getEnum("pref_nemo_pond_size", PondSize.HALF)
 

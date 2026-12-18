@@ -5,6 +5,7 @@ import androidx.core.net.toUri
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.api.Optional
 import com.apollographql.apollo.network.okHttpClient
+import eu.kanade.domain.nemo.DiscoverShelf
 import eu.kanade.tachiyomi.data.database.models.Track
 import eu.kanade.tachiyomi.data.track.anilist.dto.ALUser
 import eu.kanade.tachiyomi.data.track.model.TrackSearch
@@ -22,6 +23,7 @@ import mihon.graphql.anilist.AniListDiscoverAnimeQuery
 import mihon.graphql.anilist.AniListDiscoverDetailQuery
 import mihon.graphql.anilist.AniListDiscoverMangaQuery
 import mihon.graphql.anilist.AniListDiscoverSearchQuery
+import mihon.graphql.anilist.AniListDiscoverShelfQuery
 import mihon.graphql.anilist.AniListGetAnimeListQuery
 import mihon.graphql.anilist.AniListGetCurrentUserQuery
 import mihon.graphql.anilist.AniListGetLibMangaQuery
@@ -36,6 +38,8 @@ import mihon.graphql.anilist.AniListUpdateMangaStatusMutation
 import mihon.graphql.anilist.type.FuzzyDateInput
 import mihon.graphql.anilist.type.MediaListStatus
 import mihon.graphql.anilist.type.MediaSeason
+import mihon.graphql.anilist.type.MediaSort
+import mihon.graphql.anilist.type.MediaStatus
 import mihon.graphql.anilist.type.MediaType
 import okhttp3.OkHttpClient
 import tachiyomi.core.common.util.system.logcat
@@ -368,6 +372,72 @@ class AnilistApi(
             }
             ?: throw Exception("Failed to get AniList trending manga")
     }
+
+    /** The titles on [shelf], which is one of the shelves that are not the season or the trending manga. */
+    suspend fun getDiscoverShelf(shelf: DiscoverShelf): List<AnilistDiscoverItem> {
+        val query = when (shelf) {
+            DiscoverShelf.AIRING -> shelfQuery(anime = true, MediaSort.TRENDING_DESC, status = MediaStatus.RELEASING)
+            DiscoverShelf.TOP_ANIME -> shelfQuery(anime = true, MediaSort.SCORE_DESC, popularityAbove = 20_000)
+            DiscoverShelf.GEMS_ANIME -> shelfQuery(
+                anime = true,
+                MediaSort.SCORE_DESC,
+                scoreAbove = 74,
+                popularityAbove = 3_000,
+                popularityBelow = 20_000,
+            )
+            DiscoverShelf.UPCOMING -> shelfQuery(
+                anime = true,
+                MediaSort.POPULARITY_DESC,
+                status = MediaStatus.NOT_YET_RELEASED,
+            )
+            DiscoverShelf.TOP_MANGA -> shelfQuery(anime = false, MediaSort.SCORE_DESC, popularityAbove = 15_000)
+            DiscoverShelf.GEMS_MANGA -> shelfQuery(
+                anime = false,
+                MediaSort.SCORE_DESC,
+                scoreAbove = 74,
+                popularityAbove = 2_000,
+                popularityBelow = 15_000,
+            )
+            DiscoverShelf.SEASON, DiscoverShelf.TRENDING_MANGA ->
+                throw IllegalArgumentException("${shelf.id} has its own query")
+        }
+        return graphQlClient
+            .query(query)
+            .execute()
+            .dataOrElse(
+                errorLog = "AniList: Failed to get the ${shelf.id} shelf",
+                default = { null },
+            ) { data ->
+                data.Page?.media.orEmpty().filterNotNull().map { media ->
+                    discoverItem(
+                        id = media.id,
+                        title = media.title?.let { it.userPreferred ?: it.romaji ?: it.english },
+                        coverUrl = media.coverImage?.large,
+                        averageScore = media.averageScore,
+                        genres = media.genres,
+                        onList = media.mediaListEntry != null,
+                        planning = media.mediaListEntry?.status == MediaListStatus.PLANNING,
+                    )
+                }
+            }
+            ?: throw Exception("Failed to get the AniList ${shelf.id} shelf")
+    }
+
+    private fun shelfQuery(
+        anime: Boolean,
+        sort: MediaSort,
+        status: MediaStatus? = null,
+        scoreAbove: Int? = null,
+        popularityAbove: Int? = null,
+        popularityBelow: Int? = null,
+    ) = AniListDiscoverShelfQuery(
+        type = if (anime) MediaType.ANIME else MediaType.MANGA,
+        sort = listOf(sort),
+        status = Optional.presentIfNotNull(status),
+        scoreAbove = Optional.presentIfNotNull(scoreAbove),
+        popularityAbove = Optional.presentIfNotNull(popularityAbove),
+        popularityBelow = Optional.presentIfNotNull(popularityBelow),
+    )
 
     /** Anime or manga matching [text], best match first. */
     suspend fun searchMedia(type: MediaType, text: String): List<AnilistDiscoverItem> {

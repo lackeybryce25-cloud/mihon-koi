@@ -27,6 +27,7 @@ import eu.kanade.presentation.more.settings.screen.debug.WorkerInfoScreen
 import eu.kanade.presentation.more.settings.screen.nemo.AnilistLibrarySyncScreen
 import eu.kanade.presentation.more.settings.screen.nemo.AnilistSyncSearchScreen
 import eu.kanade.presentation.more.settings.screen.nemo.DiscoverHiddenScreen
+import eu.kanade.presentation.more.settings.screen.nemo.DiscoverShelvesScreen
 import eu.kanade.presentation.more.settings.screen.nemo.PondDecorationsScreen
 import eu.kanade.presentation.more.settings.screen.nemo.PondNodsScreen
 import eu.kanade.presentation.more.settings.screen.nemo.SaveStreamingLinkScreen
@@ -177,6 +178,9 @@ fun EntryProviderScope<NavKey>.appEntries() {
     }
     entry<DiscoverHiddenRoute> {
         DiscoverHiddenScreen()
+    }
+    entry<DiscoverShelvesRoute> {
+        DiscoverShelvesScreen()
     }
     entry<PondNodsRoute> {
         PondNodsScreen()

@@ -1,0 +1,36 @@
+query AniListDiscoverShelf(
+  $type: MediaType!,
+  $sort: [MediaSort]!,
+  $status: MediaStatus,
+  $scoreAbove: Int,
+  $popularityAbove: Int,
+  $popularityBelow: Int,
+) {
+  Page(page: 1, perPage: 50) {
+    media(
+      type: $type,
+      sort: $sort,
+      status: $status,
+      averageScore_greater: $scoreAbove,
+      popularity_greater: $popularityAbove,
+      popularity_lesser: $popularityBelow,
+      isAdult: false,
+    ) {
+      id
+      averageScore
+      genres
+      coverImage {
+        large
+      }
+      title {
+        userPreferred
+        romaji
+        english
+      }
+      mediaListEntry {
+        id
+        status
+      }
+    }
+  }
+}

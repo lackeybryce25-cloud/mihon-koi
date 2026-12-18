@@ -160,6 +160,9 @@ data object PondNodsRoute : NavKey
 data object DiscoverHiddenRoute : NavKey
 
 @Serializable
+data object DiscoverShelvesRoute : NavKey
+
+@Serializable
 data class SaveStreamingLinkRoute(val address: String) : NavKey
 
 @Serializable
