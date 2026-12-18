@@ -7,9 +7,12 @@ import eu.kanade.tachiyomi.data.download.DownloadProvider
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
+import eu.kanade.tachiyomi.ui.reader.model.ReaderPage
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import logcat.LogPriority
 import mihon.core.archive.archiveReader
 import mihon.core.archive.epubReader
 import mihon.data.cache.ChapterCache
@@ -34,6 +37,8 @@ class ChapterLoader(
     private val isBeingRead: (ReaderChapter) -> Boolean,
     private val manga: Manga,
     private val source: Source,
+    private val fallbackPageLoaders: FallbackPageLoaders?,
+    private val onReadFromFallback: () -> Unit,
 ) {
 
     /**
@@ -49,20 +54,17 @@ class ChapterLoader(
         withContext(Dispatchers.IO) {
             logcat { "Loading pages for ${chapter.chapter.name}" }
             try {
-                val loader = getPageLoader(chapter)
-                chapter.pageLoader = loader
-
                 // If the chapter is partially read, set the starting page to the last the user read
                 // otherwise use the requested page. Before getPages, which starts loading from it.
                 if (!chapter.chapter.read) {
                     chapter.requestedPage = chapter.chapter.lastPageRead
                 }
 
-                val pages = loader.getPages()
-                    .onEach { it.chapter = chapter }
-
-                if (pages.isEmpty()) {
-                    throw Exception(context.stringResource(MR.strings.page_list_empty_error))
+                val pages = try {
+                    loadPages(chapter, getPageLoader(chapter))
+                } catch (e: Throwable) {
+                    if (e is CancellationException) throw e
+                    loadPagesFromFallback(chapter) ?: throw e
                 }
 
                 chapter.state = ReaderChapter.State.Loaded(pages)
@@ -70,6 +72,33 @@ class ChapterLoader(
                 chapter.state = ReaderChapter.State.Error(e)
                 throw e
             }
+        }
+    }
+
+    private suspend fun loadPages(chapter: ReaderChapter, loader: PageLoader): List<ReaderPage> {
+        chapter.pageLoader = loader
+        val pages = loader.getPages()
+            .onEach { it.chapter = chapter }
+
+        if (pages.isEmpty()) {
+            throw Exception(context.stringResource(MR.strings.page_list_empty_error))
+        }
+        return pages
+    }
+
+    /**
+     * Loads [chapter] from the backup source after the manga's own source failed. Null when there's no backup
+     * source, it doesn't have the chapter or it fails too, so the reader shows the own source's error.
+     */
+    private suspend fun loadPagesFromFallback(chapter: ReaderChapter): List<ReaderPage>? {
+        if (fallbackPageLoaders == null) return null
+        return try {
+            val loader = fallbackPageLoaders.pageLoaderFor(chapter) { isBeingRead(chapter) } ?: return null
+            loadPages(chapter, loader).also { onReadFromFallback() }
+        } catch (e: Throwable) {
+            if (e is CancellationException) throw e
+            logcat(LogPriority.WARN, e) { "Backup source ${fallbackPageLoaders.source.name} failed too" }
+            null
         }
     }
 

@@ -19,11 +19,14 @@ import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import mihon.data.cache.ChapterCache
+import tachiyomi.domain.chapter.model.Chapter
 import java.io.FileNotFoundException
 import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Loader used to load chapters from an online source.
+ *
+ * @param sourceChapter the chapter as [source] knows it, which is another source's when reading from a backup source
  */
 internal class HttpPageLoader(
     private val chapter: ReaderChapter,
@@ -31,6 +34,7 @@ internal class HttpPageLoader(
     private val chapterCache: ChapterCache,
     private val appScope: CoroutineScope,
     private val canLoadAhead: () -> Boolean,
+    private val sourceChapter: Chapter = chapter.chapter,
     private val isBeingRead: () -> Boolean,
 ) : PageLoader() {
 
@@ -50,8 +54,8 @@ internal class HttpPageLoader(
      * otherwise fallbacks to network.
      */
     override suspend fun getPages(): List<ReaderPage> {
-        val pages = chapterCache.getPageList(chapter.chapter)
-            ?: source.getPageList(chapter.chapter.toSChapter())
+        val pages = chapterCache.getPageList(sourceChapter)
+            ?: source.getPageList(sourceChapter.toSChapter())
         return pages.mapIndexed { index, page ->
             // Don't trust sources and use our own indexing
             ReaderPage(index, page.url, page.imageUrl, page.musicKey)
@@ -142,7 +146,7 @@ internal class HttpPageLoader(
                 try {
                     // Convert to pages without reader information
                     val pagesToSave = pages.map { Page(it.index, it.url, it.imageUrl, it.musicKey) }
-                    chapterCache.putPageList(chapter.chapter, pagesToSave)
+                    chapterCache.putPageList(sourceChapter, pagesToSave)
                 } catch (e: Throwable) {
                     if (e is CancellationException) {
                         throw e

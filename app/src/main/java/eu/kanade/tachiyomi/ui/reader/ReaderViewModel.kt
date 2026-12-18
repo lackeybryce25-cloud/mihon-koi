@@ -18,6 +18,7 @@ import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactory
 import dev.zacsweers.metrox.viewmodel.ViewModelAssistedFactoryKey
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.domain.chapter.model.toSChapter
+import eu.kanade.domain.manga.interactor.GetFallbackSource
 import eu.kanade.domain.manga.interactor.SetMangaViewerFlags
 import eu.kanade.domain.manga.interactor.UpdateManga
 import eu.kanade.domain.manga.model.readerOrientation
@@ -40,6 +41,7 @@ import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.ui.reader.loader.ChapterLoader
 import eu.kanade.tachiyomi.ui.reader.loader.DownloadPageLoader
+import eu.kanade.tachiyomi.ui.reader.loader.FallbackPageLoaders
 import eu.kanade.tachiyomi.ui.reader.loader.HttpPageLoader
 import eu.kanade.tachiyomi.ui.reader.model.InsertPage
 import eu.kanade.tachiyomi.ui.reader.model.ReaderChapter
@@ -97,6 +99,7 @@ import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.source.local.image.LocalCoverManager
 import tachiyomi.source.local.isLocal
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -132,6 +135,7 @@ class ReaderViewModel(
     private val chapterCache: ChapterCache,
     private val downloadCache: DownloadCache,
     private val nemoPreferences: NemoPreferences,
+    private val getFallbackSource: GetFallbackSource,
 ) : ViewModel() {
 
     @AssistedFactory
@@ -193,6 +197,9 @@ class ReaderViewModel(
      * The chapter loader for the loaded manga. It'll be null until [manga] is set.
      */
     private var loader: ChapterLoader? = null
+
+    /** Whether the reader said it's reading from the backup source, which it says once. */
+    private val toldReadingFromFallback = AtomicBoolean(false)
 
     /** The chapter of the page last selected, the only one that loads ahead. */
     @Volatile
@@ -370,6 +377,8 @@ class ReaderViewModel(
                     { it === activeChapter },
                     manga,
                     source,
+                    getFallbackPageLoaders(manga),
+                    ::onReadFromFallback,
                 )
 
                 chapterList = loadChapterList()
@@ -381,6 +390,22 @@ class ReaderViewModel(
                 }
                 mutableState.update { it.copy(initError = e) }
             }
+        }
+    }
+
+    private suspend fun getFallbackPageLoaders(manga: Manga): FallbackPageLoaders? {
+        val fallbackSource = getFallbackSource.await(manga.id) ?: return null
+        // Not installed or not online, so it can't stand in
+        val fallbackHttpSource = sourceManager.get(fallbackSource.sourceId) as? HttpSource ?: return null
+        return FallbackPageLoaders(manga, fallbackSource, fallbackHttpSource, chapterCache, appScope, ::canLoadAhead)
+    }
+
+    private fun onReadFromFallback() {
+        if (!toldReadingFromFallback.compareAndSet(false, true)) return
+        viewModelScope.launch {
+            val fallbackSourceId = getFallbackSource.await(mangaId)?.sourceId ?: return@launch
+            val sourceName = sourceManager.get(fallbackSourceId)?.name ?: return@launch
+            eventChannel.send(Event.ReadingFromBackupSource(sourceName))
         }
     }
 
@@ -1210,6 +1235,7 @@ class ReaderViewModel(
         data class SavedImage(val result: SaveImageResult) : Event
         data class ShareImage(val uri: Uri, val page: ReaderPage) : Event
         data class CopyImage(val uri: Uri) : Event
+        data class ReadingFromBackupSource(val sourceName: String) : Event
     }
 }
 

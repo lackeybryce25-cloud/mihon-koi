@@ -458,6 +458,9 @@ class ReaderActivity : BaseActivity() {
                     is ReaderViewModel.Event.SetCoverResult -> {
                         onSetAsCoverResult(event.result)
                     }
+                    is ReaderViewModel.Event.ReadingFromBackupSource -> {
+                        toast(stringResource(MR.strings.backup_source_reading_from, event.sourceName))
+                    }
                     ReaderViewModel.Event.SwitchedToLongStrip -> {
                         showLongStripNotice()
                     }
