@@ -5,6 +5,9 @@ import androidx.core.net.toUri
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.api.Optional
 import com.apollographql.apollo.network.okHttpClient
+import eu.kanade.domain.nemo.BecauseRecommendation
+import eu.kanade.domain.nemo.BecauseSeed
+import eu.kanade.domain.nemo.BecauseSeedLists
 import eu.kanade.domain.nemo.DiscoverFilters
 import eu.kanade.domain.nemo.DiscoverShelf
 import eu.kanade.domain.nemo.DiscoverSort
@@ -20,6 +23,8 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 import mihon.graphql.anilist.AniListAddMangaMutation
+import mihon.graphql.anilist.AniListBecauseSeedsQuery
+import mihon.graphql.anilist.AniListBecauseYouQuery
 import mihon.graphql.anilist.AniListDeleteMangaMutation
 import mihon.graphql.anilist.AniListDiscoverAnimeQuery
 import mihon.graphql.anilist.AniListDiscoverDetailQuery
@@ -404,6 +409,8 @@ class AnilistApi(
             )
             DiscoverShelf.SEASON, DiscoverShelf.TRENDING_MANGA ->
                 throw IllegalArgumentException("${shelf.id} has its own query")
+            DiscoverShelf.BECAUSE_WATCHED, DiscoverShelf.BECAUSE_READ ->
+                throw IllegalArgumentException("${shelf.id} has its own query")
         }
         return graphQlClient
             .query(query)
@@ -558,6 +565,66 @@ class AnilistApi(
                 )
             }
             ?: throw Exception("Failed to get the AniList details")
+    }
+
+    /** The seeds for Because you read or watched, from [userId]'s list of the [type]. */
+    suspend fun getBecauseSeeds(userId: Int, type: MediaType, withRecent: Boolean): BecauseSeedLists {
+        return graphQlClient
+            .query(AniListBecauseSeedsQuery(userId = userId, type = type, withRecent = withRecent))
+            .execute()
+            .dataOrElse(
+                errorLog = "AniList: Failed to get the titles to recommend from",
+                default = { null },
+            ) { data ->
+                val topScored = data.scored?.mediaList.orEmpty().filterNotNull()
+                    // A list sorted by score ends with the entries that have none
+                    .filter { (it.score ?: 0.0) > 0.0 }
+                    .mapNotNull { entry ->
+                        val media = entry.media ?: return@mapNotNull null
+                        val title = media.title?.let { it.userPreferred ?: it.romaji ?: it.english }
+                        BecauseSeed(media.id.toLong(), title.orEmpty())
+                    }
+                val recent = data.recent?.mediaList.orEmpty().filterNotNull()
+                    .mapNotNull { entry ->
+                        val media = entry.media ?: return@mapNotNull null
+                        val title = media.title?.let { it.userPreferred ?: it.romaji ?: it.english }
+                        BecauseSeed(media.id.toLong(), title.orEmpty())
+                    }
+                BecauseSeedLists(topScored, recent)
+            }
+            ?: throw Exception("Failed to get the AniList titles to recommend from")
+    }
+
+    /** What AniList's users recommend next to each of [seedIds]. */
+    suspend fun getBecauseRecommendations(seedIds: List<Long>): List<BecauseRecommendation> {
+        return graphQlClient
+            .query(AniListBecauseYouQuery(ids = seedIds.map { it.toInt() }))
+            .execute()
+            .dataOrElse(
+                errorLog = "AniList: Failed to get the recommendations",
+                default = { null },
+            ) { data ->
+                data.Page?.media.orEmpty().filterNotNull().flatMap { seed ->
+                    seed.recommendations?.nodes.orEmpty().filterNotNull().mapNotNull { node ->
+                        val recommended = node.mediaRecommendation?.takeIf { it.isAdult != true }
+                            ?: return@mapNotNull null
+                        BecauseRecommendation(
+                            seedId = seed.id.toLong(),
+                            rating = node.rating ?: 0,
+                            item = discoverItem(
+                                id = recommended.id,
+                                title = recommended.title?.let { it.userPreferred ?: it.romaji ?: it.english },
+                                coverUrl = recommended.coverImage?.large,
+                                averageScore = recommended.averageScore,
+                                genres = recommended.genres,
+                                onList = recommended.mediaListEntry != null,
+                                planning = recommended.mediaListEntry?.status == MediaListStatus.PLANNING,
+                            ),
+                        )
+                    }
+                }
+            }
+            ?: throw Exception("Failed to get the AniList recommendations")
     }
 
     private fun discoverItem(

@@ -43,14 +43,17 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import eu.kanade.domain.nemo.BecauseSeed
 import eu.kanade.domain.nemo.DiscoverFilters
 import eu.kanade.domain.nemo.DiscoverMarker
 import eu.kanade.domain.nemo.DiscoverShelf
 import eu.kanade.domain.nemo.HiddenDiscover
 import eu.kanade.domain.nemo.NemoPreferences
+import eu.kanade.domain.nemo.becauseSeeds
 import eu.kanade.domain.nemo.discoverMarkerFor
 import eu.kanade.domain.nemo.libraryAniListIds
 import eu.kanade.domain.nemo.parseShelfSettings
+import eu.kanade.domain.nemo.rankBecauseYou
 import eu.kanade.domain.nemo.shelvesFor
 import eu.kanade.domain.nemo.withHiddenDiscover
 import eu.kanade.presentation.components.AppBarTitle
@@ -82,8 +85,10 @@ import mihon.icons.materialsymbols.rounded.KeyboardArrowLeft
 import mihon.icons.materialsymbols.rounded.KeyboardArrowRight
 import tachiyomi.core.common.util.system.koiLog
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.domain.manga.interactor.GetLibraryManga
 import tachiyomi.domain.track.interactor.GetTracksPerManga
+import tachiyomi.domain.track.model.Track
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
@@ -223,6 +228,7 @@ fun DiscoverScreen() {
                         DiscoverList(
                             items = visible,
                             hasMore = current.hasMore,
+                            emptyMessage = current.emptyMessage ?: MR.strings.discover_nothing,
                             libraryIds = libraryIds,
                             listState = listState,
                             onAdd = viewModel::addToPlanning,
@@ -334,6 +340,7 @@ private fun SeasonRow(season: DiscoverSeason, onStep: (Int) -> Unit) {
 private fun DiscoverList(
     items: List<AnilistDiscoverItem>,
     hasMore: Boolean,
+    emptyMessage: StringResource,
     libraryIds: Set<Long>,
     listState: LazyListState,
     onAdd: (AnilistDiscoverItem) -> Unit,
@@ -342,7 +349,7 @@ private fun DiscoverList(
     onLoadMore: () -> Unit,
 ) {
     if (items.isEmpty()) {
-        EmptyScreen(message = stringResource(MR.strings.discover_nothing))
+        EmptyScreen(message = stringResource(emptyMessage))
         return
     }
 
@@ -403,8 +410,10 @@ private fun DiscoverList(
 
 @Composable
 private fun AnilistDiscoverItem.details(): String {
+    val like = because?.let { stringResource(MR.strings.discover_because_like, it) }
     val score = averageScore?.let { stringResource(MR.strings.discover_score, it) }
-    return listOfNotNull(score, genres.take(MAX_GENRES).joinToString().ifEmpty { null }).joinToString(" · ")
+    val genreList = genres.take(MAX_GENRES).joinToString().ifEmpty { null }
+    return listOfNotNull(like, score, genreList).joinToString(" · ")
 }
 
 internal fun DiscoverShelf.label(): StringResource = when (this) {
@@ -414,6 +423,8 @@ internal fun DiscoverShelf.label(): StringResource = when (this) {
     DiscoverShelf.GEMS_ANIME, DiscoverShelf.GEMS_MANGA -> MR.strings.discover_shelf_gems
     DiscoverShelf.UPCOMING -> MR.strings.discover_shelf_upcoming
     DiscoverShelf.TRENDING_MANGA -> MR.strings.discover_shelf_trending
+    DiscoverShelf.BECAUSE_WATCHED -> MR.strings.discover_shelf_because_watched
+    DiscoverShelf.BECAUSE_READ -> MR.strings.discover_shelf_because_read
 }
 
 /** The words for what a title already is to you, or null for one you have nothing of. */
@@ -657,18 +668,24 @@ class DiscoverViewModel(
                     return@launch
                 }
 
+                var emptyMessage: StringResource? = null
                 val items = when {
                     requestedQuery.isNotEmpty() ->
                         anilist.searchMedia(requestedTab == DiscoverTab.Anime, requestedQuery)
                     requestedShelf == DiscoverShelf.SEASON ->
                         anilist.getSeasonalAnime(requestedSeason.name.api, requestedSeason.year)
                     requestedShelf == DiscoverShelf.TRENDING_MANGA -> anilist.getTrendingManga()
+                    requestedShelf == DiscoverShelf.BECAUSE_WATCHED || requestedShelf == DiscoverShelf.BECAUSE_READ ->
+                        becauseYou(requestedTab.isAnime) ?: run {
+                            emptyMessage = MR.strings.discover_because_empty
+                            emptyList()
+                        }
                     else -> anilist.getDiscoverShelf(requestedShelf)
                 }
                 koiLog { "Discover: ${items.size} items for $requestedShelf, $requestedSeason, '$requestedQuery'" }
                 // A slower answer for a shelf, season, search or filter the user already left would replace the one
                 // they want
-                if (generation == requestedGeneration) state.value = State.Ready(items)
+                if (generation == requestedGeneration) state.value = State.Ready(items, emptyMessage = emptyMessage)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -676,6 +693,35 @@ class DiscoverViewModel(
                 state.value = State.Error(e.message.orEmpty())
             }
         }
+    }
+
+    /**
+     * What AniList recommends next to the user's top scored titles and the ones they watched lately on AniList or read
+     * lately in the app. Null when there's none of those to go by.
+     */
+    private suspend fun becauseYou(anime: Boolean): List<AnilistDiscoverItem>? {
+        val seedLists = anilist.getBecauseSeeds(isAnime = anime, withRecent = anime)
+        val libraryManga = if (anime) emptyList() else getLibraryManga.await()
+        val tracks = if (anime) emptyMap() else getTracksPerManga.await()
+        val recent = if (anime) seedLists.recent else recentlyReadSeeds(libraryManga, tracks)
+        val seeds = becauseSeeds(seedLists.topScored, recent)
+        if (seeds.isEmpty()) return null
+
+        val recommendations = anilist.getBecauseRecommendations(seeds.map { it.mediaId })
+        val inLibrary = libraryAniListIds(libraryManga.mapTo(HashSet()) { it.id }, tracks.values.flatten(), anilist.id)
+        return rankBecauseYou(seeds, recommendations, excluded = inLibrary)
+    }
+
+    /** The library titles read last in the app that are linked to AniList, newest first. */
+    private fun recentlyReadSeeds(libraryManga: List<LibraryManga>, tracks: Map<Long, List<Track>>): List<BecauseSeed> {
+        return libraryManga
+            .filter { it.lastRead != null }
+            .sortedByDescending { it.lastRead }
+            .mapNotNull { libraryEntry ->
+                val aniListTrack = tracks[libraryEntry.id]?.firstOrNull { it.trackerId == anilist.id }
+                    ?: return@mapNotNull null
+                BecauseSeed(aniListTrack.remoteId, libraryEntry.manga.title)
+            }
     }
 
     /** Adds the next page of filtered results to the end of the list, if there is one. */
@@ -756,7 +802,13 @@ class DiscoverViewModel(
         data object Loading : State
         data object NotLoggedIn : State
         data class Error(val reason: String) : State
-        data class Ready(val items: List<AnilistDiscoverItem>, val hasMore: Boolean = false) : State
+
+        /** [emptyMessage] says why there are no [items], when it's not that nothing matched. */
+        data class Ready(
+            val items: List<AnilistDiscoverItem>,
+            val hasMore: Boolean = false,
+            val emptyMessage: StringResource? = null,
+        ) : State
     }
 
     sealed interface DetailState {

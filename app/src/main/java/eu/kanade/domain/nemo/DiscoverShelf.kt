@@ -10,6 +10,8 @@ enum class DiscoverShelf(val id: String, val anime: Boolean) {
     TRENDING_MANGA("trending_manga", anime = false),
     TOP_MANGA("top_manga", anime = false),
     GEMS_MANGA("gems_manga", anime = false),
+    BECAUSE_WATCHED("because_watched", anime = true),
+    BECAUSE_READ("because_read", anime = false),
 }
 
 data class ShelfSetting(val shelf: DiscoverShelf, val shown: Boolean)

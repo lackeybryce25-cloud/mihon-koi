@@ -1,0 +1,30 @@
+query AniListBecauseYou($ids: [Int]!) {
+  Page(page: 1, perPage: 10) {
+    media(id_in: $ids) {
+      id
+      recommendations(sort: [RATING_DESC], perPage: 15) {
+        nodes {
+          rating
+          mediaRecommendation {
+            id
+            isAdult
+            averageScore
+            genres
+            coverImage {
+              large
+            }
+            title {
+              userPreferred
+              romaji
+              english
+            }
+            mediaListEntry {
+              id
+              status
+            }
+          }
+        }
+      }
+    }
+  }
+}

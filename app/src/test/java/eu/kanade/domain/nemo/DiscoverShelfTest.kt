@@ -69,9 +69,9 @@ class DiscoverShelfTest {
         val settings = parseShelfSettings("")
 
         settings.moved(settings.first { it.shelf.anime }.shelf, by = -1) shouldBe settings
-        settings.moved(DiscoverShelf.UPCOMING, by = 1) shouldBe settings
-        settings.moved(DiscoverShelf.TRENDING_MANGA, by = -1) shouldBe settings
-        settings.moved(DiscoverShelf.GEMS_MANGA, by = 1) shouldBe settings
+        settings.moved(settings.last { it.shelf.anime }.shelf, by = 1) shouldBe settings
+        settings.moved(settings.first { !it.shelf.anime }.shelf, by = -1) shouldBe settings
+        settings.moved(settings.last { !it.shelf.anime }.shelf, by = 1) shouldBe settings
     }
 
     @Test
@@ -86,7 +86,8 @@ class DiscoverShelfTest {
     @Test
     fun `the last shelf shown on a tab cannot be switched off`() {
         val onlyOneEach = parseShelfSettings(
-            "season,-airing,-top_anime,-gems_anime,-upcoming,trending_manga,-top_manga,-gems_manga",
+            "season,-airing,-top_anime,-gems_anime,-upcoming,trending_manga,-top_manga,-gems_manga," +
+                "-because_watched,-because_read",
         )
 
         onlyOneEach.toggled(DiscoverShelf.SEASON) shouldBe onlyOneEach

@@ -78,6 +78,7 @@ Changes made in this fork on top of Mihon. Upstream changes are in [CHANGELOG.md
 - Pond visitors in the Reading pond and the Anime pond: a turtle crosses on weekends, jellyfish drift through at night (10 pm to 5 am) and a golden koi swims by on one day each month. Only one visitor comes at a time, and they can be switched off in Settings, Nemo
 - Discover filters: a Filters button opens a sheet to narrow the lists by genre, format, status, minimum score and the year a title started, and to sort by popularity, score or newest. Results load more as you scroll, the last filters are remembered for each tab, and Clear brings back the usual shelves
 - Backup source for a title (title menu, Backup source): pick the same title on another source, and when the title's own source is down or its extension is missing, chapters already in your list are read from the backup source instead, without migrating. Your progress, history and tracking stay on the title. A note says when it happens. Backups of the app don't keep the backup source yet
+- Because you read and Because you watched shelves in Discover, with picks like your highest scored titles on AniList and the ones you read or watched lately. Each pick says which title it is like, and titles you already have or have on a list are left out. Turn them off or move them in Settings, Nemo, Discover, Shelves
 
 ### Changed
 - App renamed to Mihon Koi with a new clownfish logo. Your downloads, backups and saved pages stay in the same folder.

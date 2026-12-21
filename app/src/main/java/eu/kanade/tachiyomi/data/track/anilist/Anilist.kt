@@ -4,6 +4,8 @@ import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
+import eu.kanade.domain.nemo.BecauseRecommendation
+import eu.kanade.domain.nemo.BecauseSeedLists
 import eu.kanade.domain.nemo.DiscoverFilters
 import eu.kanade.domain.nemo.DiscoverShelf
 import eu.kanade.domain.track.model.toDbTrack
@@ -254,6 +256,16 @@ class Anilist(
     suspend fun getTrendingManga(): List<AnilistDiscoverItem> = api.getTrendingManga()
 
     suspend fun getDiscoverShelf(shelf: DiscoverShelf): List<AnilistDiscoverItem> = api.getDiscoverShelf(shelf)
+
+    /** Seeds for Because you read or watched, with the recently updated ones only when [withRecent]. */
+    suspend fun getBecauseSeeds(isAnime: Boolean, withRecent: Boolean): BecauseSeedLists {
+        val type = if (isAnime) MediaType.ANIME else MediaType.MANGA
+        return api.getBecauseSeeds(getUsername().toInt(), type, withRecent)
+    }
+
+    suspend fun getBecauseRecommendations(seedIds: List<Long>): List<BecauseRecommendation> {
+        return api.getBecauseRecommendations(seedIds)
+    }
 
     suspend fun getFilteredMedia(
         isAnime: Boolean,

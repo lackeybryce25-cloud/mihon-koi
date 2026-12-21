@@ -12,6 +12,8 @@ data class AnilistDiscoverItem(
     val onList: Boolean,
     /** Whether it is on the user's AniList list as Planning, which is also [onList]. */
     val planning: Boolean = false,
+    /** The title this one is recommended for being like, on Because you read or watched. */
+    val because: String? = null,
 )
 
 /** One entry's page on Discover: what AniList says about it and what it recommends next to it. */

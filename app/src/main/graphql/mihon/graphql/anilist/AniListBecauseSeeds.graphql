@@ -1,0 +1,27 @@
+query AniListBecauseSeeds($userId: Int!, $type: MediaType!, $withRecent: Boolean!) {
+  scored: Page(page: 1, perPage: 10) {
+    mediaList(userId: $userId, type: $type, sort: [SCORE_DESC]) {
+      score(format: POINT_100)
+      media {
+        id
+        title {
+          userPreferred
+          romaji
+          english
+        }
+      }
+    }
+  }
+  recent: Page(page: 1, perPage: 10) @include(if: $withRecent) {
+    mediaList(userId: $userId, type: $type, status_in: [CURRENT, REPEATING, COMPLETED], sort: [UPDATED_TIME_DESC]) {
+      media {
+        id
+        title {
+          userPreferred
+          romaji
+          english
+        }
+      }
+    }
+  }
+}
