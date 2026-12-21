@@ -682,13 +682,16 @@ open class WebGpuViewer(
     /**
      * Which half a page falls on when nothing tags the file: alternating from its spread's start,
      * anchor then partner. SINGLE outside dual page mode, so nothing pairs while one page fills
-     * the viewer, and for the cover, which opens centred rather than on one side.
+     * the viewer, and for the cover, which opens centred rather than on one side. A last page that would open a
+     * spread has no partner after it, so it's centred the same way.
      */
     private fun derivedSpreadPosition(page: ReaderPage): SpreadPosition {
         if (!isDualPageMode()) return SpreadPosition.SINGLE
         val offset = page.index - spreadStartIndex(page.chapter.chapter.id, page.index)
         if (offset < 0) return SpreadPosition.SINGLE
-        return if (offset % 2 == 0) anchorPosition else partnerPosition
+        if (offset % 2 != 0) return partnerPosition
+        val isLastPage = page.index == page.chapter.pages?.lastIndex
+        return if (isLastPage) SpreadPosition.SINGLE else anchorPosition
     }
 
     /**

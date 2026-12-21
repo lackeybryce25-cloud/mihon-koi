@@ -107,6 +107,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Fix the glow behind Glow's pond faces staying in place instead of swimming with them
 - Fix Find covers showing no MangaDex covers
 - Show the first page of a chapter in the middle of the screen in dual page view
+- Show a last page that has no page beside it in the middle of the screen in dual page view
 - Fix a title you moved to another category being moved back by the next AniList library sync when it already matched AniList before its first sync
 - Fix extension settings showing duplicate entries after the app is restored from the background ([@AntsyLich](https://github.com/AntsyLich))
 - Fix online pages sometimes never loading after jumping away and back while they downloaded ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))
