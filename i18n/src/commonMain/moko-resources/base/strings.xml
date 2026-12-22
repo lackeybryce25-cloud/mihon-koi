@@ -325,6 +325,7 @@
     <string name="discover_restore">Restore</string>
     <string name="discover_restore_all">Restore all</string>
     <string name="discover_added">Added to Planning on AniList</string>
+    <string name="discover_on_list_already">It was already on your AniList list, so nothing changed there</string>
     <string name="discover_add_failed">Could not add it to AniList</string>
     <string name="discover_error">Could not load AniList: %1$s</string>
     <string name="discover_nothing">Nothing to show here</string>

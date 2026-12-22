@@ -156,6 +156,7 @@ fun DiscoverScreen() {
     LaunchedEffect(Unit) {
         viewModel.events.collect { context.toast(it) }
     }
+    LaunchedEffect(Unit) { viewModel.loadLibraryIds() }
     val navigator = LocalNavigator.current
     LaunchedEffect(Unit) {
         viewModel.openedManga.collect { mangaId -> navigator.push(MangaRoute(mangaId, true)) }
@@ -567,9 +568,11 @@ class DiscoverViewModel(
     private var query = ""
     private var searchJob: Job? = null
 
-    /** The page of filtered results that comes next, and the loads that are running, so one is never doubled. */
+    /** The page of filtered results that comes next. */
     private var nextPage = 2
-    private var loadingMore = false
+
+    /** The [generation] whose next page is being loaded, so an old list's page doesn't hold up a new one's. */
+    private var loadingMoreOf: Int? = null
 
     /** Changes with every [load], so a page that arrives for results the user already left can be thrown away. */
     private var generation = 0
@@ -592,10 +595,10 @@ class DiscoverViewModel(
 
     init {
         load()
-        loadLibraryIds()
     }
 
-    private fun loadLibraryIds() {
+    /** Reads which titles are in the library, which can change while Discover isn't showing. */
+    fun loadLibraryIds() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val libraryMangaIds = getLibraryManga.await().mapTo(HashSet()) { it.id }
@@ -872,10 +875,10 @@ class DiscoverViewModel(
     /** Adds the next page of filtered results to the end of the list, if there is one. */
     fun loadMore() {
         val current = state.value
-        if (current !is State.Ready || !current.hasMore || loadingMore) return
+        if (current !is State.Ready || !current.hasMore || loadingMoreOf == generation) return
 
-        loadingMore = true
         val requestedGeneration = generation
+        loadingMoreOf = requestedGeneration
         val requestedPage = nextPage
         val requestedTab = tab.value
         val requestedFilters = filters.value
@@ -905,7 +908,7 @@ class DiscoverViewModel(
                 logcat(LogPriority.ERROR, e) { "Could not load page $requestedPage of the Discover results" }
                 eventChannel.send(MR.strings.discover_more_failed)
             } finally {
-                loadingMore = false
+                if (loadingMoreOf == requestedGeneration) loadingMoreOf = null
             }
         }
     }
@@ -913,26 +916,10 @@ class DiscoverViewModel(
     fun addToPlanning(item: AnilistDiscoverItem) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                anilist.addToPlanning(item.mediaId)
-                koiLog { "Discover: added ${item.title} to Planning on AniList" }
-                becausePicks.replaceAll { _, picks ->
-                    picks.copy(items = picks.items.map { it.markedOnList(item.mediaId) })
-                }
-                state.update { current ->
-                    if (current !is State.Ready) return@update current
-                    current.copy(items = current.items.map { it.markedOnList(item.mediaId) })
-                }
-                detail.update { current ->
-                    if (current !is DetailState.Ready) return@update current
-                    val loaded = current.detail
-                    current.copy(
-                        detail = loaded.copy(
-                            item = loaded.item.markedOnList(item.mediaId),
-                            recommendations = loaded.recommendations.map { it.markedOnList(item.mediaId) },
-                        ),
-                    )
-                }
-                eventChannel.send(MR.strings.discover_added)
+                val added = anilist.addToPlanning(item.mediaId)
+                koiLog { "Discover: ${item.title} to Planning on AniList, added=$added" }
+                markOnList(item.mediaId, planning = added)
+                eventChannel.send(if (added) MR.strings.discover_added else MR.strings.discover_on_list_already)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -942,8 +929,27 @@ class DiscoverViewModel(
         }
     }
 
-    private fun AnilistDiscoverItem.markedOnList(mediaId: Long): AnilistDiscoverItem {
-        return if (this.mediaId == mediaId) copy(onList = true, planning = true) else this
+    /** Shows the title [markedId] as on the user's AniList list wherever Discover has it. */
+    private fun markOnList(markedId: Long, planning: Boolean) {
+        fun AnilistDiscoverItem.marked(): AnilistDiscoverItem {
+            return if (mediaId == markedId) copy(onList = true, planning = planning) else this
+        }
+
+        becausePicks.replaceAll { _, picks -> picks.copy(items = picks.items.map { it.marked() }) }
+        state.update { current ->
+            if (current !is State.Ready) return@update current
+            current.copy(items = current.items.map { it.marked() })
+        }
+        detail.update { current ->
+            if (current !is DetailState.Ready) return@update current
+            val loaded = current.detail
+            current.copy(
+                detail = loaded.copy(
+                    item = loaded.item.marked(),
+                    recommendations = loaded.recommendations.map { it.marked() },
+                ),
+            )
+        }
     }
 
     sealed interface State {

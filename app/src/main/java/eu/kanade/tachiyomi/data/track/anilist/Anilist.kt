@@ -282,8 +282,11 @@ class Anilist(
 
     suspend fun getDiscoverDetail(mediaId: Long): AnilistDiscoverDetail = api.getDiscoverDetail(mediaId)
 
-    suspend fun addToPlanning(mediaId: Long) {
+    /** Adds a title as Planning. False when it is on the list already, which is left as it is. */
+    suspend fun addToPlanning(mediaId: Long): Boolean {
+        if (api.isOnList(mediaId)) return false
         api.addToPlanning(mediaId)
+        return true
     }
 
     suspend fun deleteAnimeEntry(entry: AnilistAnimeEntry) {

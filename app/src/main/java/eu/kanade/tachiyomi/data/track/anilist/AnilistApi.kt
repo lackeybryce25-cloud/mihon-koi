@@ -35,6 +35,7 @@ import mihon.graphql.anilist.AniListDiscoverShelfQuery
 import mihon.graphql.anilist.AniListGetAnimeListQuery
 import mihon.graphql.anilist.AniListGetCurrentUserQuery
 import mihon.graphql.anilist.AniListGetLibMangaQuery
+import mihon.graphql.anilist.AniListGetListEntryQuery
 import mihon.graphql.anilist.AniListGetMangaDetailsQuery
 import mihon.graphql.anilist.AniListGetMangaListQuery
 import mihon.graphql.anilist.AniListGetYearEntriesQuery
@@ -648,7 +649,22 @@ class AnilistApi(
         planning = planning,
     )
 
-    /** Puts a manga or anime on the user's list as Planning. AniList takes the same call for both. */
+    /** Whether a manga or anime is on the user's list. Throws when AniList can't say. */
+    suspend fun isOnList(mediaId: Long): Boolean {
+        return graphQlClient
+            .query(AniListGetListEntryQuery(id = mediaId.toInt()))
+            .execute()
+            .dataOrElse(
+                errorLog = "AniList: Failed to look for the list entry",
+                default = { null },
+            ) { data -> data.Media?.let { it.mediaListEntry != null } }
+            ?: throw Exception("Failed to look for the title on the AniList list")
+    }
+
+    /**
+     * Puts a manga or anime on the user's list as Planning. AniList takes the same call for both. On a title that is
+     * on the list already this starts it over, so check [isOnList] first.
+     */
     suspend fun addToPlanning(mediaId: Long) {
         val _ = graphQlClient
             .mutation(
