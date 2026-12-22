@@ -7,6 +7,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -22,33 +23,27 @@ import eu.kanade.domain.nemo.positionAt
 import kotlin.math.PI
 import kotlin.math.sin
 
-/**
- * A [visitor] crossing the pond now and then, drawn behind the fish. It has no tap handling, so the water under it
- * still feeds.
- */
+/** How far [visitor] is through its cycle of crossing the pond and staying away, from 0 to 1. */
 @Composable
-internal fun PondVisitorLayer(visitor: PondVisitor, modifier: Modifier = Modifier) {
+internal fun rememberVisitPhase(visitor: PondVisitor): State<Float> {
     val transition = rememberInfiniteTransition(label = "pond visitor")
-    val phase = transition.animateFloat(
+    return transition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(tween(visitor.cycleMillis, easing = LinearEasing)),
         label = "visit",
     )
+}
 
+/** A [visitor] at [phase] of its cycle, drawn behind the fish. Taps on it are found with [visitorAt]. */
+@Composable
+internal fun PondVisitorLayer(visitor: PondVisitor, phase: State<Float>, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
-        val across = visitor.positionAt(phase.value) ?: return@Canvas
-        val crossing = phase.value / visitor.crossingShare
+        val center = visitorCenter(visitor, phase.value, size) ?: return@Canvas
         val unit = size.height / VISITOR_ROOM_UNITS
-        val x = size.width * across
-        val wave = sin(crossing * 2f * PI.toFloat() * waves(visitor))
+        val wave = waveAt(visitor, phase.value)
 
-        val height = when (visitor) {
-            PondVisitor.TURTLE -> size.height * TURTLE_DEPTH
-            PondVisitor.JELLYFISH -> size.height * (JELLYFISH_DEPTH + JELLYFISH_BOB * wave)
-            PondVisitor.GOLDEN_KOI -> size.height * (KOI_DEPTH + KOI_BOB * wave)
-        }
-        translate(x, height) {
+        translate(center.x, center.y) {
             withTransform({ scale(unit, unit, pivot = Offset.Zero) }) {
                 when (visitor) {
                     PondVisitor.TURTLE -> turtle(wave)
@@ -58,6 +53,28 @@ internal fun PondVisitorLayer(visitor: PondVisitor, modifier: Modifier = Modifie
             }
         }
     }
+}
+
+/** Whether [tap] is on [visitor] or close to it, in a pond of [size] pixels. */
+internal fun visitorAt(tap: Offset, visitor: PondVisitor, phase: Float, size: Size): Boolean {
+    val center = visitorCenter(visitor, phase, size) ?: return false
+    return (tap - center).getDistance() <= size.height / VISITOR_ROOM_UNITS * VISITOR_REACH_UNITS
+}
+
+/** Where the middle of [visitor] is in a pond of [size] pixels, or null while it is away. */
+private fun visitorCenter(visitor: PondVisitor, phase: Float, size: Size): Offset? {
+    val across = visitor.positionAt(phase) ?: return null
+    val wave = waveAt(visitor, phase)
+    val depth = when (visitor) {
+        PondVisitor.TURTLE -> TURTLE_DEPTH
+        PondVisitor.JELLYFISH -> JELLYFISH_DEPTH + JELLYFISH_BOB * wave
+        PondVisitor.GOLDEN_KOI -> KOI_DEPTH + KOI_BOB * wave
+    }
+    return Offset(size.width * across, size.height * depth)
+}
+
+private fun waveAt(visitor: PondVisitor, phase: Float): Float {
+    return sin(phase / visitor.crossingShare * 2f * PI.toFloat() * waves(visitor))
 }
 
 private fun waves(visitor: PondVisitor): Float = when (visitor) {
@@ -133,6 +150,7 @@ private fun DrawScope.goldenKoi(sway: Float) {
 }
 
 private const val VISITOR_ROOM_UNITS = 120f
+private const val VISITOR_REACH_UNITS = 30f
 private const val TURTLE_DEPTH = 0.8f
 private const val JELLYFISH_DEPTH = 0.4f
 private const val JELLYFISH_BOB = 0.1f

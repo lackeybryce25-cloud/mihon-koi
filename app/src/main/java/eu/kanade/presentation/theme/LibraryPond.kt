@@ -51,6 +51,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -392,6 +393,7 @@ internal fun LivingPond(
     val pellets by preferences.pondPellets.collectAsState()
     val visitorsOn by preferences.pondVisitors.collectAsState()
     val visitor = remember(moment, visitorsOn) { if (visitorsOn) visitorFor(moment.today, moment.hour) else null }
+    val visitPhase = visitor?.let { rememberVisitPhase(it) }
 
     // Chapters read since the pond was last on screen turn into food
     var resumes by remember { mutableIntStateOf(0) }
@@ -516,6 +518,16 @@ internal fun LivingPond(
             )
         }
 
+        /** Answers a tap on the visitor with a heart, which costs no food. */
+        fun greetVisitor(tap: Offset): Boolean {
+            if (visitor == null || visitPhase == null) return false
+            if (!visitorAt(tap, visitor, visitPhase.value, Size(widthPx, heightPx))) return false
+
+            hearts.add(Heart(Random.nextLong(), tap.x, tap.y))
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            return true
+        }
+
         fun feed(tap: Offset) {
             val bank = preferences.pondPellets.get()
             if (bank <= 0 || food.size >= MAX_FOOD) return
@@ -535,12 +547,14 @@ internal fun LivingPond(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .pointerInput(school, widthPx, heightPx) { detectTapGestures { tap -> feed(tap) } }
+                .pointerInput(school, visitor, widthPx, heightPx) {
+                    detectTapGestures { tap -> if (!greetVisitor(tap)) feed(tap) }
+                }
                 .movableDecorations(decorations, LIVING_POND_DECORATION_SHARE, mover),
         )
         BubbleField(modifier = Modifier.fillMaxSize())
         PondDecorations(decorations, LIVING_POND_DECORATION_SHARE, mover, Modifier.fillMaxSize())
-        if (visitor != null) PondVisitorLayer(visitor, Modifier.fillMaxSize())
+        if (visitor != null && visitPhase != null) PondVisitorLayer(visitor, visitPhase, Modifier.fillMaxSize())
         food.forEach { pellet ->
             key(pellet.id) {
                 FoodPellet(pellet, floor = heightPx, color = colors.primary, onEaten = { food.remove(pellet) })
