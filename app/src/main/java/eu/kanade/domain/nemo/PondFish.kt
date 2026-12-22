@@ -24,7 +24,11 @@ data class PondFish(
     val egg: PondEgg,
     /** Whether the title has gone unread for so long that its fish looks neglected, grey and under a rain cloud. */
     val resting: Boolean = false,
-)
+) {
+    /** The egg as it is drawn: a neglected fish sits under a rain cloud in place of its title's own item. */
+    val shownEgg: PondEgg
+        get() = if (resting) egg.copy(accessory = PondAccessory.RAIN_CLOUD) else egg
+}
 
 /**
  * The fish of the living pond and how many titles had no room in it. The titles in [eggs] haven't been started, and
@@ -90,8 +94,7 @@ fun LibraryManga.toPondFish(moment: PondMoment, zone: ZoneId, customEggs: List<P
         caughtUp = total > 0 && unreadCount == 0L,
         spec = pondSpecFor(id),
         stage = pondStageFor(readCount, total),
-        // A neglected fish sits under a rain cloud in place of its title's accessory until it is read again
-        egg = if (resting) egg.copy(accessory = PondAccessory.RAIN_CLOUD) else egg,
+        egg = egg,
         resting = resting,
     )
 }

@@ -42,8 +42,8 @@ internal fun PondEggCanvas(
 ) {
     Canvas(modifier = modifier) {
         scale(size.width / POND_FISH_WIDTH, size.width / POND_FISH_WIDTH, pivot = Offset.Zero) {
-            fish.egg.aura?.let { floating -> attached(layout, floating.anchorPoint()) { aura(floating, time.value) } }
-            fish.egg.accessory?.let { worn -> attached(layout, worn.anchorPoint()) { accessory(worn, bodyColor) } }
+            fish.shownEgg.aura?.let { floating -> attached(layout, floating.anchorPoint()) { aura(floating, time.value) } }
+            fish.shownEgg.accessory?.let { worn -> attached(layout, worn.anchorPoint()) { accessory(worn, bodyColor) } }
         }
     }
 }

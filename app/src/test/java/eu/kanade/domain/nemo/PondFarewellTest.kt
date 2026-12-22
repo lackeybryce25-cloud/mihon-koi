@@ -64,6 +64,15 @@ class PondFarewellTest {
         fish(PondEgg(), resting = true).asFinished(newest = false).resting shouldBe false
     }
 
+    @Test
+    fun `a title finished long ago keeps its own accessory instead of a rain cloud`() {
+        val neglected = fish(PondEgg(accessory = PondAccessory.HORNS), resting = true)
+
+        neglected.shownEgg.accessory shouldBe PondAccessory.RAIN_CLOUD
+        neglected.asFinished(newest = false).shownEgg.accessory shouldBe PondAccessory.HORNS
+        fish(PondEgg(), resting = true).asFinished(newest = true).shownEgg.accessory shouldBe PondAccessory.CROWN
+    }
+
     private fun fish(egg: PondEgg, resting: Boolean = false) = PondFish(
         titleId = 1,
         title = "Title",

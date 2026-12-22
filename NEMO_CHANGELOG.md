@@ -94,6 +94,7 @@ Changes made in this fork on top of Mihon. Upstream changes are in [CHANGELOG.md
 - Fish in the living pond each swim at their own pace and along their own path, instead of all moving the same way.
 
 ### Fixed
+- Fish of titles you finished long ago no longer sit under a rain cloud in Completed, and wear their own item again
 - Fix Add to Planning in Discover resetting your progress and status on AniList when the title was already on your list
 - Restoring a backup no longer mixes up which AniList status each title last had, and it turns episode alerts and the Offline companion back on for real
 - Backup sources are now kept in backups
