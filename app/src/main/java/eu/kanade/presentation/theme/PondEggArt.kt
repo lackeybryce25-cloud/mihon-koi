@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.rotate
@@ -20,21 +21,21 @@ import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import eu.kanade.domain.nemo.PondAccessory
 import eu.kanade.domain.nemo.PondAura
-import eu.kanade.domain.nemo.PondFish
+import eu.kanade.domain.nemo.PondEgg
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * The easter eggs of a fish drawn over it: what it wears and what floats around it. Drawing happens in the fish's own
+ * The [egg] of a fish drawn over it: what it wears and what floats around it. Drawing happens in the fish's own
  * 120 by 80 units, facing left like the fish, and may spill outside its bounds. Each egg is attached to a spot on the
  * fish's [layout], so every species gets the same eggs without changing them. [time] runs from 0 to 1 over and over
  * and is only read while drawing.
  */
 @Composable
 internal fun PondEggCanvas(
-    fish: PondFish,
+    egg: PondEgg,
     layout: PondFishLayout,
     bodyColor: Color,
     time: State<Float>,
@@ -42,8 +43,8 @@ internal fun PondEggCanvas(
 ) {
     Canvas(modifier = modifier) {
         scale(size.width / POND_FISH_WIDTH, size.width / POND_FISH_WIDTH, pivot = Offset.Zero) {
-            fish.shownEgg.aura?.let { floating -> attached(layout, floating.anchorPoint()) { aura(floating, time.value) } }
-            fish.shownEgg.accessory?.let { worn -> attached(layout, worn.anchorPoint()) { accessory(worn, bodyColor) } }
+            egg.aura?.let { floating -> attached(layout, floating.anchorPoint()) { aura(floating, time.value) } }
+            egg.accessory?.let { worn -> attached(layout, worn.anchorPoint()) { accessory(worn, bodyColor) } }
         }
     }
 }
@@ -71,6 +72,7 @@ private fun authoredAnchor(point: PondAnchorPoint): Offset = when (point) {
     PondAnchorPoint.HEAD_TOP -> Offset(30f, 19f)
     PondAnchorPoint.EYE -> Eye
     PondAnchorPoint.BACK -> Offset(60f, 12f)
+    PondAnchorPoint.SPINE -> Offset(62f, 15f)
 }
 
 private fun PondAccessory.anchorPoint(): PondAnchorPoint = when (this) {
@@ -79,11 +81,13 @@ private fun PondAccessory.anchorPoint(): PondAnchorPoint = when (this) {
     PondAccessory.SUNGLASSES,
     PondAccessory.GAS_MASK,
     -> PondAnchorPoint.EYE
+    PondAccessory.BLOOD_WINGS -> PondAnchorPoint.SPINE
     else -> PondAnchorPoint.HEAD_TOP
 }
 
 private fun PondAura.anchorPoint(): PondAnchorPoint? = when (this) {
     PondAura.BALL -> PondAnchorPoint.HEAD_TOP
+    PondAura.BLAZE -> PondAnchorPoint.SPINE
     PondAura.PORTAL -> null
     else -> PondAnchorPoint.BACK
 }
@@ -270,7 +274,23 @@ private fun DrawScope.accessory(accessory: PondAccessory, bodyColor: Color) {
             drawPath(HelmetDome, HelmetBlue)
             drawRect(Black.copy(alpha = 0.75f), topLeft = Offset(20f, 15f), size = Size(22f, 5f))
         }
+        PondAccessory.OPEN_BOOK -> drawParts(OpenBookArt)
+        PondAccessory.BLOOD_WINGS -> drawParts(BloodWingsArt)
+        PondAccessory.HARPOON -> drawParts(HarpoonArt)
+        PondAccessory.SURGEON_CAP -> drawParts(SurgeonCapArt)
+        PondAccessory.BUGLE -> drawParts(BugleArt)
+        PondAccessory.SHINOBI_SCARF -> drawParts(ShinobiScarfArt)
     }
+}
+
+/** One shape of an accessory: a line [line] thick, or filled in when that is null. */
+private class EggPart(path: String, val color: Color, line: Float? = null) {
+    val shape = parsePath(path)
+    val style = line?.let { Stroke(width = it, cap = StrokeCap.Round) } ?: Fill
+}
+
+private fun DrawScope.drawParts(parts: List<EggPart>) {
+    parts.forEach { part -> drawPath(part.shape, part.color, style = part.style) }
 }
 
 private fun DrawScope.aura(aura: PondAura, time: Float) {
@@ -301,6 +321,17 @@ private fun DrawScope.aura(aura: PondAura, time: Float) {
             val bob = sin(time * 2f * PI.toFloat()) * 3f
             drawCircle(Pumpkin, radius = 6f, center = Offset(66f, -6f + bob))
             drawLine(Leaf, Offset(66f, -12f + bob), Offset(67f, -16f + bob), strokeWidth = 2f)
+        }
+        PondAura.BLAZE -> repeat(BLAZE_FLAMES) { index ->
+            // Whole turns, so the fire doesn't jump when the time starts over
+            val flicker = sin((time * (2 + index % 2) + index * 0.37f) * 2f * PI.toFloat())
+            val middle = 1f - abs(index - BLAZE_FLAMES / 2) / BLAZE_FLAMES.toFloat()
+            translate(28f + index * 14f, 17f) {
+                scale(1.5f + middle, (1.6f + 1.6f * middle) * (1f + 0.18f * flicker), pivot = FlameFoot) {
+                    drawPath(FlameShape, Flame.copy(alpha = 0.9f))
+                    scale(0.5f, 0.55f, pivot = FlameFoot) { drawPath(FlameShape, StarYellow) }
+                }
+            }
         }
         else -> repeat(PARTICLES) { index ->
             // Each particle rises and fades, a third of a cycle behind the one before
@@ -341,7 +372,11 @@ private fun DrawScope.particle(aura: PondAura, at: Offset, alpha: Float) {
         )
         PondAura.ASH -> drawCircle(Ash.copy(alpha = alpha), radius = 1.8f, center = at)
         PondAura.SPORES -> drawCircle(Spore.copy(alpha = alpha), radius = 1.8f, center = at)
-        PondAura.BALL, PondAura.MOON, PondAura.PORTAL, PondAura.PUMPKIN -> Unit
+        PondAura.CLOUDS -> translate(at.x, at.y) { drawPath(CloudShape, Color.White.copy(alpha = alpha)) }
+        PondAura.PETALS -> rotate(alpha * 200f, pivot = at) {
+            drawOval(Pink.copy(alpha = alpha), topLeft = at - Offset(3.2f, 1.7f), size = Size(6.4f, 3.4f))
+        }
+        PondAura.BALL, PondAura.MOON, PondAura.PORTAL, PondAura.PUMPKIN, PondAura.BLAZE -> Unit
     }
 }
 
@@ -412,6 +447,7 @@ private fun heart(at: Offset, radius: Float) = Path().apply {
 }
 
 private const val PARTICLES = 3
+private const val BLAZE_FLAMES = 5
 private const val LAUREL_LEAVES = 7
 private const val BLADE_TEETH = 10
 
@@ -502,6 +538,67 @@ private val CrystalMedium by lazy {
         close()
     }
 }
+private val OpenBookArt by lazy {
+    listOf(
+        EggPart("M30,12 L13,10 L13,-6 L30,-3 L47,-6 L47,10 Z", Brown),
+        EggPart("M30,10 C25,6 19,6 15,7.5 L15,-6 C19,-8 25,-7 30,-3 Z", Cream),
+        EggPart("M30,10 C35,6 41,6 45,7.5 L45,-6 C41,-8 35,-7 30,-3 Z", Cream),
+        EggPart("M18,-2 L27,0", Brown, line = 1f),
+        EggPart("M18,2 L27,4", Brown, line = 1f),
+        EggPart("M33,0 L42,-2", Brown, line = 1f),
+        EggPart("M33,4 L42,2", Brown, line = 1f),
+    )
+}
+private val BloodWingsArt by lazy {
+    listOf(
+        EggPart("M66,15 C64,-2 76,-16 96,-18 C92,-12 93,-8 97,-5 C91,-4 90,0 92,4 C85,4 82,10 78,16 Z", WingDark),
+        EggPart(
+            "M54,15 C48,-6 58,-22 80,-26 C76,-19 77,-14 82,-12 C75,-10 74,-5 77,-1 C70,-1 69,5 71,9 " +
+                "C65,8 64,12 64,16 Z",
+            WingRed,
+        ),
+        EggPart("M58,11 C56,-3 62,-13 72,-18", WingDark, line = 1.2f),
+    )
+}
+private val HarpoonArt by lazy {
+    listOf(
+        EggPart("M20,22 L62,-10", Brown, line = 2.6f),
+        EggPart("M60,-8 L76,-20", Silver, line = 2.4f),
+        EggPart("M78,-22 L67,-19 L72,-15 L74,-11 Z", Silver),
+        EggPart("M34,11 C40,18 50,10 46,2", Rope, line = 1.5f),
+        EggPart("M36,10 L39,14 M40,7 L43,11", Rope, line = 1.6f),
+    )
+}
+private val SurgeonCapArt by lazy {
+    listOf(
+        EggPart("M16,19 C13,2 43,-3 45,16 Z", Surgical),
+        EggPart("M15,20 L45,16", SurgicalDark, line = 3.6f),
+        EggPart("M45,16 L53,12", SurgicalDark, line = 1.8f),
+        EggPart("M45,16 L53,19", SurgicalDark, line = 1.8f),
+        EggPart("M30,3 L30,11", Color.White, line = 2f),
+        EggPart("M26,7 L34,7", Color.White, line = 2f),
+    )
+}
+private val BugleArt by lazy {
+    listOf(
+        EggPart("M50,2 C58,-6 58,14 40,11 L24,9", NuggetDark, line = 2.4f),
+        EggPart("M50,2 L20,4", Gold, line = 3f),
+        EggPart("M22,1 C14,0 9,-4 5,-9 L5,17 C9,12 14,8 22,7 Z", Gold),
+        EggPart("M5,-9 L5,17", NuggetDark, line = 2f),
+        EggPart("M32,3 L32,-3", NuggetDark, line = 2f),
+        EggPart("M38,3 L38,-3", NuggetDark, line = 2f),
+    )
+}
+private val ShinobiScarfArt by lazy {
+    listOf(
+        EggPart("M34,24 L70,-8", Ink, line = 3f),
+        EggPart("M34,24 L42,17", ScarfDark, line = 3.6f),
+        EggPart("M43,20 L38,14", Gold, line = 2.2f),
+        EggPart("M42,19 C54,12 60,22 74,12 C72,20 62,28 48,25 Z", ScarfDark),
+        EggPart("M43,21 C54,20 62,32 78,24 C74,33 58,36 44,28 Z", ScarfOrange),
+        EggPart("M38,15 C46,18 48,25 46,32 C42,32 38,28 36,22 Z", ScarfOrange),
+    )
+}
 private val MoonCut by lazy { Path().apply { addOval(Rect(Offset(67f, -14f), 7f)) } }
 
 // The particles of an aura are drawn at the origin and moved to where each one is
@@ -509,6 +606,11 @@ private val FlameShape by lazy { flame(Offset.Zero) }
 private val StarShape by lazy { star(Offset.Zero, 5f) }
 private val SparkleShape by lazy { star(Offset.Zero, 3.5f) }
 private val HeartShape by lazy { heart(Offset.Zero, 4f) }
+private val CloudShape by lazy {
+    // One outline, as puffs drawn over each other would show through where they overlap
+    parsePath("M-8,3 C-12,3 -12,-2 -7,-2 C-7,-7 0,-8 2,-4 C6,-7 10,-3 8,-1 C12,0 11,3 8,3 Z")
+}
+private val FlameFoot = Offset(0f, 3f)
 
 private val Gold = Color(0xFFF4C430)
 private val Straw = Color(0xFFE8C26A)
@@ -549,3 +651,10 @@ private val BladeDark = Color(0xFF8A2610)
 private val HelmetBlue = Color(0xFF2B5FC9)
 private val Ash = Color(0xFF8A8480)
 private val Spore = Color(0xFF9ACD5F)
+private val WingRed = Color(0xFFB3202A)
+private val WingDark = Color(0xFF6E1018)
+private val Rope = Color(0xFFB99A6B)
+private val Surgical = Color(0xFF4FA8A0)
+private val SurgicalDark = Color(0xFF347C76)
+private val ScarfOrange = Color(0xFFC4572B)
+private val ScarfDark = Color(0xFF8E3A1B)

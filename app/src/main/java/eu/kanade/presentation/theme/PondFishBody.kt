@@ -176,6 +176,20 @@ internal fun PondFishBody(
     }
 }
 
+/** The outline of a fish in one [color], where [PondFishBody] draws it. */
+internal fun DrawScope.silhouette(layout: PondFishLayout, color: Color) {
+    val geometry = layout.geometry
+    val traits = geometry.traits
+    translate(geometry.offset.x, geometry.offset.y) {
+        scale(geometry.fit, pivot = Offset.Zero) {
+            translate(geometry.tailRoot.x, geometry.tailRoot.y) {
+                scale(geometry.tailScaleX, geometry.tailScaleY, pivot = Offset.Zero) { drawPath(layout.tail, color) }
+            }
+            scale(traits.length, traits.fatness, pivot = StretchCenter) { drawPath(layout.body, color) }
+        }
+    }
+}
+
 /** An eye of [radius] at [center], with the look a title gives it. */
 private fun DrawScope.eye(style: PondEyeStyle?, center: Offset, radius: Float, ink: Color) {
     when (style) {

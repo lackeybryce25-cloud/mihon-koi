@@ -39,7 +39,7 @@ class PondEggsTest {
             "Vagabond" to PondEgg(accessory = PondAccessory.SWORD),
             "Dorohedoro" to PondEgg(accessory = PondAccessory.MUSHROOM, aura = PondAura.SPORES),
             "Mushishi" to PondEgg(aura = PondAura.SPORES),
-            "Gantz" to PondEgg(accessory = PondAccessory.BLACK_ORB),
+            "Gantz" to PondEgg(accessory = PondAccessory.BLACK_ORB, quirk = PondQuirk.BEAM_IN),
             "Golden Kamuy" to PondEgg(accessory = PondAccessory.GOLD_NUGGET, aura = PondAura.COINS),
             "Land of the Lustrous" to PondEgg(accessory = PondAccessory.CRYSTALS),
             "Chainsaw Man" to PondEgg(accessory = PondAccessory.BLADE_RING),
@@ -62,6 +62,19 @@ class PondEggsTest {
             "Lazarus" to PondEgg(accessory = PondAccessory.HALO, aura = PondAura.NOTES),
             "Porco Rosso" to PondEgg(accessory = PondAccessory.SUNGLASSES),
             "The Tale of the Princess Kaguya" to PondEgg(accessory = PondAccessory.BOW, aura = PondAura.MOON),
+            "Ergo Proxy" to
+                PondEgg(accessory = PondAccessory.BUNNY_EARS, eye = PondEyeStyle.SHADED, quirk = PondQuirk.PULSE),
+            "A Witch's Life in Mongol" to PondEgg(accessory = PondAccessory.OPEN_BOOK, aura = PondAura.STARS),
+            "Jaadugar: A Witch in Mongolia" to PondEgg(accessory = PondAccessory.OPEN_BOOK, aura = PondAura.STARS),
+            "Blood Wing Hunter" to
+                PondEgg(accessory = PondAccessory.BLOOD_WINGS, aura = PondAura.FLAMES, eye = PondEyeStyle.SLIT),
+            "Drifting Dragons" to PondEgg(accessory = PondAccessory.HARPOON, aura = PondAura.CLOUDS),
+            "Fire Punch" to PondEgg(aura = PondAura.BLAZE, eye = PondEyeStyle.EMBER),
+            "Monster" to PondEgg(accessory = PondAccessory.SURGEON_CAP, quirk = PondQuirk.LOOM),
+            "The Bugle Call: Song of War" to
+                PondEgg(accessory = PondAccessory.BUGLE, aura = PondAura.NOTES, quirk = PondQuirk.FANFARE),
+            "Sekiro: No Defeat" to
+                PondEgg(accessory = PondAccessory.SHINOBI_SCARF, aura = PondAura.PETALS, quirk = PondQuirk.DEFLECT),
         )
 
         nods.forEach { (title, expected) -> egg(title) shouldBe expected }
@@ -79,6 +92,20 @@ class PondEggsTest {
         egg("Land of the Lustrous").accessory shouldBe PondAccessory.CRYSTALS
         egg("Mad Princess").accessory shouldBe PondAccessory.HORNS
         egg("Madoka").accessory shouldBe null
+    }
+
+    @Test
+    fun `monster has to be the whole title`() {
+        egg("My Monster Secret").accessory shouldBe null
+        egg("Monster Hunter").quirk shouldBe null
+        egg("Naoki Urasawa's Monster").quirk shouldBe PondQuirk.LOOM
+    }
+
+    @Test
+    fun `every part a user can name has a name of its own`() {
+        PondEggNames.distinct() shouldBe PondEggNames
+        parseCustomEggs("title = ember").single().second.eye shouldBe PondEyeStyle.EMBER
+        parseCustomEggs("title = beam in").single().second.quirk shouldBe PondQuirk.BEAM_IN
     }
 
     @Test

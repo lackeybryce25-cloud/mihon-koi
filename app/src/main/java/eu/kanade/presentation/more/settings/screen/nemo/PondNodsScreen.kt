@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -31,6 +32,7 @@ import eu.kanade.presentation.theme.AURA_MILLIS
 import eu.kanade.presentation.theme.PondFishWithTitle
 import eu.kanade.presentation.theme.koiFor
 import eu.kanade.presentation.theme.pondFishWidth
+import eu.kanade.presentation.theme.rememberQuirkTurns
 import mihon.core.navigation.LocalNavigator
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
@@ -48,6 +50,9 @@ fun PondNodsScreen() {
         label = "aura",
     )
 
+    val samples = remember { PondNods.mapIndexed { index, (name, egg) -> sampleFish(index, name, egg) } }
+    val quirks = rememberQuirkTurns(samples, gapMillis = SAMPLE_QUIRK_GAP_MILLIS)
+
     Scaffold(
         topBar = { scrollBehavior ->
             AppBar(
@@ -58,7 +63,7 @@ fun PondNodsScreen() {
         },
     ) { contentPadding ->
         LazyColumn(contentPadding = contentPadding) {
-            itemsIndexed(PondNods, key = { _, (name, _) -> name }) { index, (name, egg) ->
+            itemsIndexed(samples, key = { _, fish -> fish.title }) { index, fish ->
                 val koi = palette[index % palette.size]
                 Row(
                     modifier = Modifier
@@ -73,7 +78,7 @@ fun PondNodsScreen() {
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                     ) {
                         PondFishWithTitle(
-                            fish = sampleFish(index, name, egg),
+                            fish = fish,
                             width = pondFishWidth(SAMPLE_PROGRESS),
                             body = koi.body,
                             stripes = koi.stripes,
@@ -82,12 +87,13 @@ fun PondNodsScreen() {
                             movingRight = { false },
                             upsideDown = false,
                             glow = Modifier,
+                            quirkProgress = { quirks.progressOf(fish.titleId) },
                         )
                     }
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(text = name, style = MaterialTheme.typography.bodyLarge)
+                        Text(text = fish.title, style = MaterialTheme.typography.bodyLarge)
                         Text(
-                            text = partsOf(egg),
+                            text = partsOf(fish.egg),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -113,8 +119,15 @@ private fun sampleFish(index: Int, name: String, egg: PondEgg): PondFish {
 }
 
 private fun partsOf(egg: PondEgg): String {
-    val parts = listOfNotNull(egg.accessory?.name, egg.aura?.name, if (egg.ghost) "GHOST" else null)
+    val parts = listOfNotNull(
+        egg.accessory?.name,
+        egg.aura?.name,
+        egg.eye?.name,
+        egg.quirk?.name,
+        if (egg.ghost) "GHOST" else null,
+    )
     return parts.joinToString(", ") { it.lowercase().replace('_', ' ') }
 }
 
 private const val SAMPLE_PROGRESS = 0.6f
+private const val SAMPLE_QUIRK_GAP_MILLIS = 1_000L

@@ -122,9 +122,10 @@ internal fun PondAquarium(
                     .fillMaxSize()
                     .movableDecorations(decorations, AQUARIUM_DECORATION_SHARE, mover),
             )
-            picks.forEachIndexed { slot, id ->
+            val shown = picks.map { id -> key(id) { remember(id, fishOf) { fishOf(id) } } }
+            val quirks = rememberQuirkTurns(shown)
+            shown.forEachIndexed { slot, fish ->
                 key(slot) {
-                    val fish = remember(id, fishOf) { fishOf(id) }
                     AquariumSwimmer(
                         fish = fish,
                         lane = AquariumLanes[slot],
@@ -135,6 +136,7 @@ internal fun PondAquarium(
                         upsideDown = upsideDown,
                         face = faces?.get(fish.titleId.mod(faces.size)),
                         glowTheme = appTheme == AppTheme.GLOW,
+                        quirkProgress = { quirks.progressOf(fish.titleId) },
                         onLapped = {
                             val unused = candidates.filter { it !in picks }
                             val next = if (recentFirst) unused.firstOrNull() else unused.randomOrNull()
@@ -162,6 +164,7 @@ private fun BoxWithConstraintsScope.AquariumSwimmer(
     upsideDown: Boolean,
     face: String?,
     glowTheme: Boolean,
+    quirkProgress: () -> Float?,
     onLapped: () -> Unit,
     onOpen: () -> Unit,
 ) {
@@ -200,6 +203,7 @@ private fun BoxWithConstraintsScope.AquariumSwimmer(
         movingRight = { lane.rightward },
         upsideDown = upsideDown,
         glow = if (glowTheme) Modifier.glowBehind(colors.primary) else Modifier,
+        quirkProgress = quirkProgress,
         modifier = Modifier
             .graphicsLayer {
                 val progress = (lap.value * lane.crossings + lane.phase) % 1f

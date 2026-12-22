@@ -475,6 +475,7 @@ internal fun LivingPond(
         label = "glow",
     )
 
+    val quirks = rememberQuirkTurns(school.fish)
     val food = remember { mutableStateListOf<Food>() }
     val hearts = remember { mutableStateListOf<Heart>() }
     // The pellet each fish is going for, by title. A fish that is dragged drops its chase
@@ -634,6 +635,7 @@ internal fun LivingPond(
                     upsideDown = upsideDown,
                     face = faces?.get(fish.titleId.mod(faces.size)),
                     glowTheme = appTheme == AppTheme.GLOW,
+                    quirkProgress = { quirks.progressOf(fish.titleId) },
                     onOpen = { onOpen(fish.titleId) },
                     onNibble = { at ->
                         hearts.add(Heart(Random.nextLong(), at.x, at.y))
@@ -740,6 +742,7 @@ private fun LivingFish(
     upsideDown: Boolean,
     face: String?,
     glowTheme: Boolean,
+    quirkProgress: () -> Float?,
     onOpen: () -> Unit,
     onNibble: (Offset) -> Unit,
     onDragStart: (Offset) -> Unit,
@@ -830,6 +833,7 @@ private fun LivingFish(
             glowTheme -> Modifier.glowBehind(colors.primary)
             else -> Modifier
         },
+        quirkProgress = quirkProgress,
         modifier = Modifier
             .offset {
                 val spot = home()

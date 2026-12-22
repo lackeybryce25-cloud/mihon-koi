@@ -198,7 +198,14 @@ What was built in Phase 2b, batch 1
   each title, and a custom egg can replace any of them.
 * The gallery: Settings, Library pond, Pond nods lists every built in nod on a sample fish with the parts it uses.
   It reads the same list the matching uses, so a new nod appears in it with no extra work.
-* Not built yet: eye styles, body patterns and quirks. Those need their own slots and are the next part of this phase.
+* Batch 4: Ergo Proxy, A Witch's Life in Mongol, Blood Wing Hunter, Drifting Dragons, Fire Punch, Monster, The Bugle
+  Call and Sekiro, and a quirk for Gantz. It adds six items, three auras, three eye styles and five quirks. Monster
+  only matches as the whole title, since the word is in many others.
+* Quirks run on a slow timer, one fish at a time, and never on a tap, because a tap opens the title. Resting fish and
+  Glow's faces have none.
+* Six new species: shark, anglerfish, lionfish, swordfish, arowana and axolotl, with two new tails (crescent and
+  paddle) and two new patterns (scales and racing stripe). Only the new species use the new patterns, so the other
+  fish keep the ones they had. A title only changes species if it scores best on a new one.
 
 ### Phase 2c: real fish in the other categories (small to medium)
 

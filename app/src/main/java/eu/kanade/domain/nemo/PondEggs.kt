@@ -39,6 +39,12 @@ enum class PondAccessory {
     BLADE_RING,
     NOTEBOOK,
     FOOTBALL_HELMET,
+    OPEN_BOOK,
+    BLOOD_WINGS,
+    HARPOON,
+    SURGEON_CAP,
+    BUGLE,
+    SHINOBI_SCARF,
 }
 
 /** Something that floats around a fish. */
@@ -58,6 +64,34 @@ enum class PondAura {
     SIGNAL,
     ASH,
     SPORES,
+    BLAZE,
+    CLOUDS,
+    PETALS,
+}
+
+/** A look for the eye of a fish. */
+enum class PondEyeStyle {
+    SHADED,
+    EMBER,
+    SLIT,
+}
+
+/** Something small a fish does now and then. */
+enum class PondQuirk {
+    /** The fish is drawn back in, line by line. */
+    BEAM_IN,
+
+    /** A big shadow of the fish rises behind it. */
+    LOOM,
+
+    /** Sound spreads out in front of the fish. */
+    FANFARE,
+
+    /** Sparks fly off the snout, as when two blades meet. */
+    DEFLECT,
+
+    /** A slow double heartbeat spreads out around the fish. */
+    PULSE,
 }
 
 /** The look a title gives its fish. */
@@ -65,6 +99,8 @@ data class PondEgg(
     val accessory: PondAccessory? = null,
     val aura: PondAura? = null,
     val ghost: Boolean = false,
+    val eye: PondEyeStyle? = null,
+    val quirk: PondQuirk? = null,
 )
 
 /** When the pond is being looked at, for the eggs that depend on the day. */
@@ -86,7 +122,7 @@ private val TitleEggs: List<Pair<List<String>, PondEgg>> = listOf(
     listOf("vagabond") to PondEgg(accessory = PondAccessory.SWORD),
     listOf("dorohedoro") to PondEgg(accessory = PondAccessory.MUSHROOM, aura = PondAura.SPORES),
     listOf("mushishi") to PondEgg(aura = PondAura.SPORES),
-    listOf("gantz") to PondEgg(accessory = PondAccessory.BLACK_ORB),
+    listOf("gantz") to PondEgg(accessory = PondAccessory.BLACK_ORB, quirk = PondQuirk.BEAM_IN),
     listOf("kamuy") to PondEgg(accessory = PondAccessory.GOLD_NUGGET, aura = PondAura.COINS),
     listOf("lustrous", "houseki no kuni") to PondEgg(accessory = PondAccessory.CRYSTALS),
     listOf("chainsaw man") to PondEgg(accessory = PondAccessory.BLADE_RING),
@@ -108,8 +144,22 @@ private val TitleEggs: List<Pair<List<String>, PondEgg>> = listOf(
     listOf("lazarus") to PondEgg(accessory = PondAccessory.HALO, aura = PondAura.NOTES),
     listOf("porco rosso") to PondEgg(accessory = PondAccessory.SUNGLASSES),
     listOf("kaguya") to PondEgg(accessory = PondAccessory.BOW, aura = PondAura.MOON),
+    listOf("ergo proxy") to
+        PondEgg(accessory = PondAccessory.BUNNY_EARS, eye = PondEyeStyle.SHADED, quirk = PondQuirk.PULSE),
+    listOf("life in mongol", "life in mongolia", "witch in mongolia", "jaadugar", "jadugar", "jādūgar") to
+        PondEgg(accessory = PondAccessory.OPEN_BOOK, aura = PondAura.STARS),
+    listOf("blood wing hunter", "chiyoku no karyuudo") to
+        PondEgg(accessory = PondAccessory.BLOOD_WINGS, aura = PondAura.FLAMES, eye = PondEyeStyle.SLIT),
+    listOf("drifting dragons", "kuutei dragons") to
+        PondEgg(accessory = PondAccessory.HARPOON, aura = PondAura.CLOUDS),
+    listOf("fire punch") to PondEgg(aura = PondAura.BLAZE, eye = PondEyeStyle.EMBER),
+    listOf(MONSTER, "naoki urasawa's monster") to
+        PondEgg(accessory = PondAccessory.SURGEON_CAP, quirk = PondQuirk.LOOM),
+    listOf("bugle call", "sensou kyoushitsu") to
+        PondEgg(accessory = PondAccessory.BUGLE, aura = PondAura.NOTES, quirk = PondQuirk.FANFARE),
+    listOf("sekiro") to
+        PondEgg(accessory = PondAccessory.SHINOBI_SCARF, aura = PondAura.PETALS, quirk = PondQuirk.DEFLECT),
     // The general words
-    listOf("pirate", "pirates") to PondEgg(accessory = PondAccessory.EYEPATCH),
     listOf("pirate", "pirates") to PondEgg(accessory = PondAccessory.EYEPATCH),
     listOf("ninja", "shinobi") to PondEgg(accessory = PondAccessory.HEADBAND),
     listOf("sword", "swords", "blade", "samurai", "swordsman") to PondEgg(accessory = PondAccessory.SWORD),
@@ -156,13 +206,18 @@ private const val MILESTONE_WINDOW = 5L
 private const val STREAK_SPARKLES = 7
 private const val NIGHT_END_HOUR = 5
 
+/** Too common a word to look for inside other titles, so it has to be the whole title. */
+private const val MONSTER = "monster"
+
+private fun titleRegex(keyword: String) = if (keyword == MONSTER) Regex("^$MONSTER$") else keywordRegex(keyword)
+
 private fun keywordRegex(keyword: String) = Regex("(?<![\\p{L}\\p{N}])${Regex.escape(keyword)}(?![\\p{L}\\p{N}])")
 
-private val TitleRegexes = TitleEggs.map { (keywords, egg) -> keywords.map(::keywordRegex) to egg }
+private val TitleRegexes = TitleEggs.map { (keywords, egg) -> keywords.map(::titleRegex) to egg }
 
 /**
  * Reads the user's own eggs, written as `keyword = name` pairs separated by commas or new lines, where the name is
- * an accessory, an aura or "ghost". Pairs that don't read are skipped.
+ * an accessory, an aura, an eye, a quirk or "ghost". Pairs that don't read are skipped.
  */
 fun parseCustomEggs(text: String): List<Pair<String, PondEgg>> {
     return text.split(',', '\n', ';')
@@ -174,6 +229,8 @@ fun parseCustomEggs(text: String): List<Pair<String, PondEgg>> {
                 "GHOST" -> PondEgg(ghost = true)
                 else -> PondAccessory.entries.firstOrNull { it.name == name }?.let { PondEgg(accessory = it) }
                     ?: PondAura.entries.firstOrNull { it.name == name }?.let { PondEgg(aura = it) }
+                    ?: PondEyeStyle.entries.firstOrNull { it.name == name }?.let { PondEgg(eye = it) }
+                    ?: PondQuirk.entries.firstOrNull { it.name == name }?.let { PondEgg(quirk = it) }
             }
             egg?.let { keyword to it }
         }
@@ -190,12 +247,16 @@ private fun capitalizedWords(text: String): String {
 
 /** The names the user can give their own eggs, as they would type them. */
 val PondEggNames: List<String> =
-    (PondAccessory.entries.map { it.name } + PondAura.entries.map { it.name } + "GHOST")
+    PondAccessory.entries.map { it.name }
+        .plus(PondAura.entries.map { it.name })
+        .plus(PondEyeStyle.entries.map { it.name })
+        .plus(PondQuirk.entries.map { it.name })
+        .plus("GHOST")
         .map { it.lowercase().replace('_', ' ') }
 
 /**
- * The look of a fish for a title. The user's own eggs win, then the title, then the day, then the genres. An
- * accessory and an aura can come from different places, so a dragon title still gets a hat in December.
+ * The look of a fish for a title. The user's own eggs win, then the title, then the day, then the genres. Each
+ * part can come from a different place, so a dragon title still gets a hat in December.
  */
 fun pondEggFor(
     title: String,
@@ -222,6 +283,8 @@ fun pondEggFor(
         accessory = ordered.firstNotNullOfOrNull { it.accessory },
         aura = ordered.firstNotNullOfOrNull { it.aura },
         ghost = ordered.any { it.ghost } || moment.isFridayThe13th,
+        eye = ordered.firstNotNullOfOrNull { it.eye },
+        quirk = ordered.firstNotNullOfOrNull { it.quirk },
     )
 }
 

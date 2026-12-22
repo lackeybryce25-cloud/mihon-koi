@@ -41,8 +41,8 @@ internal fun pondFishHeight(width: Dp): Dp = width * FISH_ASPECT + LABEL_HEIGHT
 
 /**
  * A title's fish with its title underneath, in its own colors and dressed in its easter egg. A [face] is drawn in place
- * of the fish. [movingRight] turns the fish round and [glow] lights it from behind, and both are only read while
- * drawing.
+ * of the fish. [movingRight] turns the fish round, [glow] lights it from behind and [quirkProgress] is how far it is
+ * through its quirk, and all are only read while drawing.
  */
 @Composable
 internal fun PondFishWithTitle(
@@ -56,6 +56,7 @@ internal fun PondFishWithTitle(
     upsideDown: Boolean,
     glow: Modifier,
     modifier: Modifier = Modifier,
+    quirkProgress: () -> Float? = { null },
 ) {
     val colors = MaterialTheme.colorScheme
     val layout = remember(fish.spec, fish.stage) { PondFishLayout(fish.spec, fish.stage) }
@@ -78,7 +79,8 @@ internal fun PondFishWithTitle(
                         scaleX = if (movingRight()) -1f else 1f
                         if (upsideDown) scaleY = -1f
                     }
-                },
+                }
+                .pondQuirk(fish.shownEgg.quirk.takeIf { face == null }, layout, quirkProgress),
             contentAlignment = Alignment.Center,
         ) {
             if (face == null) {
@@ -90,6 +92,7 @@ internal fun PondFishWithTitle(
                     caughtUp = fish.caughtUp,
                     modifier = Modifier.fillMaxWidth(),
                     ghost = fish.egg.ghost,
+                    eyeStyle = fish.egg.eye,
                 )
             } else {
                 SwimmerFace(
@@ -101,7 +104,7 @@ internal fun PondFishWithTitle(
                 )
             }
             PondEggCanvas(
-                fish = fish,
+                egg = fish.shownEgg,
                 layout = layout,
                 bodyColor = shown,
                 time = sparkle,

@@ -25,9 +25,12 @@ data class PondFish(
     /** Whether the title has gone unread for so long that its fish looks neglected, grey and under a rain cloud. */
     val resting: Boolean = false,
 ) {
-    /** The egg as it is drawn: a neglected fish sits under a rain cloud in place of its title's own item. */
+    /**
+     * The egg as it is drawn: a neglected fish sits under a rain cloud in place of its title's own item and does
+     * nothing.
+     */
     val shownEgg: PondEgg
-        get() = if (resting) egg.copy(accessory = PondAccessory.RAIN_CLOUD) else egg
+        get() = if (resting) egg.copy(accessory = PondAccessory.RAIN_CLOUD, quirk = null) else egg
 }
 
 /**

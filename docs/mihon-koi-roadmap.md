@@ -39,7 +39,7 @@ Level is the model I suggest for the step, and I will tell you before any Opus s
 | 9 | Done (all sources turned on in Browse): Can I read it here | discover D5 | Opus | Nothing |
 | 10 | Done (v0.21.3-8505, New picks and a 3 hour cache after that): Because you read and watched | discover D6 | Opus | Nothing |
 | 11 | Done: Hatchery, eggs in the cover's colors for manga added to Reading from Discover | discover D7 | Opus | Nothing |
-| 12 | Eye styles, body patterns and quirks | pond 2b | Sonnet | Your reading list for callbacks (decision 16) |
+| 12 | Done, and more callbacks can follow: Eye styles, body patterns, quirks and six new species | pond 2b | Sonnet | Your reading list for callbacks (decision 16) |
 | 13 | The pond on the home screen, still picture first | pond 8b | Opus | Replace the text rows or keep a strip |
 | 14 | Optional moving widget (flipbook) | pond 8b | Opus | Whether you want it after seeing 13 |
 | 15 | New themes, space first | pond 10 | Opus | Decisions 17 and 18 |
