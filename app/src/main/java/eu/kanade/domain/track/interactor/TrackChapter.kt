@@ -21,6 +21,7 @@ class TrackChapter(
     private val trackerManager: TrackerManager,
     private val upsertTrack: UpsertTrack,
     private val moveToStatusCategory: MoveToStatusCategory,
+    private val finishedTitles: FinishedTitles,
     private val delayedTrackingStore: DelayedTrackingStore,
 ) {
 
@@ -45,8 +46,10 @@ class TrackChapter(
                             // Trackers apply changes such as the status to this track; some return a search result
                             val _ = service.update(updatedTrack, true)
                             val savedTrack = updatedTrack.toDomainTrack(idRequired = true)!!
+                            val finished = finishedTitles.isFinishedBy(savedTrack)
                             upsertTrack.await(savedTrack)
                             moveToStatusCategory.await(savedTrack)
+                            if (finished) finishedTitles.askForScore(mangaId)
                             delayedTrackingStore.remove(track.id)
                         } catch (e: Exception) {
                             delayedTrackingStore.add(track.id, chapterNumber)

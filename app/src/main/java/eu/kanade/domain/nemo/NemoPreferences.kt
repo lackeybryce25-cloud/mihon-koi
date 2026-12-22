@@ -163,6 +163,12 @@ class NemoPreferences(
     /** Diary entries for manga and anime, as [DiaryEntry.encode]. */
     val diaryEntries: Preference<Set<String>> = preferenceStore.getStringSet("pref_nemo_diary_entries", emptySet())
 
+    /** The library ids of titles finished in the app whose score hasn't been asked for yet. */
+    val titlesToScore: Preference<Set<String>> = preferenceStore.getStringSet(
+        Preference.appStateKey("pref_nemo_titles_to_score"),
+        emptySet(),
+    )
+
     /** Notes for single anime, as [AnimeNote.encode]. */
     val animeNotes: Preference<Set<String>> = preferenceStore.getStringSet("pref_nemo_anime_notes", emptySet())
 

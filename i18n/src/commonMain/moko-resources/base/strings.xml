@@ -242,6 +242,10 @@
     <string name="anilist_sync_done">%1$d changes applied</string>
     <string name="anilist_sync_done_failed">%1$d changes failed, check the log</string>
     <string name="anilist_sync_error">Could not read your AniList list: %1$s</string>
+    <string name="finished_title">You finished %1$s</string>
+    <string name="finished_message">What score do you give it on AniList?</string>
+    <string name="finished_diary">Diary line, if you like</string>
+    <string name="finished_skip">Not now</string>
     <string name="diary_tab_notes">Notes</string>
     <string name="diary_tab_diary">Diary</string>
     <string name="diary_add_hint">Write what you think as you go</string>

@@ -77,6 +77,7 @@ import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.AppBarTitle
 import eu.kanade.presentation.components.SearchToolbar
 import eu.kanade.presentation.theme.AnimePond
+import eu.kanade.presentation.track.FinishedTitleDialog
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.data.track.anilist.Anilist
 import eu.kanade.tachiyomi.data.track.anilist.AnilistAnimeEntry
@@ -98,6 +99,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import kotlinx.datetime.todayIn
 import logcat.LogPriority
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.CalendarMonth
@@ -147,6 +149,20 @@ fun AnimeWatchlistScreen(navigateUp: (() -> Unit)?) {
 
     val opened = (state as? AnimeWatchlistViewModel.State.Ready)?.entries
         ?.firstOrNull { it.libraryId == openedLibraryId }
+    val justFinished by viewModel.justFinished.collectAsState()
+    justFinished?.let { entry ->
+        val format = viewModel.scoreFormat()
+        FinishedTitleDialog(
+            title = entry.title,
+            scores = format.labels,
+            scoreIndex = if (entry.score > 0) format.indexOf(entry.score) else 0,
+            onSave = { scoreIndex, diaryText ->
+                viewModel.scoreFinished(entry, format.scoreAt(scoreIndex), diaryText)
+            },
+            onDismiss = viewModel::skipScore,
+        )
+    }
+
     editing?.let { entry ->
         SavedLinksDialog(
             title = entry.title,
@@ -580,6 +596,10 @@ class AnimeWatchlistViewModel(
     val state: StateFlow<State>
         field = MutableStateFlow<State>(State.Loading)
 
+    /** The show whose last episode was just counted as watched, until its score is given or skipped. */
+    val justFinished: StateFlow<AnilistAnimeEntry?>
+        field = MutableStateFlow<AnilistAnimeEntry?>(null)
+
     val sites: StateFlow<List<StreamingSite>> = nemoPreferences.streamingSites.changes()
         .map { decodeSites(it) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, decodeSites(nemoPreferences.streamingSites.get()))
@@ -735,6 +755,9 @@ class AnimeWatchlistViewModel(
                     current.copy(entries = current.entries.map { if (it.libraryId == entry.libraryId) updated else it })
                 }
                 saveList()
+                if (entry.status != Anilist.COMPLETED && updated.status == Anilist.COMPLETED) {
+                    justFinished.value = updated
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -742,6 +765,18 @@ class AnimeWatchlistViewModel(
                 eventChannel.send(MR.strings.anime_watchlist_update_failed)
             }
         }
+    }
+
+    fun scoreFinished(entry: AnilistAnimeEntry, score: Int, diaryText: String) {
+        skipScore()
+        // Counting the last episode leaves the finish date empty, and saving the score would keep it that way
+        val finishedOn = entry.completedAt ?: Clock.System.todayIn(TimeZone.currentSystemDefault())
+        saveEntry(entry.copy(score = score, completedAt = finishedOn))
+        addDiaryEntry(entry, diaryText)
+    }
+
+    fun skipScore() {
+        justFinished.value = null
     }
 
     fun scoreFormat(): AnimeScoreFormat {

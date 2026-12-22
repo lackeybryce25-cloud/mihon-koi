@@ -369,6 +369,7 @@ class MainActivity : BaseActivity() {
                     ShowOnboarding()
                     ShowDonationCampaign()
                 }
+                FinishedTitlePrompt()
             }
         }
 

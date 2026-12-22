@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.data.track
 import android.content.Context
 import androidx.annotation.CallSuper
 import eu.kanade.domain.track.interactor.AddTracks
+import eu.kanade.domain.track.interactor.FinishedTitles
 import eu.kanade.domain.track.interactor.MoveToStatusCategory
 import eu.kanade.domain.track.model.toDomainTrack
 import eu.kanade.domain.track.service.TrackPreferences
@@ -37,6 +38,7 @@ abstract class BaseTracker(
     private val addTracks: AddTracks by dependencies.addTracks
     private val upsertTrack: UpsertTrack by dependencies.upsertTrack
     private val moveToStatusCategory: MoveToStatusCategory by dependencies.moveToStatusCategory
+    private val finishedTitles: FinishedTitles by dependencies.finishedTitles
 
     override val client: OkHttpClient
         get() = networkService.client
@@ -167,8 +169,10 @@ abstract class BaseTracker(
         try {
             val _ = update(track)
             track.toDomainTrack(idRequired = false)?.let {
+                val finished = finishedTitles.isFinishedBy(it)
                 upsertTrack.await(it)
                 moveToStatusCategory.await(it)
+                if (finished) finishedTitles.askForScore(it.mangaId)
             }
         } catch (e: Exception) {
             logcat(LogPriority.ERROR, e) { "Failed to update remote track data id=$id" }
