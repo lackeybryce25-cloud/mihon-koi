@@ -1,5 +1,5 @@
 query AniListBecauseSeeds($userId: Int!, $type: MediaType!, $withRecent: Boolean!) {
-  scored: Page(page: 1, perPage: 10) {
+  scored: Page(page: 1, perPage: 25) {
     mediaList(userId: $userId, type: $type, sort: [SCORE_DESC]) {
       score(format: POINT_100)
       media {

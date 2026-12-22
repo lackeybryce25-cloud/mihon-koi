@@ -94,7 +94,12 @@ import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.random.Random
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 /** Seasonal anime, trending manga and a search of AniList, with a page for each entry. */
 @Composable
@@ -198,6 +203,13 @@ fun DiscoverScreen() {
                 }
                 if (shelf == DiscoverShelf.SEASON) {
                     SeasonRow(season = season, onStep = viewModel::stepSeason)
+                } else if (shelf.isBecauseYou) {
+                    TextButton(
+                        onClick = viewModel::newBecausePicks,
+                        modifier = Modifier.padding(horizontal = 8.dp),
+                    ) {
+                        Text(text = stringResource(MR.strings.discover_because_refresh))
+                    }
                 } else if (tab == DiscoverTab.Manga) {
                     Text(
                         text = stringResource(MR.strings.discover_manga_hint),
@@ -408,6 +420,9 @@ private fun DiscoverList(
     }
 }
 
+private val DiscoverShelf.isBecauseYou: Boolean
+    get() = this == DiscoverShelf.BECAUSE_WATCHED || this == DiscoverShelf.BECAUSE_READ
+
 @Composable
 private fun AnilistDiscoverItem.details(): String {
     val like = because?.let { stringResource(MR.strings.discover_because_like, it) }
@@ -437,6 +452,7 @@ internal fun DiscoverMarker.label(): StringResource? = when (this) {
 
 private const val MAX_GENRES = 3
 private const val SEARCH_DELAY_MILLIS = 500L
+private val BECAUSE_KEPT_FOR = 3.hours
 
 enum class DiscoverTab(val label: StringResource, val isAnime: Boolean) {
     Anime(MR.strings.discover_anime, isAnime = true),
@@ -523,6 +539,9 @@ class DiscoverViewModel(
 
     /** Changes with every [load], so a page that arrives for results the user already left can be thrown away. */
     private var generation = 0
+
+    /** The picks of Because you watched, under true, and of Because you read. */
+    private val becausePicks = ConcurrentHashMap<Boolean, BecausePicks>()
 
     /** The entries opened one from another through recommendations, so back goes to the one before. */
     private val openedEntries = mutableListOf<Long>()
@@ -675,7 +694,7 @@ class DiscoverViewModel(
                     requestedShelf == DiscoverShelf.SEASON ->
                         anilist.getSeasonalAnime(requestedSeason.name.api, requestedSeason.year)
                     requestedShelf == DiscoverShelf.TRENDING_MANGA -> anilist.getTrendingManga()
-                    requestedShelf == DiscoverShelf.BECAUSE_WATCHED || requestedShelf == DiscoverShelf.BECAUSE_READ ->
+                    requestedShelf.isBecauseYou ->
                         becauseYou(requestedTab.isAnime) ?: run {
                             emptyMessage = MR.strings.discover_because_empty
                             emptyList()
@@ -690,26 +709,36 @@ class DiscoverViewModel(
                 throw e
             } catch (e: Exception) {
                 logcat(LogPriority.ERROR, e) { "Could not load AniList discover" }
-                state.value = State.Error(e.message.orEmpty())
+                if (generation == requestedGeneration) state.value = State.Error(e.message.orEmpty())
             }
         }
     }
 
     /**
      * What AniList recommends next to the user's top scored titles and the ones they watched lately on AniList or read
-     * lately in the app. Null when there's none of those to go by.
+     * lately in the app. Null when there's none of those to go by. The picks are kept for a while, so going back to
+     * the shelf shows the same ones without asking AniList again.
      */
     private suspend fun becauseYou(anime: Boolean): List<AnilistDiscoverItem>? {
+        becausePicks[anime]?.takeIf { it.pickedAt.elapsedNow() < BECAUSE_KEPT_FOR }?.let { return it.items }
+
         val seedLists = anilist.getBecauseSeeds(isAnime = anime, withRecent = anime)
         val libraryManga = if (anime) emptyList() else getLibraryManga.await()
         val tracks = if (anime) emptyMap() else getTracksPerManga.await()
         val recent = if (anime) seedLists.recent else recentlyReadSeeds(libraryManga, tracks)
-        val seeds = becauseSeeds(seedLists.topScored, recent)
+        val seeds = becauseSeeds(seedLists.topScored, recent, Random)
         if (seeds.isEmpty()) return null
 
-        val recommendations = anilist.getBecauseRecommendations(seeds.map { it.mediaId })
+        val recommendations = anilist.getBecauseRecommendations(seeds.map { it.mediaId }, isAnime = anime)
         val inLibrary = libraryAniListIds(libraryManga.mapTo(HashSet()) { it.id }, tracks.values.flatten(), anilist.id)
         return rankBecauseYou(seeds, recommendations, excluded = inLibrary)
+            .also { becausePicks[anime] = BecausePicks(it, TimeSource.Monotonic.markNow()) }
+    }
+
+    /** Picks other titles to recommend from and shows what is like them. */
+    fun newBecausePicks() {
+        becausePicks.remove(tab.value.isAnime)
+        load()
     }
 
     /** The library titles read last in the app that are linked to AniList, newest first. */
@@ -770,6 +799,9 @@ class DiscoverViewModel(
             try {
                 anilist.addToPlanning(item.mediaId)
                 koiLog { "Discover: added ${item.title} to Planning on AniList" }
+                becausePicks.replaceAll { _, picks ->
+                    picks.copy(items = picks.items.map { it.markedOnList(item.mediaId) })
+                }
                 state.update { current ->
                     if (current !is State.Ready) return@update current
                     current.copy(items = current.items.map { it.markedOnList(item.mediaId) })
@@ -810,6 +842,8 @@ class DiscoverViewModel(
             val emptyMessage: StringResource? = null,
         ) : State
     }
+
+    private data class BecausePicks(val items: List<AnilistDiscoverItem>, val pickedAt: TimeMark)
 
     sealed interface DetailState {
         data object Closed : DetailState

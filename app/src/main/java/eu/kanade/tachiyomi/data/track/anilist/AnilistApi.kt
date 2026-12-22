@@ -595,8 +595,8 @@ class AnilistApi(
             ?: throw Exception("Failed to get the AniList titles to recommend from")
     }
 
-    /** What AniList's users recommend next to each of [seedIds]. */
-    suspend fun getBecauseRecommendations(seedIds: List<Long>): List<BecauseRecommendation> {
+    /** What AniList's users recommend next to each of [seedIds], leaving out what isn't of the [type]. */
+    suspend fun getBecauseRecommendations(seedIds: List<Long>, type: MediaType): List<BecauseRecommendation> {
         return graphQlClient
             .query(AniListBecauseYouQuery(ids = seedIds.map { it.toInt() }))
             .execute()
@@ -606,7 +606,8 @@ class AnilistApi(
             ) { data ->
                 data.Page?.media.orEmpty().filterNotNull().flatMap { seed ->
                     seed.recommendations?.nodes.orEmpty().filterNotNull().mapNotNull { node ->
-                        val recommended = node.mediaRecommendation?.takeIf { it.isAdult != true }
+                        val recommended = node.mediaRecommendation
+                            ?.takeIf { it.isAdult != true && it.type == type }
                             ?: return@mapNotNull null
                         BecauseRecommendation(
                             seedId = seed.id.toLong(),

@@ -263,8 +263,8 @@ class Anilist(
         return api.getBecauseSeeds(getUsername().toInt(), type, withRecent)
     }
 
-    suspend fun getBecauseRecommendations(seedIds: List<Long>): List<BecauseRecommendation> {
-        return api.getBecauseRecommendations(seedIds)
+    suspend fun getBecauseRecommendations(seedIds: List<Long>, isAnime: Boolean): List<BecauseRecommendation> {
+        return api.getBecauseRecommendations(seedIds, if (isAnime) MediaType.ANIME else MediaType.MANGA)
     }
 
     suspend fun getFilteredMedia(

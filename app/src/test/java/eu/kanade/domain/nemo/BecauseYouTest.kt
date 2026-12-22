@@ -3,6 +3,7 @@ package eu.kanade.domain.nemo
 import eu.kanade.tachiyomi.data.track.anilist.AnilistDiscoverItem
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
+import kotlin.random.Random
 
 class BecauseYouTest {
 
@@ -91,10 +92,43 @@ class BecauseYouTest {
     }
 
     @Test
-    fun `seeds take a few of each kind without repeats`() {
-        val scored = (1L..5L).map { BecauseSeed(it, "Scored $it") }
-        val recent = listOf(BecauseSeed(2, "Scored 2"), BecauseSeed(8, "Recent 8"), BecauseSeed(9, "Recent 9"))
+    fun `a recommendation that was voted down is left out`() {
+        val ranked = rankBecauseYou(
+            seeds = listOf(frieren),
+            recommendations = listOf(recommendation(frieren, 10, rating = -4), recommendation(frieren, 11, rating = 0)),
+            excluded = emptySet(),
+        )
 
-        becauseSeeds(scored, recent).map { it.mediaId } shouldBe listOf(1L, 2L, 3L, 8L, 9L)
+        ranked.map { it.mediaId } shouldBe listOf(11L)
+    }
+
+    @Test
+    fun `seeds take a few of each kind without repeats`() {
+        val scored = (1L..20L).map { BecauseSeed(it, "Scored $it") }
+        // The first is top scored too
+        val recent = listOf(1L, 31L, 32L, 33L).map { BecauseSeed(it, "Recent $it") }
+
+        repeat(50) { round ->
+            val ids = becauseSeeds(scored, recent, Random(round)).map { it.mediaId }
+
+            ids.distinct() shouldBe ids
+            ids.size shouldBe 6
+            ids.take(3).all { it in 1L..12L } shouldBe true
+            ids.drop(3).all { it == 1L || it in 31L..33L } shouldBe true
+        }
+    }
+
+    @Test
+    fun `other rounds use other top scored titles`() {
+        val scored = (1L..20L).map { BecauseSeed(it, "Scored $it") }
+
+        val used = (0..50).flatMap { round -> becauseSeeds(scored, emptyList(), Random(round)) }.distinct()
+
+        used.size shouldBe 12
+    }
+
+    @Test
+    fun `few titles are all used`() {
+        becauseSeeds(listOf(frieren), listOf(berserk), Random(1)) shouldBe listOf(frieren, berserk)
     }
 }

@@ -268,6 +268,7 @@
     <string name="discover_shelf_because_watched">Because you watched</string>
     <string name="discover_shelf_because_read">Because you read</string>
     <string name="discover_because_like">Like %1$s</string>
+    <string name="discover_because_refresh">New picks</string>
     <string name="discover_because_empty">Score a few titles on AniList, or read or watch a few, and picks like them show up here</string>
     <string name="discover_filters">Filters</string>
     <string name="discover_filters_count">Filters (%1$d)</string>

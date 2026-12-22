@@ -7,6 +7,7 @@ query AniListBecauseYou($ids: [Int]!) {
           rating
           mediaRecommendation {
             id
+            type
             isAdult
             averageScore
             genres
