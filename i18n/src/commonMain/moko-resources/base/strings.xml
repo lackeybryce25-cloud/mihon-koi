@@ -344,6 +344,14 @@
     <string name="discover_sources_possible">Possible match: %1$s</string>
     <string name="discover_sources_timed_out">%1$s took too long to answer</string>
     <string name="discover_sources_failed">%1$s could not be searched</string>
+    <string name="discover_add_library_title">Add to your library</string>
+    <string name="discover_add_library_message">%1$s from %2$s. Where should it go, here and on AniList? In Reading it waits in your pond as an egg until you read its first chapter.</string>
+    <string name="discover_add_library_planning">Planning</string>
+    <string name="discover_added_library_planning">Added to your library in Planning</string>
+    <string name="discover_added_library_reading">Added to your library in Reading</string>
+    <string name="discover_added_library_kept">Added to your library. It was already on AniList, so its status there was kept</string>
+    <string name="discover_add_library_failed">Could not add it. Check your connection and AniList sign in, then try again</string>
+    <string name="pond_egg_of">Egg of %1$s, not started yet</string>
     <string name="discover_sources_none">You have no online sources turned on</string>
     <string name="discover_sources_open_failed">Could not open that title</string>
     <string name="label_reading_activity_section">Reading activity</string>

@@ -79,6 +79,12 @@ class NemoPreferences(
         emptySet(),
     )
 
+    /** The ids of the titles that wait in the pond as eggs until their first chapter is read. Not in backups. */
+    val unhatchedEggs: Preference<Set<String>> = preferenceStore.getStringSet(
+        Preference.appStateKey("pref_nemo_unhatched_eggs"),
+        emptySet(),
+    )
+
     /** The highest pond level reached, so the level never drops when titles are removed. Not in backups. */
     val pondLevel: Preference<Int> = preferenceStore.getInt(Preference.appStateKey("pref_nemo_pond_level"), 0)
 

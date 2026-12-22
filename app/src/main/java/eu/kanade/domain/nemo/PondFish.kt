@@ -26,21 +26,45 @@ data class PondFish(
     val resting: Boolean = false,
 )
 
-/** The fish of the living pond and how many titles had no room in it. */
-data class PondSchool(val fish: List<PondFish>, val overflow: Int)
+/**
+ * The fish of the living pond and how many titles had no room in it. The titles in [eggs] haven't been started, and
+ * the ones in [hatching] were since the pond was last seen.
+ */
+data class PondSchool(
+    val fish: List<PondFish>,
+    val overflow: Int,
+    val eggs: List<PondFish> = emptyList(),
+    val hatching: List<PondFish> = emptyList(),
+)
 
-/** The titles read most recently first, as many as the pond has room for, each with its look for [moment]. */
+/**
+ * The titles read most recently first, as many as the pond has room for, each with its look for [moment]. The titles
+ * in [unhatched] are eggs, or hatching once a chapter of them is read, and don't take the place of a fish.
+ */
 fun List<LibraryManga>.toPondSchool(
     moment: PondMoment,
     zone: ZoneId,
     customEggs: List<Pair<String, PondEgg>>,
     limit: Int = LIVING_POND_LIMIT,
+    unhatched: Set<Long> = emptySet(),
 ): PondSchool {
-    val fish = sortedByDescending { it.lastRead?.epochSeconds ?: Long.MIN_VALUE }
+    val (waiting, swimming) = partition { it.id in unhatched }
+    val (started, unread) = waiting.partition { it.readCount > 0 }
+    val fish = swimming.sortedByDescending { it.lastRead?.epochSeconds ?: Long.MIN_VALUE }
         .take(limit)
         .map { it.toPondFish(moment, zone, customEggs) }
-    return PondSchool(fish, overflow = (size - fish.size).coerceAtLeast(0))
+    val eggs = unread.sortedByDescending { it.manga.favoriteAt?.epochSeconds ?: Long.MIN_VALUE }.take(MAX_EGGS)
+    val hatching = started.take(MAX_EGGS)
+    return PondSchool(
+        fish = fish,
+        overflow = size - fish.size - eggs.size - hatching.size,
+        eggs = eggs.map { it.toPondFish(moment, zone, customEggs) },
+        hatching = hatching.map { it.toPondFish(moment, zone, customEggs) },
+    )
 }
+
+/** Where on the pond's floor the egg of a title lies, from 0 to 1, which is always the same place. */
+fun eggPlace(titleId: Long): Float = (titleId * GOLDEN_SHARE).mod(1.0).toFloat()
 
 /** The fish of a title in the library, which is the fish it is in every pond. */
 fun LibraryManga.toPondFish(moment: PondMoment, zone: ZoneId, customEggs: List<Pair<String, PondEgg>>): PondFish {
@@ -139,4 +163,8 @@ private val LivingPondCategories = listOf("Reading", "Rereading")
 fun isLivingPondStatus(status: Long): Boolean = status == Anilist.READING || status == Anilist.REREADING
 
 const val LIVING_POND_LIMIT = 15
+private const val MAX_EGGS = 6
+
+// Steps of this share spread ids that follow each other across the floor
+private const val GOLDEN_SHARE = 0.6180339887498949
 private const val UNKNOWN_PROGRESS = 0.5f

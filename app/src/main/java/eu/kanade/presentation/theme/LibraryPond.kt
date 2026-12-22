@@ -158,8 +158,17 @@ fun LibraryPond(
         modifier = modifier,
     ) {
         if (isLivingPondCategory(category.name)) {
-            val school = remember(manga, moment, customEggs) {
-                manga.toPondSchool(moment, ZoneId.systemDefault(), customEggs)
+            val savedEggs by preferences.unhatchedEggs.collectAsState()
+            val unhatched = remember(savedEggs) { savedEggs.mapNotNullTo(HashSet()) { it.toLongOrNull() } }
+            val school = remember(manga, moment, customEggs, unhatched) {
+                manga.toPondSchool(moment, ZoneId.systemDefault(), customEggs, unhatched = unhatched)
+            }
+            LaunchedEffect(manga, unhatched) {
+                val absent = unhatched - manga.mapTo(HashSet()) { it.id }
+                if (absent.isEmpty()) return@LaunchedEffect
+
+                val gone = forgottenMangaIds(context, absent.toList()).mapTo(HashSet()) { it.toString() }
+                if (gone.isNotEmpty()) preferences.unhatchedEggs.set(preferences.unhatchedEggs.get() - gone)
             }
             val byId = remember(manga) { manga.associateBy { it.id } }
             val leaving = remember { mutableStateListOf<LeavingFish>() }
@@ -184,6 +193,7 @@ fun LibraryPond(
                 onOpen = onOpenManga,
                 leaving = leaving,
                 onLeft = { id -> leaving.removeAll { it.fish.titleId == id } },
+                onHatched = { id -> preferences.unhatchedEggs.set(preferences.unhatchedEggs.get() - id.toString()) },
                 decorations = decorations,
                 height = size.livingHeightDp.dp,
             )
@@ -384,6 +394,7 @@ internal fun LivingPond(
     onOpen: (Long) -> Unit,
     leaving: List<LeavingFish> = emptyList(),
     onLeft: (Long) -> Unit = {},
+    onHatched: (Long) -> Unit = {},
     decorations: ShownDecorations = ShownDecorations.None,
     height: Dp = PondSize.HALF.livingHeightDp.dp,
 ) {
@@ -468,6 +479,8 @@ internal fun LivingPond(
     val hearts = remember { mutableStateListOf<Heart>() }
     // The pellet each fish is going for, by title. A fish that is dragged drops its chase
     val chases = remember { mutableStateMapOf<Long, Chase>() }
+    // Where the fish that just hatched came out, until they start swimming from there
+    val hatchedAt = remember { mutableStateMapOf<Long, Offset>() }
     val haptic = LocalHapticFeedback.current
     var lastTickMillis by remember { mutableLongStateOf(0L) }
     val upsideDown = moment.isUpsideDownDay
@@ -555,6 +568,33 @@ internal fun LivingPond(
         BubbleField(modifier = Modifier.fillMaxSize())
         PondDecorations(decorations, LIVING_POND_DECORATION_SHARE, mover, Modifier.fillMaxSize())
         if (visitor != null && visitPhase != null) PondVisitorLayer(visitor, visitPhase, Modifier.fillMaxSize())
+        val eggHeightPx = with(density) { EggHeight.toPx() }
+        school.eggs.forEach { title ->
+            key(title.titleId) {
+                PondEggOnFloor(
+                    title = title,
+                    colors = eggColors(title, colorsOf),
+                    center = eggCenter(title.titleId, widthPx, heightPx, eggHeightPx),
+                    time = drift,
+                    onOpen = { onOpen(title.titleId) },
+                )
+            }
+        }
+        school.hatching.forEach { title ->
+            key(title.titleId) {
+                val center = eggCenter(title.titleId, widthPx, heightPx, eggHeightPx)
+                HatchingEgg(
+                    titleId = title.titleId,
+                    colors = eggColors(title, colorsOf),
+                    center = center,
+                    onHatched = {
+                        hatchedAt[title.titleId] = center
+                        hearts.add(Heart(Random.nextLong(), center.x, center.y))
+                        onHatched(title.titleId)
+                    },
+                )
+            }
+        }
         food.forEach { pellet ->
             key(pellet.id) {
                 FoodPellet(pellet, floor = heightPx, color = colors.primary, onEaten = { food.remove(pellet) })
@@ -563,6 +603,8 @@ internal fun LivingPond(
         school.fish.forEachIndexed { index, fish ->
             key(fish.titleId) {
                 val spot = spotOf(fish)
+                val bornAt = remember { hatchedAt[fish.titleId] }
+                LaunchedEffect(Unit) { hatchedAt.remove(fish.titleId) }
                 val swim = remember(fish.titleId, fish.resting, fish.egg.ghost) {
                     pondSwimFor(fish.titleId).forState(resting = fish.resting, ghost = fish.egg.ghost)
                 }
@@ -588,6 +630,7 @@ internal fun LivingPond(
                     sparkle = sparkle,
                     glow = glow,
                     chase = chases[fish.titleId],
+                    bornAt = bornAt,
                     upsideDown = upsideDown,
                     face = faces?.get(fish.titleId.mod(faces.size)),
                     glowTheme = appTheme == AppTheme.GLOW,
@@ -655,6 +698,18 @@ internal fun LivingPond(
     }
 }
 
+/** The shell and spots of a title's egg, from its cover, or a koi's colors when the cover has too little color. */
+@Composable
+private fun eggColors(
+    title: PondFish,
+    colorsOf: @Composable (PondFish) -> State<Pair<Color, Color>?>,
+): Pair<Color, Color> {
+    val coverColors by colorsOf(title)
+    val palette = koiFor(AppTheme.DEFAULT)
+    val koi = palette[title.titleId.mod(palette.size)]
+    return coverColors ?: (koi.body to koi.stripes)
+}
+
 /** A spread of starting spots, so new fish don't pile up on each other. */
 private fun defaultHome(index: Int): Offset {
     val x = (index * GOLDEN_STEP + HOME_START) % 1f
@@ -681,6 +736,7 @@ private fun LivingFish(
     sparkle: State<Float>,
     glow: State<Float>,
     chase: Chase?,
+    bornAt: Offset?,
     upsideDown: Boolean,
     face: String?,
     glowTheme: Boolean,
@@ -708,13 +764,30 @@ private fun LivingFish(
     val phase = (index * PHASE_STEP + swim.phase) % 1f
 
     // How far a fish has swum off its place towards food. It is an offset on top of the sway and is never saved
-    val pullX = remember { Animatable(0f) }
-    val pullY = remember { Animatable(0f) }
-    val swell = remember { Animatable(1f) }
+    val fromEgg = remember {
+        val spot = home()
+        bornAt?.let {
+            val restingX = sideMarginPx + spot.x * roomX + fishWidthPx / 2f
+            val restingY = topPx + spot.y * roomY + fishHeightPx / 2f
+            Offset(it.x - restingX, it.y - restingY)
+        }
+    }
+    val pullX = remember { Animatable(fromEgg?.x ?: 0f) }
+    val pullY = remember { Animatable(fromEgg?.y ?: 0f) }
+    val swell = remember { Animatable(if (fromEgg == null) 1f else HATCHLING_SIZE) }
     var facingFood by remember { mutableStateOf<Boolean?>(null) }
     val scope = rememberCoroutineScope()
+    var leavingEgg by remember { mutableStateOf(fromEgg != null) }
+    LaunchedEffect(Unit) {
+        if (fromEgg != null) swell.animateTo(1f, tween(HATCHLING_MILLIS))
+    }
     LaunchedEffect(chase) {
         if (chase == null) {
+            if (leavingEgg) {
+                leavingEgg = false
+                swimPull(pullX, pullY, Offset.Zero, HATCHLING_MILLIS)
+                return@LaunchedEffect
+            }
             pullX.snapTo(0f)
             pullY.snapTo(0f)
             return@LaunchedEffect
@@ -938,6 +1011,8 @@ private const val MOUTH_REACH = 0.4f
 private const val HEART_MILLIS = 900
 private const val TICK_GAP_MILLIS = 250L
 private const val PHASE_STEP = 0.37f
+private const val HATCHLING_SIZE = 0.3f
+private const val HATCHLING_MILLIS = 1_800
 private const val FAREWELL_HOME = 0.5f
 private const val REST_REACH = 0.4f
 private const val GHOST_FLOAT = 1.8f
