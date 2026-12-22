@@ -11,11 +11,14 @@ plan wins.
 
 ## 1. Where we are
 
-Steps 1 to 10 are built. Still to try on a device: the backup source during a real outage, moving decorations, the
+Steps 1 to 11 are built. Still to try on a device: the backup source during a real outage, moving decorations, the
 visitor reaction and Check my sources. The fork is 5 commits behind upstream.
 
 Built outside the numbered steps: a backup source for a title, which chapters are read from when its own source fails.
-It covers chapters already in the list, and backups of the app don't keep it yet.
+It covers chapters already in the list. Also adding a manga to the library from Discover, to Planning or Reading.
+
+Being thought over: syncing the phone and the tablet. Suggested and not decided: an optimized build, a source health
+screen, picks from Planning for what to read next, a recap for titles left for months, and faster episode alerts.
 
 ## 2. The route
 
@@ -35,7 +38,7 @@ Level is the model I suggest for the step, and I will tell you before any Opus s
 | 8 | Done (each copy moves on its own): Hold and drag decorations | pond 7c | Opus | Nothing |
 | 9 | Done (all sources turned on in Browse): Can I read it here | discover D5 | Opus | Nothing |
 | 10 | Done (v0.21.3-8505, New picks and a 3 hour cache after that): Because you read and watched | discover D6 | Opus | Nothing |
-| 11 | Hatchery: eggs from Discover | discover D7 | Opus | Eggs for Discover adds only, or also elsewhere |
+| 11 | Done: Hatchery, eggs in the cover's colors for manga added to Reading from Discover | discover D7 | Opus | Nothing |
 | 12 | Eye styles, body patterns and quirks | pond 2b | Sonnet | Your reading list for callbacks (decision 16) |
 | 13 | The pond on the home screen, still picture first | pond 8b | Opus | Replace the text rows or keep a strip |
 | 14 | Optional moving widget (flipbook) | pond 8b | Opus | Whether you want it after seeing 13 |
@@ -100,7 +103,7 @@ Risk: low.
 6. Step 8, settled: every drawing moves on its own. The layout already differs between stretches, and tying copies
    together would keep each one inside its own third of a tablet's pond.
 7. Step 9, settled: every source turned on in Browse, so turning one off there skips it.
-8. Step 11: do eggs appear only for titles added from Discover? Default: yes.
+8. Step 11, settled: only titles added from Discover, and only to Reading. Planning gets no eggs.
 9. Step 13: does the widget pond replace the text rows or keep a thin strip? Default: a thin strip.
 10. Discover as a whole: should it also hold your Planning list? Asked, not answered.
 
