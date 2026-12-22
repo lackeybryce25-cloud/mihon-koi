@@ -87,6 +87,17 @@ class EpisodeAlertsTest {
     }
 
     @Test
+    fun `does not report an episode that was put off`() {
+        val previous = setOf(due(1, 5, "2026-12-02T20:00:00Z"))
+        val putOff = listOf(show(1, next = 5 to "2026-12-09T20:00:00Z"))
+
+        val check = checkEpisodes(previous, putOff, now)
+
+        check.aired shouldBe emptyList()
+        check.snapshot shouldBe setOf(due(1, 5, "2026-12-09T20:00:00Z"))
+    }
+
+    @Test
     fun `does not report the same episode twice when AniList is slow to move on`() {
         val previous = setOf(due(1, 5, "2026-12-02T20:00:00Z"))
         val slow = listOf(show(1, next = 5 to "2026-12-02T20:00:00Z"))

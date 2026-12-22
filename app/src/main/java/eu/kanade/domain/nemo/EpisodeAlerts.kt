@@ -45,6 +45,9 @@ fun checkEpisodes(previous: Set<String>, entries: List<AnilistAnimeEntry>, now: 
         .mapNotNull { expected ->
             val entry = watchingById[expected.mediaId] ?: return@mapNotNull null
             if (entry.progress >= expected.episode) return@mapNotNull null
+            // An episode still to come was put off after the last check
+            val stillToCome = entry.nextEpisode?.takeIf { it.airsAt > now }
+            if (stillToCome != null && stillToCome.number <= expected.episode) return@mapNotNull null
             AiredEpisode(entry.mediaId, entry.title, expected.episode)
         }
 
