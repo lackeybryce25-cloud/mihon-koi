@@ -17,6 +17,7 @@ import mihon.graphql.anilist.AniListSearchMangaQuery
 import mihon.graphql.anilist.fragment.MangaFragment
 import mihon.graphql.anilist.fragment.MangaListEntryFragment
 import mihon.graphql.anilist.type.ExternalLinkType
+import mihon.graphql.anilist.type.MediaFormat
 import mihon.graphql.anilist.type.MediaListStatus
 import mihon.graphql.anilist.type.ScoreFormat
 import kotlin.time.Instant
@@ -105,7 +106,7 @@ internal fun MangaListEntryFragment.toListEntry(trackId: Long): AnilistListEntry
         media.title?.native,
     ) + media.synonyms.orEmpty().filterNotNull()
 
-    return AnilistListEntry(track, titles.distinct())
+    return AnilistListEntry(track, titles.distinct(), isNovel = media.format == MediaFormat.NOVEL)
 }
 
 internal fun AniListSearchMangaQuery.Medium.toTrackSearch(trackId: Long): TrackSearch {

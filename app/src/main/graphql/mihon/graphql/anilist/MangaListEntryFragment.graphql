@@ -7,6 +7,7 @@ fragment MangaListEntryFragment on MediaList {
   media {
     id
     chapters
+    format
     title {
       userPreferred
       romaji

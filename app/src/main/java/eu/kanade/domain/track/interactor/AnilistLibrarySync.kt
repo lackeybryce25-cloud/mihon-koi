@@ -196,6 +196,9 @@ class AnilistLibrarySync(
         foundMatch: FoundMatch?,
         searchPermits: Semaphore,
     ): LibrarySyncChange {
+        // A novel would be matched with the manga of the same title and take over its link to AniList
+        if (entry.isNovel) return LibrarySyncChange.Unmatched(entry, LibrarySyncChange.Unmatched.Reason.NotFound)
+
         val inLibrary = libraryWithoutAnilist
             .map { it to TitleMatcher.score(entry.titles, it.manga.title) }
             .filter { (_, score) -> score >= TitleMatcher.CONFIDENT }
