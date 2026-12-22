@@ -46,6 +46,19 @@ One release per step. Each release goes through CI (build, format check, unit te
 Phase 9 (taste profile, more themes, real art files and the idea bank) stays parked. Anything from it moves into the
 route only when you pick it.
 
+### When to switch models
+
+Judged by the work when it starts, not by a label set in advance. If the chat is on a lighter model than Opus, the
+routine parts are built first, and then you are told once, with the reason, before any work that:
+
+* changes what is saved: the database, backups, restore or the pond's saved state;
+* writes to AniList, or changes how the library and AniList are matched;
+* touches how chapters load, signing or updating the app, or merges upstream;
+* starts a new part of the app, such as the pond on the home screen or a new kind of theme;
+* fixes a bug that a first fix did not solve.
+
+You decide. If you stay on the lighter model, the work goes ahead and gets a second review before release.
+
 ### Why this order
 
 * Pond size first, because the decoration cap you chose waits on it, and it is the one remaining open piece of the
