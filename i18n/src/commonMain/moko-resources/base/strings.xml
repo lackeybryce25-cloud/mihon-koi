@@ -340,6 +340,11 @@
     <string name="discover_sources_possible">Possible match: %1$s</string>
     <string name="discover_sources_timed_out">%1$s took too long to answer</string>
     <string name="discover_sources_failed">%1$s could not be searched</string>
+    <string name="discover_reading_add">Add to Reading</string>
+    <string name="discover_reading_adding">Adding</string>
+    <string name="discover_reading_from">From %1$s, your default source. Use Check my sources to pick another one.</string>
+    <string name="discover_reading_no_default">Pick the source after your sources are checked. To skip this step, set a default source in Settings, Nemo.</string>
+    <string name="discover_reading_not_found">Could not find it on your default source. Checking your other sources</string>
     <string name="discover_add_library_title">Add to your library</string>
     <string name="discover_add_library_message">%1$s from %2$s. Where should it go, here and on AniList? In Reading it waits in your pond as an egg until you read its first chapter.</string>
     <string name="discover_add_library_planning">Planning</string>

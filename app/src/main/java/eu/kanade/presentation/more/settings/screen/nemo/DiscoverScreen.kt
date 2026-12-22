@@ -63,6 +63,7 @@ import eu.kanade.domain.nemo.withHiddenDiscover
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.track.interactor.AddFoundManga
 import eu.kanade.domain.track.model.AnilistListStatus
+import eu.kanade.domain.track.service.TrackPreferences
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.AppBarTitle
@@ -71,6 +72,7 @@ import eu.kanade.presentation.manga.components.MangaCover
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.data.track.anilist.AnilistDiscoverDetail
 import eu.kanade.tachiyomi.data.track.anilist.AnilistDiscoverItem
+import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.getNameForMangaInfo
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.util.system.toast
@@ -137,6 +139,8 @@ fun DiscoverScreen() {
     val detail by viewModel.detail.collectAsState()
     val sourceChecks by viewModel.sourceChecks.collectAsState()
     val adding by viewModel.adding.collectAsState()
+    val defaultSourceName by viewModel.defaultSourceName.collectAsState()
+    val unsureMatch by viewModel.unsureMatch.collectAsState()
     val libraryIds by viewModel.libraryIds.collectAsState()
     val shelf by viewModel.shelf.collectAsState()
     val filters by viewModel.filters.collectAsState()
@@ -165,7 +169,10 @@ fun DiscoverScreen() {
     LaunchedEffect(Unit) {
         viewModel.events.collect { context.toast(it) }
     }
-    LaunchedEffect(Unit) { viewModel.loadLibraryIds() }
+    LaunchedEffect(Unit) {
+        viewModel.loadLibraryIds()
+        viewModel.loadDefaultSource()
+    }
     val navigator = LocalNavigator.current
     LaunchedEffect(Unit) {
         viewModel.openedManga.collect { mangaId -> navigator.push(MangaRoute(mangaId, true)) }
@@ -184,7 +191,19 @@ fun DiscoverScreen() {
             onOpenMatch = viewModel::openMatch,
             adding = adding,
             onAddMatch = viewModel::addMatch,
+            defaultSourceName = defaultSourceName,
+            onAddToReading = viewModel::addToReading,
         )
+        unsureMatch?.let { source ->
+            AddMatchDialog(
+                source = source,
+                onAdd = { status ->
+                    viewModel.dismissUnsureMatch()
+                    viewModel.addMatch(source, status)
+                },
+                onDismiss = viewModel::dismissUnsureMatch,
+            )
+        }
         return
     }
 
@@ -558,6 +577,7 @@ class DiscoverViewModel(
     private val sourcePreferences: SourcePreferences,
     private val networkToLocalManga: NetworkToLocalManga,
     private val addFoundManga: AddFoundManga,
+    private val trackPreferences: TrackPreferences,
     @AppCoroutineScope private val appScope: CoroutineScope,
 ) : ViewModel() {
 
@@ -591,6 +611,14 @@ class DiscoverViewModel(
     /** Whether a manga found on a source is being added to the library. */
     val adding: StateFlow<Boolean>
         field = MutableStateFlow(false)
+
+    /** The default source of the AniList library sync, by name. Null when none is set or it isn't installed. */
+    val defaultSourceName: StateFlow<String?>
+        field = MutableStateFlow<String?>(null)
+
+    /** What the default source has for the open manga when that may be another title, so the user is asked first. */
+    val unsureMatch: StateFlow<CheckedSource?>
+        field = MutableStateFlow<CheckedSource?>(null)
 
     /** The AniList ids of the library titles, to mark what you already have. */
     val libraryIds: StateFlow<Set<Long>>
@@ -641,6 +669,17 @@ class DiscoverViewModel(
                 logcat(LogPriority.ERROR, e) { "Could not read the library titles for Discover" }
             }
         }
+    }
+
+    /** Reads which source is the default one, which can change in settings while Discover isn't showing. */
+    fun loadDefaultSource() {
+        viewModelScope.launch(Dispatchers.IO) {
+            defaultSourceName.value = defaultSource()?.getNameForMangaInfo(sourcePreferences)
+        }
+    }
+
+    private suspend fun defaultSource(): Source? {
+        return trackPreferences.anilistDefaultSource.get().takeIf { it != -1L }?.let { sourceManager.get(it) }
     }
 
     fun selectTab(selected: DiscoverTab) {
@@ -720,6 +759,7 @@ class DiscoverViewModel(
     private fun clearSourceChecks() {
         sourceCheckJob?.cancel()
         sourceChecks.value = null
+        unsureMatch.value = null
     }
 
     /**
@@ -759,6 +799,50 @@ class DiscoverViewModel(
                 }
             }
         }
+    }
+
+    /**
+     * Adds the open manga to Reading from the default source. A title there that is only close is shown to the user
+     * first, and when there is none the other sources are searched so one can be picked.
+     */
+    fun addToReading() {
+        val opened = (detail.value as? DetailState.Ready)?.detail ?: return
+        val mediaId = opened.item.mediaId
+        val names = opened.names.ifEmpty { listOf(opened.item.title) }
+        if (!adding.compareAndSet(expect = false, update = true)) return
+
+        viewModelScope.launch(Dispatchers.IO) {
+            val checked = try {
+                defaultSource()?.let { source ->
+                    val check = checkSource(names, SOURCE_TIMEOUT) { query ->
+                        source.getSearchManga(1, query, source.getFilterList()).mangas
+                    }
+                    CheckedSource(source.id, source.getNameForMangaInfo(sourcePreferences), check)
+                }
+            } finally {
+                adding.value = false
+            }
+            // Another entry may have been opened while the source was searched
+            if ((detail.value as? DetailState.Ready)?.detail?.item?.mediaId != mediaId) return@launch
+
+            if (checked == null) {
+                checkSources()
+                return@launch
+            }
+            val match = checked.check as? SourceCheck.Found
+            when {
+                match == null -> {
+                    eventChannel.send(MR.strings.discover_reading_not_found)
+                    checkSources()
+                }
+                match.certain -> addMatch(checked, AnilistListStatus.READING)
+                else -> unsureMatch.value = checked
+            }
+        }
+    }
+
+    fun dismissUnsureMatch() {
+        unsureMatch.value = null
     }
 
     private suspend fun enabledOnlineSources(): List<HttpSource> {

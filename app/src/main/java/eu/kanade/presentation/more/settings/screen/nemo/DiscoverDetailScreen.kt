@@ -60,6 +60,8 @@ fun DiscoverDetailScreen(
     onOpenMatch: (CheckedSource) -> Unit,
     adding: Boolean,
     onAddMatch: (CheckedSource, AnilistListStatus) -> Unit,
+    defaultSourceName: String?,
+    onAddToReading: () -> Unit,
 ) {
     BackHandler(onBack = onBack)
 
@@ -91,6 +93,8 @@ fun DiscoverDetailScreen(
                     onOpenMatch = onOpenMatch,
                     adding = adding,
                     onAddMatch = onAddMatch,
+                    defaultSourceName = defaultSourceName,
+                    onAddToReading = onAddToReading,
                 )
             }
         }
@@ -110,6 +114,8 @@ private fun DetailContent(
     onOpenMatch: (CheckedSource) -> Unit,
     adding: Boolean,
     onAddMatch: (CheckedSource, AnilistListStatus) -> Unit,
+    defaultSourceName: String?,
+    onAddToReading: () -> Unit,
 ) {
     val item = detail.item
     val marker = discoverMarkerFor(item.mediaId, libraryIds, item.onList, item.planning)
@@ -178,6 +184,11 @@ private fun DetailContent(
             }
         }
         if (!detail.isAnime) {
+            if (item.mediaId !in libraryIds) {
+                item {
+                    AddToReading(sourceName = defaultSourceName, adding = adding, onAdd = onAddToReading)
+                }
+            }
             item {
                 SourceCheckSection(
                     checks = sourceChecks,
@@ -237,6 +248,29 @@ private fun DetailContent(
                 }
             }
         }
+    }
+}
+
+/** Adds the manga from the default source at once, or has the user pick one of their sources when none is set. */
+@Composable
+private fun AddToReading(sourceName: String?, adding: Boolean, onAdd: () -> Unit) {
+    Column(
+        modifier = Modifier.padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Button(onClick = onAdd, enabled = !adding) {
+            val label = if (adding) MR.strings.discover_reading_adding else MR.strings.discover_reading_add
+            Text(text = stringResource(label))
+        }
+        Text(
+            text = if (sourceName != null) {
+                stringResource(MR.strings.discover_reading_from, sourceName)
+            } else {
+                stringResource(MR.strings.discover_reading_no_default)
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -323,7 +357,7 @@ private fun SourceCheck.Found.label(): String {
 
 /** Asks whether the manga found on [source] goes to Planning or to Reading. */
 @Composable
-private fun AddMatchDialog(source: CheckedSource, onAdd: (AnilistListStatus) -> Unit, onDismiss: () -> Unit) {
+internal fun AddMatchDialog(source: CheckedSource, onAdd: (AnilistListStatus) -> Unit, onDismiss: () -> Unit) {
     val match = source.check as? SourceCheck.Found ?: return
     AlertDialog(
         onDismissRequest = onDismiss,
