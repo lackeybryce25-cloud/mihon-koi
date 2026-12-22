@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -39,7 +40,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 import java.text.NumberFormat
 
-/** The pond level and the seven decorations, each with a tick for whether the pond shows it once it is unlocked. */
+/** The pond level and the decorations, each with a tick for whether the pond shows it once it is unlocked. */
 @Composable
 fun PondDecorationsScreen() {
     val navigator = LocalNavigator.current
@@ -48,6 +49,7 @@ fun PondDecorationsScreen() {
     val savedLevel by preferences.pondLevel.collectAsState()
     val hidden by preferences.hiddenPondDecorations.collectAsState()
     val size by preferences.pondSize.collectAsState()
+    val places by preferences.pondDecorationPlaces.collectAsState()
     val chapters by produceState<Int?>(initialValue = null) { value = readLifetimeChapters(context) }
     val level = pondLevelToShow(chaptersRead = chapters ?: 0, highest = savedLevel)
 
@@ -83,6 +85,23 @@ fun PondDecorationsScreen() {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                 )
+            }
+            item {
+                Text(
+                    text = stringResource(MR.strings.pond_decorations_move_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+            }
+            item {
+                TextButton(
+                    onClick = { preferences.pondDecorationPlaces.delete() },
+                    enabled = places.isNotEmpty(),
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                ) {
+                    Text(text = stringResource(MR.strings.pond_decorations_reset))
+                }
             }
         }
     }

@@ -73,6 +73,12 @@ class NemoPreferences(
         emptySet(),
     )
 
+    /** Where the user moved decorations to, as [encodeDecorationPlaces] writes them. */
+    val pondDecorationPlaces: Preference<Set<String>> = preferenceStore.getStringSet(
+        "pref_nemo_pond_decoration_places",
+        emptySet(),
+    )
+
     /** The highest pond level reached, so the level never drops when titles are removed. Not in backups. */
     val pondLevel: Preference<Int> = preferenceStore.getInt(Preference.appStateKey("pref_nemo_pond_level"), 0)
 

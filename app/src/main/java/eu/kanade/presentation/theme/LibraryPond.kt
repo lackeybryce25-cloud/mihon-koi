@@ -530,14 +530,16 @@ internal fun LivingPond(
             hungry.forEach { index -> chases[school.fish[index].titleId] = Chase(pellet.id, meeting) }
         }
 
-        // Under the fish, so a tap on a fish opens it and a tap on the water feeds
+        // Under the fish, so a tap on a fish opens it, a tap on the water feeds and only a long press moves decorations
+        val mover = rememberDecorationMover(decorations)
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .pointerInput(school, widthPx, heightPx) { detectTapGestures { tap -> feed(tap) } },
+                .pointerInput(school, widthPx, heightPx) { detectTapGestures { tap -> feed(tap) } }
+                .movableDecorations(decorations, LIVING_POND_DECORATION_SHARE, mover),
         )
         BubbleField(modifier = Modifier.fillMaxSize())
-        PondDecorations(decorations, LIVING_POND_DECORATION_SHARE, Modifier.fillMaxSize())
+        PondDecorations(decorations, LIVING_POND_DECORATION_SHARE, mover, Modifier.fillMaxSize())
         if (visitor != null) PondVisitorLayer(visitor, Modifier.fillMaxSize())
         food.forEach { pellet ->
             key(pellet.id) {

@@ -1316,6 +1316,8 @@
     <string name="pref_nemo_pond_decorations_choose_summary">See your pond level and pick which unlocked decorations show</string>
     <string name="pond_decorations_title">Pond decorations</string>
     <string name="pond_decorations_cap">The pond shows up to %1$d decorations at once, the newest first</string>
+    <string name="pond_decorations_move_hint">Hold a decoration in a pond to pick it up, then drag it to where you want it</string>
+    <string name="pond_decorations_reset">Reset positions</string>
     <string name="pond_level">Pond level %1$d</string>
     <string name="pond_level_progress">Chapters read: %1$s. Level %2$d at %3$s chapters</string>
     <string name="pond_level_top">Chapters read: %1$s. This is the top level</string>

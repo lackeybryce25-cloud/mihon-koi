@@ -36,6 +36,41 @@ class PondDecorationLayoutTest {
     }
 
     @Test
+    fun `every drawing has a key of its own`() {
+        val keys = decorationSpots(PondDecoration.entries, PondDecorationDensity.LUSH, bands = 4).map { it.key }
+
+        keys.distinct().size shouldBe keys.size
+    }
+
+    @Test
+    fun `only the drawing that was moved changes place`() {
+        val spots = decorationSpots(PondDecoration.entries, PondDecorationDensity.LUSH, bands = 3)
+        val target = spots.last()
+
+        val moved = spots.movedTo(mapOf(target.key to 0.4f))
+
+        moved.last() shouldBe target.copy(x = 0.4f)
+        moved.dropLast(1) shouldBe spots.dropLast(1)
+    }
+
+    @Test
+    fun `a place for a drawing the pond doesn't have changes nothing`() {
+        val spots = decorationSpots(PondDecoration.entries, PondDecorationDensity.NORMAL, bands = 1)
+
+        spots.movedTo(mapOf("CORAL:3:0" to 0.4f)) shouldBe spots
+    }
+
+    @Test
+    fun `saved places are read back and kept inside the pond`() {
+        val places = mapOf("CORAL:0:0" to 0.25f, "LANTERN:1:0" to 0.75f)
+
+        parseDecorationPlaces(encodeDecorationPlaces(places)) shouldBe places
+        parseDecorationPlaces(setOf("CORAL:0:0|7", "LANTERN:0:0|-2")) shouldBe
+            mapOf("CORAL:0:0" to 0.97f, "LANTERN:0:0" to 0.03f)
+        parseDecorationPlaces(setOf("CORAL:0:0", "LANTERN:0:0|x", "PEBBLES:0:0|NaN", "")) shouldBe emptyMap()
+    }
+
+    @Test
     fun `light draws one of each at their slots whatever the width`() {
         val spots = decorationSpots(everything, PondDecorationDensity.LIGHT, bands = 3)
 

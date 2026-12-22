@@ -113,7 +113,15 @@ internal fun PondAquarium(
         appTheme = appTheme,
         height = height,
         swimmers = {
-            PondDecorations(decorations, AQUARIUM_DECORATION_SHARE, Modifier.fillMaxSize())
+            val mover = rememberDecorationMover(decorations)
+            PondDecorations(
+                shown = decorations,
+                heightShare = AQUARIUM_DECORATION_SHARE,
+                mover = mover,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .movableDecorations(decorations, AQUARIUM_DECORATION_SHARE, mover),
+            )
             picks.forEachIndexed { slot, id ->
                 key(slot) {
                     val fish = remember(id, fishOf) { fishOf(id) }

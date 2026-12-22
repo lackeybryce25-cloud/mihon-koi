@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import eu.kanade.domain.nemo.DecorationSpot
 import eu.kanade.domain.nemo.PondDecoration
 import eu.kanade.domain.nemo.PondDecorationDensity
 import eu.kanade.domain.nemo.PondDecorationTint
@@ -40,6 +41,8 @@ import eu.kanade.domain.nemo.decorationBandsFor
 import eu.kanade.domain.nemo.decorationScaleFor
 import eu.kanade.domain.nemo.decorationSpots
 import eu.kanade.domain.nemo.decorationsToDraw
+import eu.kanade.domain.nemo.movedTo
+import eu.kanade.domain.nemo.parseDecorationPlaces
 import eu.kanade.domain.nemo.pondLevelToShow
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.CancellationException
@@ -57,6 +60,7 @@ internal data class ShownDecorations(
     val decorations: List<PondDecoration>,
     val amount: PondDecorationDensity,
     val tint: PondDecorationTint = PondDecorationTint.NATURAL,
+    val places: Map<String, Float> = emptyMap(),
 ) {
     companion object {
         val None = ShownDecorations(emptyList(), PondDecorationDensity.NORMAL)
@@ -64,31 +68,76 @@ internal data class ShownDecorations(
 }
 
 /**
- * The decorations of the pond, drawn behind its fish. They have no tap handling, so the water under them still feeds.
- * [heightShare] is how much of the pond's height the tallest decoration may take. A wide pond gets the decorations
- * again for every stretch of about a phone's width, and a little larger.
+ * The decorations of the pond, drawn behind its fish, with the one [mover] holds lifted off its place. They have no
+ * touch handling of their own, which is [movableDecorations], so the water under them still feeds. [heightShare] is
+ * how much of the pond's height the tallest decoration may take. A wide pond gets the decorations again for every
+ * stretch of about a phone's width, and a little larger.
  */
 @Composable
 internal fun PondDecorations(
     shown: ShownDecorations,
     heightShare: Float,
+    mover: DecorationMover,
     modifier: Modifier = Modifier,
 ) {
     if (shown.decorations.isEmpty()) return
 
     val filter = tintFilter(shown.tint, MaterialTheme.colorScheme.primary)
     Canvas(modifier = modifier) {
-        val widthDp = size.width / density
-        val unit = size.height * heightShare / TALLEST_UNITS * decorationScaleFor(widthDp)
-        val spots = decorationSpots(shown.decorations, shown.amount, decorationBandsFor(widthDp))
+        val held = mover.held
+        val placed = placeDecorations(shown, heightShare, size, density, held)
         drawWithFilter(filter) {
-            spots.forEach { spot ->
-                val resting = if (spot.decoration.onSurface) SURFACE_LINE else FLOOR_LINE
-                val anchor = Offset(size.width * spot.x, size.height * resting)
-                drawDecoration(spot.decoration, anchor, unit * spot.size, spot.flipped)
+            placed.forEach { (spot, anchor, unit) ->
+                if (held?.lifted == true && held.key == spot.key) {
+                    val lifted = anchor.copy(y = anchor.y - size.height * LIFT_SHARE)
+                    drawDecoration(spot.decoration, lifted, unit * LIFTED_SIZE, spot.flipped)
+                } else {
+                    drawDecoration(spot.decoration, anchor, unit, spot.flipped)
+                }
             }
         }
     }
+}
+
+/** A drawing of a decoration in a pond, standing on or floating at [anchor], at [unit] pixels a drawing unit. */
+internal data class PlacedDecoration(val spot: DecorationSpot, val anchor: Offset, val unit: Float) {
+
+    /** Roughly what the drawing covers. */
+    val bounds: Rect
+        get() {
+            val halfWidth = spot.decoration.widthUnits() * unit / 2f
+            return Rect(
+                left = anchor.x - halfWidth,
+                top = anchor.y - spot.decoration.unitsAbove() * unit,
+                right = anchor.x + halfWidth,
+                bottom = anchor.y + if (spot.decoration.onSurface) FLOATING_DEPTH_UNITS * unit else 0f,
+            )
+        }
+}
+
+/** Every decoration of a pond of [size] pixels, in the order they are drawn, with [held] where it is held. */
+internal fun placeDecorations(
+    shown: ShownDecorations,
+    heightShare: Float,
+    size: Size,
+    density: Float,
+    held: HeldDecoration?,
+): List<PlacedDecoration> {
+    val widthDp = size.width / density
+    val unit = size.height * heightShare / TALLEST_UNITS * decorationScaleFor(widthDp)
+    val places = if (held == null) shown.places else shown.places + (held.key to held.x)
+    return decorationSpots(shown.decorations, shown.amount, decorationBandsFor(widthDp))
+        .movedTo(places)
+        .map { spot ->
+            val resting = if (spot.decoration.onSurface) SURFACE_LINE else FLOOR_LINE
+            PlacedDecoration(spot, Offset(size.width * spot.x, size.height * resting), unit * spot.size)
+        }
+}
+
+/** The decoration at [touch] or within [reach] pixels of it, the one with the nearest middle where some overlap. */
+internal fun List<PlacedDecoration>.decorationAt(touch: Offset, reach: Float): PlacedDecoration? {
+    return filter { it.bounds.inflate(reach).contains(touch) }
+        .minByOrNull { (it.bounds.center - touch).getDistance() }
 }
 
 private fun tintFilter(tint: PondDecorationTint, themeColor: Color): ColorFilter? = when (tint) {
@@ -174,6 +223,20 @@ private fun PondDecoration.widthUnits(): Float = when (this) {
     PondDecoration.CORAL -> 84f
     PondDecoration.LANTERN -> 48f
     PondDecoration.SUNKEN_SHIP -> 180f
+}
+
+/** How far the drawing reaches above its foot, or for a floating one above the water line. */
+private fun PondDecoration.unitsAbove(): Float = when (this) {
+    PondDecoration.PEBBLES -> 11f
+    PondDecoration.SEAWEED -> 52f
+    PondDecoration.DRIFTWOOD -> 41f
+    PondDecoration.LILY_PAD -> 15f
+    PondDecoration.LOTUS -> 28f
+    PondDecoration.ROCK_ARCH -> 46f
+    PondDecoration.TREASURE_CHEST -> 36f
+    PondDecoration.CORAL -> 50f
+    PondDecoration.LANTERN -> 56f
+    PondDecoration.SUNKEN_SHIP -> 72f
 }
 
 private fun DrawScope.oval(color: Color, centerX: Float, centerY: Float, radiusX: Float, radiusY: Float) {
@@ -442,11 +505,12 @@ internal fun rememberPondDecorations(size: PondSize): ShownDecorations {
     val hidden by preferences.hiddenPondDecorations.collectAsState()
     val amount by preferences.pondDecorationDensity.collectAsState()
     val tint by preferences.pondDecorationTint.collectAsState()
+    val savedPlaces by preferences.pondDecorationPlaces.collectAsState()
     val level = rememberPondLevel(announce = switchedOn)
 
-    return remember(level, switchedOn, hidden, amount, tint, size) {
+    return remember(level, switchedOn, hidden, amount, tint, savedPlaces, size) {
         val drawn = if (switchedOn) decorationsToDraw(level, hidden, size.decorationCap) else emptyList()
-        ShownDecorations(drawn, amount, tint)
+        ShownDecorations(drawn, amount, tint, parseDecorationPlaces(savedPlaces))
     }
 }
 
@@ -518,6 +582,10 @@ private const val SOFT_SATURATION = 0.5f
 // Where the foot of a decoration and the pad sit, as a share of the pond's height
 private const val FLOOR_LINE = 0.97f
 private const val SURFACE_LINE = 0.2f
+
+private const val FLOATING_DEPTH_UNITS = 9f
+private const val LIFT_SHARE = 0.04f
+private const val LIFTED_SIZE = 1.12f
 
 private const val SAMPLE_FILL = 0.85f
 private const val SAMPLE_FLOOR_LINE = 0.92f

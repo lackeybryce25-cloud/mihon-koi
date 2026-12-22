@@ -28,14 +28,19 @@ enum class PondDecorationTint {
 
 /**
  * Where one drawing of a decoration goes: [x] across the pond from 0 to 1, its [size] next to the usual one, and
- * whether it is drawn [flipped] left to right.
+ * whether it is drawn [flipped] left to right. It is the drawing number [copy] of the decoration in its [stretch].
  */
 data class DecorationSpot(
     val decoration: PondDecoration,
     val x: Float,
     val size: Float,
     val flipped: Boolean = false,
-)
+    val stretch: Int = 0,
+    val copy: Int = 0,
+) {
+    /** What the place the user moved this drawing to is saved under. */
+    val key: String get() = "${decoration.name}:$stretch:$copy"
+}
 
 /** The number of stretches of about 360dp that a pond [widthDp] wide is drawn in, from 1. */
 fun decorationBandsFor(widthDp: Float): Int = (widthDp / BAND_DP).roundToInt().coerceIn(1, MAX_BANDS)
@@ -82,11 +87,33 @@ fun decorationSpots(
                         1f
                     }
                     val flipped = varied && decoration.variation(stretch, copy, Salt.FLIP) > 0f
-                    add(DecorationSpot(decoration, (stretch + inStretch) / stretches, size, flipped))
+                    add(DecorationSpot(decoration, (stretch + inStretch) / stretches, size, flipped, stretch, copy))
                 }
             }
         }
     }
+}
+
+/** These drawings with the ones the user moved at their own places, which are how far across the pond by [key]. */
+fun List<DecorationSpot>.movedTo(places: Map<String, Float>): List<DecorationSpot> {
+    if (places.isEmpty()) return this
+    return map { spot -> places[spot.key]?.let { spot.copy(x = decorationPlace(it)) } ?: spot }
+}
+
+/** [x] across the pond, kept far enough from the sides that a decoration there can still be picked up. */
+fun decorationPlace(x: Float): Float = x.coerceIn(PLACE_EDGE, 1f - PLACE_EDGE)
+
+/** The saved places by [DecorationSpot.key], leaving out what can't be read. */
+fun parseDecorationPlaces(saved: Set<String>): Map<String, Float> {
+    return saved.mapNotNull { line ->
+        val key = line.substringBefore('|')
+        val x = line.substringAfter('|', "").toFloatOrNull()?.takeIf { it.isFinite() }
+        x?.let { key to decorationPlace(it) }
+    }.toMap()
+}
+
+fun encodeDecorationPlaces(places: Map<String, Float>): Set<String> {
+    return places.map { (key, x) -> "$key|$x" }.toSet()
 }
 
 /** Whether [this] is missing from [stretch]. Only the ones that stand alone are, and the first stretch keeps all. */
@@ -142,6 +169,7 @@ private const val BAND_DP = 360f
 private const val MAX_BANDS = 4
 private const val MAX_WIDTH_GROWTH = 0.2f
 private const val EDGE = 0.05f
+private const val PLACE_EDGE = 0.03f
 private const val MAX_SHIFT = 0.06f
 private const val MAX_SIZE_CHANGE = 0.15f
 private const val LEAVE_OUT_SHARE = 0.35f
