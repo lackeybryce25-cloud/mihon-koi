@@ -24,25 +24,24 @@ screen, picks from Planning for what to read next, a recap for titles left for m
 
 One release per step. Each release goes through CI (build, format check, unit tests) before it reaches
 `nemo-features`. Pond and Discover steps alternate, so neither waits long and each build gets a fresh kind of test.
-Level is the model I suggest for the step, and I will tell you before any Opus step so you can switch.
 
-| # | Step | Detail in | Level | Needs from you first |
-| --- | --- | --- | --- | --- |
-| 1 | Done (v0.21.3-8496): Pond size: Compact, Half, Full, and the 3, 5, 6 decoration cap | pond 7b | Sonnet, Opus to review | Arrow or pull-up handle for Full |
-| 2 | Done (v0.21.3-8496): Anime episode scroll wheel | next section | Sonnet | Nothing |
-| 3 | Done (v0.21.3-8496): Discover groundwork, already-have markers, not interested list | discover D0, D1, D2 | Sonnet | Markers and hidden titles decisions |
-| 4 | Done (v0.21.3-8496): More decoration options | pond 7d | Sonnet | More decorations, more control, or both |
-| 5 | Done (v0.21.3-8499) (chips, not stacked rows): Discover shelves you control | discover D3 | Sonnet | Default shelves |
-| 6 | Done (v0.21.3-8499): Visitors: turtle, jellyfish, golden koi | pond 8 | Sonnet | Nothing, defaults stand |
-| 7 | Done (v0.21.3-8500, no tag filter): Discover filters and sort | discover D4 | Sonnet, Opus to review | Nothing |
-| 8 | Done (each copy moves on its own): Hold and drag decorations | pond 7c | Opus | Nothing |
-| 9 | Done (all sources turned on in Browse): Can I read it here | discover D5 | Opus | Nothing |
-| 10 | Done (v0.21.3-8505, New picks and a 3 hour cache after that): Because you read and watched | discover D6 | Opus | Nothing |
-| 11 | Done: Hatchery, eggs in the cover's colors for manga added to Reading from Discover | discover D7 | Opus | Nothing |
-| 12 | Done, and more callbacks can follow: Eye styles, body patterns, quirks and six new species | pond 2b | Sonnet | Your reading list for callbacks (decision 16) |
-| 13 | The pond on the home screen, still picture first | pond 8b | Opus | Replace the text rows or keep a strip |
-| 14 | Optional moving widget (flipbook) | pond 8b | Opus | Whether you want it after seeing 13 |
-| 15 | New themes, space first | pond 10 | Opus | Decisions 17 and 18 |
+| # | Step | Detail in | Needs from you first |
+| --- | --- | --- | --- |
+| 1 | Done (v0.21.3-8496): Pond size: Compact, Half, Full, and the 3, 5, 6 decoration cap | pond 7b | Arrow or pull-up handle for Full |
+| 2 | Done (v0.21.3-8496): Anime episode scroll wheel | next section | Nothing |
+| 3 | Done (v0.21.3-8496): Discover groundwork, already-have markers, not interested list | discover D0, D1, D2 | Markers and hidden titles decisions |
+| 4 | Done (v0.21.3-8496): More decoration options | pond 7d | More decorations, more control, or both |
+| 5 | Done (v0.21.3-8499) (chips, not stacked rows): Discover shelves you control | discover D3 | Default shelves |
+| 6 | Done (v0.21.3-8499): Visitors: turtle, jellyfish, golden koi | pond 8 | Nothing, defaults stand |
+| 7 | Done (v0.21.3-8500, no tag filter): Discover filters and sort | discover D4 | Nothing |
+| 8 | Done (each copy moves on its own): Hold and drag decorations | pond 7c | Nothing |
+| 9 | Done (all sources turned on in Browse): Can I read it here | discover D5 | Nothing |
+| 10 | Done (v0.21.3-8505, New picks and a 3 hour cache after that): Because you read and watched | discover D6 | Nothing |
+| 11 | Done: Hatchery, eggs in the cover's colors for manga added to Reading from Discover | discover D7 | Nothing |
+| 12 | Done, and more callbacks can follow: Eye styles, body patterns, quirks and six new species | pond 2b | Your reading list for callbacks (decision 16) |
+| 13 | The pond on the home screen, still picture first | pond 8b | Replace the text rows or keep a strip |
+| 14 | Optional moving widget (flipbook) | pond 8b | Whether you want it after seeing 13 |
+| 15 | New themes, space first | pond 10 | Decisions 17 and 18 |
 
 Phase 9 (taste profile, more themes, real art files and the idea bank) stays parked. Anything from it moves into the
 route only when you pick it.
@@ -59,7 +58,6 @@ route only when you pick it.
   thing already in it.
 * Eggs (step 11) come after markers, the Planning handling and the source check, since they depend on all three.
 * The widget and the new themes reuse the pond's parts, so they come last, once those are settled.
-* The three Opus steps for Discover (9, 10, 11) are spread out, with pond work between them.
 
 Also done: the decoration layout on wide ponds varies between stretches (sizes, offsets, flips
 and some single decorations left out), so Lush density no longer looks copied. Dragging stores only

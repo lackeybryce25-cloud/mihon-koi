@@ -25,20 +25,19 @@ The order in which these phases are built is set in docs/mihon-koi-roadmap.md.
 6. Each phase is its own release, checked by CI (build, format check, unit tests) before it reaches `nemo-features`.
    Anything that needs a phone to judge says so under Phone check.
 
-## 3. Which phases are Opus level
+## 3. Where the risk is
 
-My judgment of where a mistake is costly or the design is hard to see from one file. Sonnet can do the rest well, and
-I will tell you when to switch.
+What makes each phase easy or easy to get wrong.
 
-| Phase | What | Level | Why |
-| --- | --- | --- | --- |
-| D1 | Already-have markers | Sonnet | Small lookup, one new join |
-| D2 | Not interested list | Sonnet | One saved list and a settings screen |
-| D3 | Shelves you control | Sonnet | Repeats the existing query shape, plus an order setting |
-| D4 | Filters and sort | Sonnet, Opus to review | Many query options and paging, but the shape is known |
-| D5 | Can I read it here | Opus | Fuzzy matching across sources, timeouts, partial results, opening a title that is not in the library |
-| D6 | Because you read | Opus | Ranking, caching and rate limits all interact, and a weak ranking is hard to notice |
-| D7 | Hatchery | Opus | Touches the pond's saved state, the library sync and reading events, where a slip can move the whole pond |
+| Phase | What | Why |
+| --- | --- | --- |
+| D1 | Already-have markers | Small lookup, one new join |
+| D2 | Not interested list | One saved list and a settings screen |
+| D3 | Shelves you control | Repeats the existing query shape, plus an order setting |
+| D4 | Filters and sort | Many query options and paging, but the shape is known |
+| D5 | Can I read it here | Fuzzy matching across sources, timeouts, partial results, opening a title that is not in the library |
+| D6 | Because you read | Ranking, caching and rate limits all interact, and a weak ranking is hard to notice |
+| D7 | Hatchery | Touches the pond's saved state, the library sync and reading events, where a slip can move the whole pond |
 
 ## 4. Phases
 
@@ -57,7 +56,7 @@ tracker only) and for cache expiry.
 Done when: the existing screens behave exactly as before.
 Risk: low.
 
-### D1: already-have markers (small), Sonnet
+### D1: already-have markers (small)
 
 * A small badge on each cover: In library, Planning, On your list, or none. It sits in the corner and does not hide the
   score.
@@ -70,7 +69,7 @@ Phone check: open a title you own, one on Planning and one you have never touche
 Done when: no title you own shows the plain Add button.
 Risk: low.
 
-### D2: not interested (small), Sonnet
+### D2: not interested (small)
 
 * Long press a card, confirm, and it disappears from every shelf and search result.
 * A Hidden titles screen under Nemo settings lists them with a Restore button each and a Restore all.
@@ -82,7 +81,7 @@ Phone check: hide a card, leave and return, restart the app, then restore it.
 Done when: a hidden title never returns until restored.
 Risk: low.
 
-### D3: shelves you control (medium), Sonnet
+### D3: shelves you control (medium)
 
 * Discover becomes a stack of shelves, each a horizontal row that opens to a full list: Airing this week, Popular this
   season, Trending manga, Top rated, Hidden gems (high score, low popularity) and Upcoming. The season arrows stay on
@@ -96,7 +95,7 @@ Phone check: reorder two shelves, hide one, restart, and scroll the whole tab on
 Done when: the saved order is honored and opening the tab sends one request.
 Risk: medium, mostly the request count and the scroll position being kept when you return.
 
-### D4: filters and sort (medium), Sonnet, Opus to review
+### D4: filters and sort (medium)
 
 * A filter sheet on search and on any full shelf: genre, tag, format, year range, status and minimum score, with sort
   by popularity, score or newest.
@@ -109,7 +108,7 @@ Phone check: filter by a genre and year, scroll to a second page, then clear.
 Done when: no combination of filters produces a crash or an endless loading state.
 Risk: medium. Many options mean many empty-result cases.
 
-### D5: can I read it here (large), Opus
+### D5: can I read it here (large)
 
 * On a manga entry page, a Check my sources button. It searches your installed sources for the title and lists the
   sources that have it, with a tap to open the title in that source.
@@ -129,7 +128,7 @@ Done when: a slow or broken source never freezes the screen, and a hit always op
 Risk: high. Sources vary, and a wrong match shown with confidence is worse than none, so a weak match is labelled
 Possible match.
 
-### D6: because you read (large), Opus
+### D6: because you read (large)
 
 * A shelf row labelled Because you rated Title highly, built from your own scores.
 * The seeds are your top few scored titles on AniList. For each seed the app asks AniList for its recommendations in a
@@ -148,7 +147,7 @@ Done when: the shelf is useful without repeating anything you already have, and 
 refresh.
 Risk: medium to high. The look is easy, the quality of the picks is the hard part.
 
-### D7: hatchery (medium), Opus
+### D7: hatchery (medium)
 
 * Adding a title to Planning from Discover drops an egg into the pond (the Reading pond when it is on).
 * The egg rests near the floor and rocks slightly. When you read the first chapter of that title it hatches into a fry
