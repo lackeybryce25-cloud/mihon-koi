@@ -201,6 +201,7 @@ What was built in Phase 2b, batch 1
 * Batch 4: Ergo Proxy, A Witch's Life in Mongol, Blood Wing Hunter, Drifting Dragons, Fire Punch, Monster, The Bugle
   Call and Sekiro, and a quirk for Gantz. It adds six items, three auras, three eye styles and five quirks. Monster
   only matches as the whole title, since the word is in many others.
+* Batch 5: Goodbye, Eri (phone, explosion) and Look Back (pencil, panel strips, looks back).
 * Quirks run on a slow timer, one fish at a time, and never on a tap, because a tap opens the title. Resting fish and
   Glow's faces have none.
 * Six new species: shark, anglerfish, lionfish, swordfish, arowana and axolotl, with two new tails (crescent and

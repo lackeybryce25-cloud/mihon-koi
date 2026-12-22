@@ -73,6 +73,9 @@ class PondEggsTest {
             "Monster" to PondEgg(accessory = PondAccessory.SURGEON_CAP, quirk = PondQuirk.LOOM),
             "The Bugle Call: Song of War" to
                 PondEgg(accessory = PondAccessory.BUGLE, aura = PondAura.NOTES, quirk = PondQuirk.FANFARE),
+            "Goodbye, Eri" to PondEgg(accessory = PondAccessory.PHONE, quirk = PondQuirk.EXPLOSION),
+            "Look Back" to
+                PondEgg(accessory = PondAccessory.PENCIL, aura = PondAura.PANELS, quirk = PondQuirk.LOOK_BACK),
             "Sekiro: No Defeat" to
                 PondEgg(accessory = PondAccessory.SHINOBI_SCARF, aura = PondAura.PETALS, quirk = PondQuirk.DEFLECT),
         )
@@ -99,6 +102,11 @@ class PondEggsTest {
         egg("My Monster Secret").accessory shouldBe null
         egg("Monster Hunter").quirk shouldBe null
         egg("Naoki Urasawa's Monster").quirk shouldBe PondQuirk.LOOM
+    }
+
+    @Test
+    fun `look back has to be the whole title`() {
+        egg("Don't Look Back").quirk shouldBe null
     }
 
     @Test

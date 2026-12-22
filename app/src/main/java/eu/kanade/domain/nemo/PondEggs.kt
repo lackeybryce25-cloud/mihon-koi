@@ -45,6 +45,8 @@ enum class PondAccessory {
     SURGEON_CAP,
     BUGLE,
     SHINOBI_SCARF,
+    PHONE,
+    PENCIL,
 }
 
 /** Something that floats around a fish. */
@@ -67,6 +69,7 @@ enum class PondAura {
     BLAZE,
     CLOUDS,
     PETALS,
+    PANELS,
 }
 
 /** A look for the eye of a fish. */
@@ -92,6 +95,12 @@ enum class PondQuirk {
 
     /** A slow double heartbeat spreads out around the fish. */
     PULSE,
+
+    /** A blast goes off behind the fish, as at the end of a film. */
+    EXPLOSION,
+
+    /** The fish turns round, looks behind it for a moment and turns back. */
+    LOOK_BACK,
 }
 
 /** The look a title gives its fish. */
@@ -159,6 +168,10 @@ private val TitleEggs: List<Pair<List<String>, PondEgg>> = listOf(
         PondEgg(accessory = PondAccessory.BUGLE, aura = PondAura.NOTES, quirk = PondQuirk.FANFARE),
     listOf("sekiro") to
         PondEgg(accessory = PondAccessory.SHINOBI_SCARF, aura = PondAura.PETALS, quirk = PondQuirk.DEFLECT),
+    listOf("goodbye, eri", "goodbye eri", "sayonara eri") to
+        PondEgg(accessory = PondAccessory.PHONE, quirk = PondQuirk.EXPLOSION),
+    listOf(LOOK_BACK) to
+        PondEgg(accessory = PondAccessory.PENCIL, aura = PondAura.PANELS, quirk = PondQuirk.LOOK_BACK),
     // The general words
     listOf("pirate", "pirates") to PondEgg(accessory = PondAccessory.EYEPATCH),
     listOf("ninja", "shinobi") to PondEgg(accessory = PondAccessory.HEADBAND),
@@ -206,10 +219,13 @@ private const val MILESTONE_WINDOW = 5L
 private const val STREAK_SPARKLES = 7
 private const val NIGHT_END_HOUR = 5
 
-/** Too common a word to look for inside other titles, so it has to be the whole title. */
+// Too common to look for inside other titles, so each has to be the whole title
 private const val MONSTER = "monster"
+private const val LOOK_BACK = "look back"
 
-private fun titleRegex(keyword: String) = if (keyword == MONSTER) Regex("^$MONSTER$") else keywordRegex(keyword)
+private fun titleRegex(keyword: String): Regex {
+    return if (keyword == MONSTER || keyword == LOOK_BACK) Regex("^$keyword$") else keywordRegex(keyword)
+}
 
 private fun keywordRegex(keyword: String) = Regex("(?<![\\p{L}\\p{N}])${Regex.escape(keyword)}(?![\\p{L}\\p{N}])")
 

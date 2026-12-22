@@ -16,6 +16,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -23,6 +24,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
 import eu.kanade.domain.nemo.PondFish
 import eu.kanade.domain.nemo.PondQuirk
 import kotlinx.coroutines.delay
@@ -96,6 +98,13 @@ internal fun Modifier.pondQuirk(
             PondQuirk.PULSE -> {
                 inFishUnits { pulse(time) }
                 drawContent()
+            }
+            PondQuirk.EXPLOSION -> {
+                inFishUnits { explosion(time) }
+                drawContent()
+            }
+            PondQuirk.LOOK_BACK -> scale(scaleX = lookBack(time), scaleY = 1f) {
+                this@drawWithContent.drawContent()
             }
         }
     }
@@ -188,6 +197,24 @@ private fun DrawScope.pulse(time: Float) {
     }
 }
 
+private fun DrawScope.explosion(time: Float) {
+    // Quick to go off and slow to fade
+    val growth = 1f - (1f - time) * (1f - time) * (1f - time)
+    val strength = (1f - time) * EXPLOSION_STRENGTH
+    translate(POND_FISH_WIDTH / 2f, POND_FISH_HEIGHT / 2f) {
+        BlastLayers.forEach { (reach, color) ->
+            scale(reach * growth, pivot = Offset.Zero) { drawPath(BlastShape, color.copy(alpha = strength)) }
+        }
+    }
+}
+
+/** How wide the fish is drawn: 1 as it swims, and -1 while it faces the other way. */
+private fun lookBack(time: Float): Float = when {
+    time < TURN_SHARE -> cos(time / TURN_SHARE * PI.toFloat())
+    time > 1f - TURN_SHARE -> cos((1f - time) / TURN_SHARE * PI.toFloat())
+    else -> -1f
+}
+
 /** 0 at both ends of [time] and 1 in the middle. */
 private fun fadeInAndOut(time: Float): Float = sin(time * PI.toFloat())
 
@@ -196,8 +223,28 @@ private const val QUIRK_MILLIS = 2_200
 private const val FANFARE_RINGS = 3
 private const val CLASHES = 3
 private const val SPARKS = 8
+private const val BLAST_POINTS = 11
+private const val EXPLOSION_STRENGTH = 0.9f
+private const val TURN_SHARE = 0.18f
 private val FishBox = Rect(0f, 0f, POND_FISH_WIDTH, POND_FISH_HEIGHT)
 private val HeartbeatStarts = listOf(0f, 0.18f)
+
+/** A jagged ring of points, one unit in reach. */
+private val BlastShape by lazy {
+    Path().apply {
+        repeat(BLAST_POINTS * 2) { index ->
+            val angle = index * PI.toFloat() / BLAST_POINTS
+            val reach = if (index % 2 == 0) 1f else 0.66f
+            if (index == 0) moveTo(reach, 0f) else lineTo(cos(angle) * reach, sin(angle) * reach)
+        }
+        close()
+    }
+}
+private val BlastLayers = listOf(
+    76f to Color(0xFFE2512B),
+    58f to Color(0xFFFF9A2E),
+    38f to Color(0xFFFFE9A8),
+)
 
 private val BeamLight = Color(0xFFB8F1FF)
 private val LoomShade = Color(0xFF15101E)

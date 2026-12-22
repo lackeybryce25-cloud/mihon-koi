@@ -5,6 +5,7 @@ Changes made in this fork on top of Mihon. Upstream changes are in [CHANGELOG.md
 ## [Unreleased]
 
 ### Added
+- New fish nods for Goodbye, Eri, which holds up a phone that is filming and has an explosion go off behind it, and for Look Back, which has a pencil and four panel strips and turns to look behind it
 - New fish nods for Ergo Proxy, A Witch's Life in Mongol, Blood Wing Hunter, Drifting Dragons, Fire Punch, Monster, The Bugle Call and Sekiro, and Gantz has more to its nod
 - Fish can have special eyes and quirks. Every now and then one fish does its quirk: Gantz is beamed in line by line, a big shadow rises behind Monster, The Bugle Call sounds its horn, Sekiro throws sparks and Ergo Proxy sends out a heartbeat. You can use them in your own easter eggs too
 - Six new kinds of fish in the pond: shark, anglerfish with a glowing lure, lionfish, swordfish, arowana with scales, and axolotl. About half of your titles change to one of them, and the rest keep the fish they had

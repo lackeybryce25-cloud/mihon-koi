@@ -280,6 +280,8 @@ private fun DrawScope.accessory(accessory: PondAccessory, bodyColor: Color) {
         PondAccessory.SURGEON_CAP -> drawParts(SurgeonCapArt)
         PondAccessory.BUGLE -> drawParts(BugleArt)
         PondAccessory.SHINOBI_SCARF -> drawParts(ShinobiScarfArt)
+        PondAccessory.PHONE -> drawParts(PhoneArt)
+        PondAccessory.PENCIL -> drawParts(PencilArt)
     }
 }
 
@@ -375,6 +377,10 @@ private fun DrawScope.particle(aura: PondAura, at: Offset, alpha: Float) {
         PondAura.CLOUDS -> translate(at.x, at.y) { drawPath(CloudShape, Color.White.copy(alpha = alpha)) }
         PondAura.PETALS -> rotate(alpha * 200f, pivot = at) {
             drawOval(Pink.copy(alpha = alpha), topLeft = at - Offset(3.2f, 1.7f), size = Size(6.4f, 3.4f))
+        }
+        PondAura.PANELS -> translate(at.x, at.y) {
+            drawPath(PanelStrip, Color.White.copy(alpha = alpha))
+            drawPath(PanelLines, Ink.copy(alpha = alpha), style = Stroke(width = 0.9f))
         }
         PondAura.BALL, PondAura.MOON, PondAura.PORTAL, PondAura.PUMPKIN, PondAura.BLAZE -> Unit
     }
@@ -588,6 +594,33 @@ private val BugleArt by lazy {
         EggPart("M32,3 L32,-3", NuggetDark, line = 2f),
         EggPart("M38,3 L38,-3", NuggetDark, line = 2f),
     )
+}
+private val PhoneArt by lazy {
+    listOf(
+        EggPart("M8,-6 L46,-12 L49,7 L11,13 Z", Ink, line = 2.4f),
+        EggPart("M8,-6 L46,-12 L49,7 L11,13 Z", Ink),
+        EggPart("M12,-5 L45.5,-10.3 L48,5.6 L14.5,10.9 Z", Color.White),
+        // The corners of a viewfinder and the light that says it is filming
+        EggPart("M16.5,1 L15.9,-2.6 L19.5,-3.2", Ink, line = 1.3f),
+        EggPart("M38,-6.1 L41.6,-6.7 L42.2,-3.1", Ink, line = 1.3f),
+        EggPart("M43.2,0.4 L43.8,4 L40.2,4.6", Ink, line = 1.3f),
+        EggPart("M21.7,7.5 L18.1,8.1 L17.5,4.5", Ink, line = 1.3f),
+        EggPart("M29.8,0.3 L30,0.3", Red, line = 6f),
+    )
+}
+private val PencilArt by lazy {
+    listOf(
+        EggPart("M35,17 L65,-7", Gold, line = 5f),
+        EggPart("M37,18 L67,-6", NuggetDark, line = 1.4f),
+        EggPart("M63,-5.4 L66,-7.8", Silver, line = 5.4f),
+        EggPart("M67,-8.6 L69,-10.2", Pink, line = 5.4f),
+        EggPart("M25,25 L31.8,14.6 L37.2,21.2 Z", Cream),
+        EggPart("M25,25 L27.4,21.3 L29.3,23.7 Z", Ink),
+    )
+}
+private val PanelStrip by lazy { parsePath("M-4,-9 L4,-9 L4,9 L-4,9 Z") }
+private val PanelLines by lazy {
+    parsePath("M-4,-9 L4,-9 L4,9 L-4,9 Z M-4,-4.5 L4,-4.5 M-4,0 L4,0 M-4,4.5 L4,4.5")
 }
 private val ShinobiScarfArt by lazy {
     listOf(
