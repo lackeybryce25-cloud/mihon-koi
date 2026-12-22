@@ -234,8 +234,6 @@
     <string name="pref_anilist_default_source">Default source for AniList titles</string>
     <string name="pref_nemo_skip_finished_in_updates">Skip Planning, Completed and Dropped in library updates</string>
     <string name="pref_nemo_skip_finished_in_updates_summary">Only titles you\'re reading are checked for new chapters. Updating one of these categories on its own still works.</string>
-    <string name="pref_anilist_quick_sync">Faster repeat syncs</string>
-    <string name="pref_anilist_quick_sync_summary">Reuse the matches found last time instead of searching for them again. Titles that weren\'t found are still searched.</string>
     <string name="anilist_sync_not_logged_in">Log in to AniList in Settings, Tracking first</string>
     <string name="anilist_sync_loading">Reading your AniList list and matching titles (%1$d of %2$d)</string>
     <string name="anilist_sync_applying">Applying changes (%1$d of %2$d)</string>
@@ -304,7 +302,6 @@
     <string name="discover_status_not_yet">Not yet released</string>
     <string name="discover_status_hiatus">Hiatus</string>
     <string name="discover_shelves_title">Shelves</string>
-    <string name="discover_shelves_summary">Choose and order the lists in Discover</string>
     <string name="discover_shelf_move_up">Move up</string>
     <string name="discover_shelf_move_down">Move down</string>
     <string name="discover_season_winter">Winter</string>
@@ -317,10 +314,9 @@
     <string name="discover_in_library">In your library</string>
     <string name="discover_in_planning">In Planning</string>
     <string name="discover_hide_title">Hide from Discover?</string>
-    <string name="discover_hide_message">%1$s will not show in Discover again. You can bring it back in Settings, Nemo, Discover.</string>
+    <string name="discover_hide_message">%1$s will not show in Discover again. You can bring it back under Hidden titles in the menu of Discover.</string>
     <string name="discover_hide_confirm">Hide</string>
     <string name="discover_hidden_title">Hidden titles</string>
-    <string name="discover_hidden_summary">Bring back titles you hid from Discover</string>
     <string name="discover_hidden_empty">You have not hidden any titles</string>
     <string name="discover_restore">Restore</string>
     <string name="discover_restore_all">Restore all</string>
@@ -376,12 +372,6 @@
     <string name="label_current_streak">Day streak</string>
     <string name="label_longest_streak">Longest streak</string>
     <string name="label_weekly_chapters_caption">Chapters read per week over the last %1$d weeks, newest on the right</string>
-    <string name="pref_nemo_settings_backup">Fork settings file</string>
-    <string name="pref_nemo_settings_save">Save fork settings</string>
-    <string name="pref_nemo_settings_save_summary">Saves your settings, streaming sites, hidden sites and theme choices to a file, without sign-ins</string>
-    <string name="pref_nemo_settings_restore">Restore fork settings</string>
-    <string name="pref_nemo_settings_restoring">Restoring settings</string>
-    <string name="pref_nemo_settings_restore_summary">Puts the settings from a saved file back after a reinstall. Your library is not touched</string>
     <string name="anilist_sync_group_conflict">Changed in both places, pick which one to keep</string>
     <string name="anilist_sync_conflict_row">In the app: %1$s. On AniList: %2$s.</string>
     <string name="anilist_sync_conflict_keep_app">Keep the app</string>
@@ -1318,7 +1308,6 @@
     <string name="pref_nemo_pond_visitors">Pond visitors</string>
     <string name="pref_nemo_pond_visitors_summary">A turtle on weekends, a jellyfish at night and a golden koi one day a month</string>
     <string name="pref_nemo_pond_decorations">Pond decorations</string>
-    <string name="pref_nemo_pond_decorations_summary">Show what your pond level has unlocked. The level keeps counting while this is off</string>
     <string name="pref_nemo_pond_size">Pond size</string>
     <string name="pond_size_compact">Compact, a short pond</string>
     <string name="pond_size_half">Half, the usual pond</string>
@@ -1327,7 +1316,7 @@
     <string name="pond_tint_natural">Natural</string>
     <string name="pond_tint_themed">Themed, washed in the theme\'s color</string>
     <string name="pond_tint_soft">Soft, quieter colors</string>
-    <string name="pref_nemo_pond_decoration_density">Decoration density</string>
+    <string name="pond_density_off">Off</string>
     <string name="pond_density_light">Light, one of each</string>
     <string name="pond_density_normal">Normal, repeated across a wide pond</string>
     <string name="pond_density_lush">Lush, clusters of each</string>
@@ -1354,6 +1343,7 @@
     <string name="pond_decoration_lantern">Stone lantern</string>
     <string name="pond_decoration_sunken_ship">Sunken ship</string>
     <string name="pref_nemo_pond_eggs_summary">Pairs like \"berserk = flames, frieren = halo\". Names: %s. Write none to clear them</string>
+    <string name="pref_nemo_pond_page_summary">Turn the pond on, its size, fish, visitors and decorations</string>
     <string name="pref_category_pond">Library pond</string>
     <string name="pond_collapse">Hide the pond</string>
     <string name="pond_expand">Show the pond</string>

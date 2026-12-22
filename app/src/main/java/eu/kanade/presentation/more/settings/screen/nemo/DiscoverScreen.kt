@@ -63,6 +63,8 @@ import eu.kanade.domain.nemo.withHiddenDiscover
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.track.interactor.AddFoundManga
 import eu.kanade.domain.track.model.AnilistListStatus
+import eu.kanade.presentation.components.AppBar
+import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.components.AppBarTitle
 import eu.kanade.presentation.components.SearchToolbar
 import eu.kanade.presentation.manga.components.MangaCover
@@ -92,6 +94,8 @@ import kotlinx.datetime.toLocalDateTime
 import logcat.LogPriority
 import mihon.app.di.appGraph
 import mihon.core.metro.AppCoroutineScope
+import mihon.core.navigation.DiscoverHiddenRoute
+import mihon.core.navigation.DiscoverShelvesRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaRoute
 import mihon.domain.manga.model.toDomainManga
@@ -194,6 +198,20 @@ fun DiscoverScreen() {
                 },
                 titleContent = { AppBarTitle(stringResource(MR.strings.discover)) },
                 placeholderText = stringResource(MR.strings.discover_search_hint),
+                actions = {
+                    AppBarActions(
+                        actions = listOf(
+                            AppBar.OverflowAction(
+                                title = stringResource(MR.strings.discover_shelves_title),
+                                onClick = { navigator.push(DiscoverShelvesRoute) },
+                            ),
+                            AppBar.OverflowAction(
+                                title = stringResource(MR.strings.discover_hidden_title),
+                                onClick = { navigator.push(DiscoverHiddenRoute) },
+                            ),
+                        ),
+                    )
+                },
                 scrollBehavior = scrollBehavior,
             )
         },

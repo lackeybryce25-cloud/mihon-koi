@@ -88,7 +88,6 @@ Hidden until you turn on Settings, Nemo, Show anime features, because it is stil
 * Statistics shows chapters read per week for the last eight weeks, time read this week, your current and longest reading streaks, and the mean score and most common genres of your AniList anime and manga.
 * Year in review for the current year: chapters read, episodes watched, time reading and watching, titles started and finished, longest streak, mean score and top genres, with a button to share it as an image. AniList does not keep progress per day, so episodes and watching time are estimated from the titles you started or finished that year.
 * Each manga has a Diary tab next to its notes, and each anime page has notes and a diary. Every entry keeps its date and the chapter or episode you had reached. They stay in the app, are included in backups and are never sent to AniList.
-* Save fork settings and Restore fork settings (Settings, Nemo) put your settings, streaming sites, hidden sites and theme choices in a file and bring them back after a reinstall. Your library is not touched and sign-ins are not included.
 * Debug log: what the fork features did is added to the file from Settings, Advanced, Dump crash logs, so a test run can be checked.
 
 ### Look
@@ -106,7 +105,6 @@ Hidden until you turn on Settings, Nemo, Show anime features, because it is stil
 | Living pond, easter eggs | Settings, Nemo, Library pond |
 | Offline companion | Settings, Nemo |
 | Anime tab, streaming sites, new episode alerts | Settings, Nemo |
-| Save and restore fork settings | Settings, Nemo |
 | Themes and theme decorations | Settings, Appearance |
 | Debug log | Settings, Advanced, Dump crash logs |
 | Cover finder, rename, reset to source | Manga screen, cover, edit |

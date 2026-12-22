@@ -496,19 +496,19 @@ private fun DrawScope.sunkenShip() {
     }
 }
 
-/** The decorations to draw now, which is none with the switch off, and the same in every pond. */
+/** The decorations to draw now, which is none with them off, and the same in every pond. */
 @Composable
 internal fun rememberPondDecorations(size: PondSize): ShownDecorations {
     val context = LocalContext.current
     val preferences = remember { context.appGraph.nemoPreferences }
-    val switchedOn by preferences.pondDecorations.collectAsState()
     val hidden by preferences.hiddenPondDecorations.collectAsState()
     val amount by preferences.pondDecorationDensity.collectAsState()
+    val switchedOn = amount != PondDecorationDensity.OFF
     val tint by preferences.pondDecorationTint.collectAsState()
     val savedPlaces by preferences.pondDecorationPlaces.collectAsState()
     val level = rememberPondLevel(announce = switchedOn)
 
-    return remember(level, switchedOn, hidden, amount, tint, savedPlaces, size) {
+    return remember(level, hidden, amount, tint, savedPlaces, size) {
         val drawn = if (switchedOn) decorationsToDraw(level, hidden, size.decorationCap) else emptyList()
         ShownDecorations(drawn, amount, tint, parseDecorationPlaces(savedPlaces))
     }

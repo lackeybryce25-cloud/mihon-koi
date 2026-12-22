@@ -150,7 +150,7 @@ class AnilistLibrarySync(
             tracksByManga[libraryManga.id].orEmpty().none { it.trackerId == anilist.id }
         }
         val source = defaultSource()
-        val foundBefore = if (trackPreferences.anilistQuickSync.get()) readFoundMatches() else emptyMap()
+        val foundBefore = readFoundMatches()
 
         val searchPermits = Semaphore(SEARCH_CONCURRENCY)
         val resolved = AtomicInteger(0)

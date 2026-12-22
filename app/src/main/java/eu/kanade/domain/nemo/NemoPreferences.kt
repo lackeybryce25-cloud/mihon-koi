@@ -52,10 +52,7 @@ class NemoPreferences(
     /** How much of the screen the pond takes, in the library and on the Anime tab. */
     val pondSize: Preference<PondSize> = preferenceStore.getEnum("pref_nemo_pond_size", PondSize.HALF)
 
-    /** Whether the pond draws the decorations its level has unlocked. The level keeps counting while this is off. */
-    val pondDecorations: Preference<Boolean> = preferenceStore.getBoolean("pref_nemo_pond_decorations", true)
-
-    /** How many of the unlocked decorations the pond draws, from one of each to clusters. */
+    /** How many of the unlocked decorations the pond draws, from none to clusters. */
     val pondDecorationDensity: Preference<PondDecorationDensity> = preferenceStore.getEnum(
         "pref_nemo_pond_decoration_density",
         PondDecorationDensity.NORMAL,
@@ -181,4 +178,14 @@ class NemoPreferences(
 
     /** Titles per row in the grid display modes, or 0 to fit as many as the screen allows. */
     val animeColumns: Preference<Int> = preferenceStore.getInt("pref_nemo_anime_columns", 0)
+
+    init {
+        // Decorations had a switch of their own before OFF was one of the amounts. Not an app migration, as those only
+        // run when the version code changes, which it doesn't between releases of the fork
+        val oldSwitch = preferenceStore.getBoolean("pref_nemo_pond_decorations", true)
+        if (oldSwitch.isSet()) {
+            if (!oldSwitch.get()) pondDecorationDensity.set(PondDecorationDensity.OFF)
+            oldSwitch.delete()
+        }
+    }
 }

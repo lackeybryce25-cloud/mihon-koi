@@ -90,6 +90,8 @@ Changes made in this fork on top of Mihon. Upstream changes are in [CHANGELOG.md
 - Eggs in the pond: a manga you add to Reading from Discover waits on the pond floor as an egg in its cover's colors, and hatches into its fish when you read the first chapter
 
 ### Changed
+- Nemo settings are shorter. The pond has a page of its own, where Pond decorations now has Off as one of its choices. Shelves and Hidden titles moved to the menu at the top of Discover. Repeat AniList syncs always reuse the matches from last time
+- Save fork settings and Restore fork settings are gone, since a normal backup keeps the same settings
 - App renamed to Mihon Koi with a new clownfish logo. Your downloads, backups and saved pages stay in the same folder.
 - Mihon Koi installs as its own app next to Mihon, so it no longer replaces an earlier build. Restore a backup to bring your library across.
 - The in-app update check looks at this fork's releases instead of Mihon's.

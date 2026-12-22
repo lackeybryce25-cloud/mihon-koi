@@ -165,6 +165,11 @@ class PondDecorationLayoutTest {
     }
 
     @Test
+    fun `nothing is drawn with decorations off`() {
+        decorationSpots(everything, PondDecorationDensity.OFF, bands = 3) shouldBe emptyList()
+    }
+
+    @Test
     fun `every spot stays inside the pond`() {
         PondDecorationDensity.entries.forEach { amount ->
             (1..4).forEach { bands ->

@@ -4,6 +4,9 @@ import kotlin.math.roundToInt
 
 /** How many of the unlocked decorations the pond draws. */
 enum class PondDecorationDensity {
+    /** None. The pond level keeps counting. */
+    OFF,
+
     /** One of each across the whole pond, however wide it is. */
     LIGHT,
 
@@ -63,6 +66,7 @@ fun decorationSpots(
     amount: PondDecorationDensity,
     bands: Int,
 ): List<DecorationSpot> {
+    if (amount == PondDecorationDensity.OFF) return emptyList()
     val stretches = if (amount == PondDecorationDensity.LIGHT) 1 else bands.coerceIn(1, MAX_BANDS)
 
     return buildList {
