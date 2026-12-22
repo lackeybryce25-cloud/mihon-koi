@@ -397,7 +397,7 @@ class ReaderViewModel(
         val fallbackSource = getFallbackSource.await(manga.id) ?: return null
         // Not installed or not online, so it can't stand in
         val fallbackHttpSource = sourceManager.get(fallbackSource.sourceId) as? HttpSource ?: return null
-        return FallbackPageLoaders(manga, fallbackSource, fallbackHttpSource, chapterCache, appScope, ::canLoadAhead)
+        return FallbackPageLoaders(fallbackSource, fallbackHttpSource, chapterCache, appScope, ::canLoadAhead)
     }
 
     private fun onReadFromFallback() {

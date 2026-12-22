@@ -57,9 +57,8 @@ class FallbackSourceSearchViewModel(
     // manga's own, which is what failed
     override suspend fun getEnabledSources(): List<Source> {
         val ownSourceId = state.value.from?.source
-        return migrationSources
-            .mapNotNull { sourceManager.get(it) }
-            .ifEmpty { super.getEnabledSources() }
-            .filter { it is HttpSource && it.id != ownSourceId }
+        fun List<Source>.usable() = filter { it is HttpSource && it.id != ownSourceId }
+        return migrationSources.mapNotNull { sourceManager.get(it) }.usable()
+            .ifEmpty { super.getEnabledSources().usable() }
     }
 }

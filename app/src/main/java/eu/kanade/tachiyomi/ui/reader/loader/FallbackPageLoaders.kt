@@ -12,14 +12,12 @@ import mihon.data.cache.ChapterCache
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.chapter.service.ChapterRecognition
 import tachiyomi.domain.manga.model.FallbackSource
-import tachiyomi.domain.manga.model.Manga
 
 /**
- * Loads a manga's chapters from its [FallbackSource], for when its own source fails. Progress stays on the manga's
+ * Loads a manga's chapters from its [fallbackSource], for when its own source fails. Progress stays on the manga's
  * own chapters, only the pages come from [source].
  */
 class FallbackPageLoaders(
-    private val manga: Manga,
     private val fallbackSource: FallbackSource,
     val source: HttpSource,
     private val chapterCache: ChapterCache,
@@ -60,8 +58,10 @@ class FallbackPageLoaders(
             fetchDetails = true,
             fetchChapters = true,
         )
-        // The manga's id keeps their cached page lists apart from other manga's
-        val fetched = update.chapters().map { Chapter.create().copyFromSChapter(it).copy(mangaId = manga.id) }
+        // Page lists are cached by manga id and chapter url. Sites built alike share urls, so with the manga's own id
+        // this source's pages could be shown as the own source's once that is back
+        val fetched = update.chapters()
+            .map { Chapter.create().copyFromSChapter(it).copy(mangaId = fallbackSource.sourceId) }
         // Numbered as when syncing, so they compare with the manga's own chapters
         val numberings = ChapterRecognition.parseChapterNumbers(fallbackSource.title, fetched)
         return fetched.zip(numberings) { chapter, numbering ->

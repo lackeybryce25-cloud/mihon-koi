@@ -60,10 +60,14 @@ class ChapterLoader(
                     chapter.requestedPage = chapter.chapter.lastPageRead
                 }
 
+                var ownLoader: PageLoader? = null
                 val pages = try {
-                    loadPages(chapter, getPageLoader(chapter))
+                    ownLoader = getPageLoader(chapter)
+                    loadPages(chapter, ownLoader)
                 } catch (e: Throwable) {
-                    if (e is CancellationException) throw e
+                    // A broken download is reported, as the source it came from may be fine
+                    if (e is CancellationException || ownLoader?.isLocal == true) throw e
+                    ownLoader?.recycle()
                     loadPagesFromFallback(chapter) ?: throw e
                 }
 
