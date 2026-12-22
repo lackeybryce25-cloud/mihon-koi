@@ -62,9 +62,12 @@ class TrackPreferences(
 
     val anilistDefaultSource: Preference<Long> = preferenceStore.getLong("pref_anilist_default_source", -1L)
 
-    /** "mangaId:status" for each manga the AniList library sync last put in line with AniList. */
+    /**
+     * "mangaId:status" for each manga the AniList library sync last put in line with AniList. Never restored from a
+     * backup, as the ids belong to the library the backup came from.
+     */
     val anilistSyncedStatuses: Preference<Set<String>> = preferenceStore.getStringSet(
-        "pref_anilist_synced_statuses",
+        ANILIST_SYNCED_STATUSES_KEY,
         emptySet(),
     )
 
@@ -81,4 +84,8 @@ class TrackPreferences(
         "pref_auto_update_manga_on_mark_read",
         AutoTrackState.ALWAYS,
     )
+
+    companion object {
+        const val ANILIST_SYNCED_STATUSES_KEY = "pref_anilist_synced_statuses"
+    }
 }

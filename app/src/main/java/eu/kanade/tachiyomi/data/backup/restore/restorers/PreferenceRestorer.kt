@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.data.backup.restore.restorers
 import android.content.Context
 import android.util.Log
 import dev.zacsweers.metro.Inject
+import eu.kanade.domain.track.service.TrackPreferences
 import eu.kanade.tachiyomi.data.backup.create.BackupCreateWorker
 import eu.kanade.tachiyomi.data.backup.models.BackupCategory
 import eu.kanade.tachiyomi.data.backup.models.BackupPreference
@@ -14,6 +15,8 @@ import eu.kanade.tachiyomi.data.backup.models.LongPreferenceValue
 import eu.kanade.tachiyomi.data.backup.models.StringPreferenceValue
 import eu.kanade.tachiyomi.data.backup.models.StringSetPreferenceValue
 import eu.kanade.tachiyomi.data.library.LibraryUpdateWorker
+import eu.kanade.tachiyomi.data.nemo.NewEpisodeWorker
+import eu.kanade.tachiyomi.data.nemo.OfflineCompanionWorker
 import eu.kanade.tachiyomi.source.sourcePreferences
 import tachiyomi.core.common.preference.AndroidPreferenceStore
 import tachiyomi.core.common.preference.PreferenceStore
@@ -34,13 +37,15 @@ class PreferenceRestorer(
         backupCategories: List<BackupCategory>?,
     ) {
         restorePreferences(
-            preferences,
+            preferences.filter { it.key != TrackPreferences.ANILIST_SYNCED_STATUSES_KEY },
             preferenceStore,
             backupCategories,
         )
 
         LibraryUpdateWorker.setupTask(context)
         BackupCreateWorker.setupTask(context)
+        NewEpisodeWorker.setupTask(context)
+        OfflineCompanionWorker.setupTask(context)
     }
 
     suspend fun restoreSource(preferences: List<BackupSourcePreferences>) {
