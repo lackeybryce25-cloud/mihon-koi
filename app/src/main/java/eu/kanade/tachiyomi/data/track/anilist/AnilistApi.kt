@@ -562,6 +562,8 @@ class AnilistApi(
                                 planning = recommended.mediaListEntry?.status == MediaListStatus.PLANNING,
                             )
                         },
+                    names = (listOf(media.title?.english, media.title?.romaji) + media.synonyms.orEmpty())
+                        .mapNotNull { name -> name?.takeIf { it.isNotBlank() } },
                 )
             }
             ?: throw Exception("Failed to get the AniList details")

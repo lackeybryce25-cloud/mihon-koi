@@ -335,6 +335,16 @@
     <string name="discover_info_studio">Studio: %1$s</string>
     <string name="discover_no_description">AniList has no description for this</string>
     <string name="discover_recommendations">Readers also like</string>
+    <string name="discover_sources_check">Check my sources</string>
+    <string name="discover_sources_again">Check again</string>
+    <string name="discover_sources_progress">Checked %1$d of %2$d sources</string>
+    <string name="discover_sources_found">Found on %1$d of %2$d sources</string>
+    <string name="discover_sources_not_found">Not found on your %1$d sources</string>
+    <string name="discover_sources_possible">Possible match: %1$s</string>
+    <string name="discover_sources_timed_out">%1$s took too long to answer</string>
+    <string name="discover_sources_failed">%1$s could not be searched</string>
+    <string name="discover_sources_none">You have no online sources turned on</string>
+    <string name="discover_sources_open_failed">Could not open that title</string>
     <string name="label_reading_activity_section">Reading activity</string>
     <string name="anilist_stats_section">AniList</string>
     <string name="anilist_stats_anime">Anime</string>

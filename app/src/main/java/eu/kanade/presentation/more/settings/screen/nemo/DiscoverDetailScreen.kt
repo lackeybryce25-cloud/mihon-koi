@@ -17,11 +17,16 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import eu.kanade.domain.nemo.CheckedSource
+import eu.kanade.domain.nemo.SourceCheck
+import eu.kanade.domain.nemo.SourceChecks
 import eu.kanade.domain.nemo.discoverMarkerFor
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.manga.components.MangaCover
@@ -43,6 +48,9 @@ fun DiscoverDetailScreen(
     onBack: () -> Unit,
     onAdd: (AnilistDiscoverItem) -> Unit,
     onOpen: (Long) -> Unit,
+    sourceChecks: SourceChecks?,
+    onCheckSources: () -> Unit,
+    onOpenMatch: (CheckedSource) -> Unit,
 ) {
     BackHandler(onBack = onBack)
 
@@ -69,6 +77,9 @@ fun DiscoverDetailScreen(
                     hiddenIds = hiddenIds,
                     onAdd = onAdd,
                     onOpen = onOpen,
+                    sourceChecks = sourceChecks,
+                    onCheckSources = onCheckSources,
+                    onOpenMatch = onOpenMatch,
                 )
             }
         }
@@ -83,6 +94,9 @@ private fun DetailContent(
     hiddenIds: Set<Long>,
     onAdd: (AnilistDiscoverItem) -> Unit,
     onOpen: (Long) -> Unit,
+    sourceChecks: SourceChecks?,
+    onCheckSources: () -> Unit,
+    onOpenMatch: (CheckedSource) -> Unit,
 ) {
     val item = detail.item
     val marker = discoverMarkerFor(item.mediaId, libraryIds, item.onList, item.planning)
@@ -138,6 +152,11 @@ private fun DetailContent(
                 }
             }
         }
+        if (!detail.isAnime) {
+            item {
+                SourceCheckSection(checks = sourceChecks, onCheck = onCheckSources, onOpen = onOpenMatch)
+            }
+        }
         item {
             FlowRow(
                 modifier = Modifier.padding(horizontal = 16.dp),
@@ -185,6 +204,73 @@ private fun DetailContent(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/** A button that looks for the manga on the user's sources, then the ones that have it as they answer. */
+@Composable
+private fun SourceCheckSection(checks: SourceChecks?, onCheck: () -> Unit, onOpen: (CheckedSource) -> Unit) {
+    if (checks == null) {
+        OutlinedButton(onClick = onCheck, modifier = Modifier.padding(horizontal = 16.dp)) {
+            Text(text = stringResource(MR.strings.discover_sources_check))
+        }
+        return
+    }
+
+    val found = checks.found
+    val total = checks.sources.size
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = when {
+                checks.finished < total -> stringResource(
+                    MR.strings.discover_sources_progress,
+                    checks.finished,
+                    total,
+                )
+                found.isEmpty() -> stringResource(MR.strings.discover_sources_not_found, total)
+                else -> stringResource(MR.strings.discover_sources_found, found.size, total)
+            },
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.padding(horizontal = 16.dp),
+        )
+        found.forEach { source ->
+            val match = source.check as? SourceCheck.Found ?: return@forEach
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onOpen(source) }
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            ) {
+                Text(text = source.name, style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    text = if (match.certain) {
+                        match.manga.title
+                    } else {
+                        stringResource(MR.strings.discover_sources_possible, match.manga.title)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        checks.unanswered.forEach { source ->
+            val reason = if (source.check == SourceCheck.TimedOut) {
+                MR.strings.discover_sources_timed_out
+            } else {
+                MR.strings.discover_sources_failed
+            }
+            Text(
+                text = stringResource(reason, source.name),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+            )
+        }
+        if (checks.finished == total) {
+            TextButton(onClick = onCheck, modifier = Modifier.padding(horizontal = 4.dp)) {
+                Text(text = stringResource(MR.strings.discover_sources_again))
             }
         }
     }

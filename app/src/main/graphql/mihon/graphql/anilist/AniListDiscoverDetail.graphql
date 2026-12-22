@@ -20,6 +20,7 @@ query AniListDiscoverDetail($id: Int!) {
       romaji
       english
     }
+    synonyms
     mediaListEntry {
       id
       status

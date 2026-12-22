@@ -29,6 +29,8 @@ data class AnilistDiscoverDetail(
     val year: Int?,
     val studios: List<String>,
     val recommendations: List<AnilistDiscoverItem>,
+    /** Everything AniList knows it as, the English and original names first. */
+    val names: List<String>,
 )
 
 /** One page of [items] of a filtered search, and whether AniList has [hasNextPage] after it. */

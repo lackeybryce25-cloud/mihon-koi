@@ -44,40 +44,53 @@ import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.domain.nemo.BecauseSeed
+import eu.kanade.domain.nemo.CheckedSource
 import eu.kanade.domain.nemo.DiscoverFilters
 import eu.kanade.domain.nemo.DiscoverMarker
 import eu.kanade.domain.nemo.DiscoverShelf
 import eu.kanade.domain.nemo.HiddenDiscover
 import eu.kanade.domain.nemo.NemoPreferences
+import eu.kanade.domain.nemo.SourceCheck
+import eu.kanade.domain.nemo.SourceChecks
 import eu.kanade.domain.nemo.becauseSeeds
+import eu.kanade.domain.nemo.checkSource
 import eu.kanade.domain.nemo.discoverMarkerFor
 import eu.kanade.domain.nemo.libraryAniListIds
 import eu.kanade.domain.nemo.parseShelfSettings
 import eu.kanade.domain.nemo.rankBecauseYou
 import eu.kanade.domain.nemo.shelvesFor
 import eu.kanade.domain.nemo.withHiddenDiscover
+import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.presentation.components.AppBarTitle
 import eu.kanade.presentation.components.SearchToolbar
 import eu.kanade.presentation.manga.components.MangaCover
 import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.data.track.anilist.AnilistDiscoverDetail
 import eu.kanade.tachiyomi.data.track.anilist.AnilistDiscoverItem
+import eu.kanade.tachiyomi.source.getNameForMangaInfo
+import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import logcat.LogPriority
 import mihon.app.di.appGraph
+import mihon.core.navigation.LocalNavigator
+import mihon.core.navigation.MangaRoute
+import mihon.domain.manga.model.toDomainManga
 import mihon.graphql.anilist.type.MediaSeason
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.BookmarkAdd
@@ -87,6 +100,9 @@ import tachiyomi.core.common.util.system.koiLog
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.library.model.LibraryManga
 import tachiyomi.domain.manga.interactor.GetLibraryManga
+import tachiyomi.domain.manga.interactor.NetworkToLocalManga
+import tachiyomi.domain.source.model.legacyLang
+import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.track.interactor.GetTracksPerManga
 import tachiyomi.domain.track.model.Track
 import tachiyomi.i18n.MR
@@ -98,6 +114,7 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlin.random.Random
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
@@ -110,6 +127,7 @@ fun DiscoverScreen() {
     val tab by viewModel.tab.collectAsState()
     val season by viewModel.season.collectAsState()
     val detail by viewModel.detail.collectAsState()
+    val sourceChecks by viewModel.sourceChecks.collectAsState()
     val libraryIds by viewModel.libraryIds.collectAsState()
     val shelf by viewModel.shelf.collectAsState()
     val filters by viewModel.filters.collectAsState()
@@ -138,6 +156,10 @@ fun DiscoverScreen() {
     LaunchedEffect(Unit) {
         viewModel.events.collect { context.toast(it) }
     }
+    val navigator = LocalNavigator.current
+    LaunchedEffect(Unit) {
+        viewModel.openedManga.collect { mangaId -> navigator.push(MangaRoute(mangaId, true)) }
+    }
 
     if (detail != DiscoverViewModel.DetailState.Closed) {
         DiscoverDetailScreen(
@@ -147,6 +169,9 @@ fun DiscoverScreen() {
             onBack = viewModel::closeDetail,
             onAdd = viewModel::addToPlanning,
             onOpen = viewModel::openDetail,
+            sourceChecks = sourceChecks,
+            onCheckSources = viewModel::checkSources,
+            onOpenMatch = viewModel::openMatch,
         )
         return
     }
@@ -453,6 +478,8 @@ internal fun DiscoverMarker.label(): StringResource? = when (this) {
 private const val MAX_GENRES = 3
 private const val SEARCH_DELAY_MILLIS = 500L
 private val BECAUSE_KEPT_FOR = 3.hours
+private const val SOURCES_AT_ONCE = 5
+private val SOURCE_TIMEOUT = 20.seconds
 
 enum class DiscoverTab(val label: StringResource, val isAnime: Boolean) {
     Anime(MR.strings.discover_anime, isAnime = true),
@@ -501,6 +528,9 @@ class DiscoverViewModel(
     private val getLibraryManga: GetLibraryManga,
     private val getTracksPerManga: GetTracksPerManga,
     private val nemoPreferences: NemoPreferences,
+    private val sourceManager: SourceManager,
+    private val sourcePreferences: SourcePreferences,
+    private val networkToLocalManga: NetworkToLocalManga,
 ) : ViewModel() {
 
     private val anilist get() = trackerManager.aniList
@@ -526,6 +556,10 @@ class DiscoverViewModel(
     val detail: StateFlow<DetailState>
         field = MutableStateFlow<DetailState>(DetailState.Closed)
 
+    /** Which sources have the open manga, once the user asked. Null before that. */
+    val sourceChecks: StateFlow<SourceChecks?>
+        field = MutableStateFlow<SourceChecks?>(null)
+
     /** The AniList ids of the library titles, to mark what you already have. */
     val libraryIds: StateFlow<Set<Long>>
         field = MutableStateFlow<Set<Long>>(emptySet())
@@ -548,6 +582,13 @@ class DiscoverViewModel(
 
     private val eventChannel = Channel<StringResource>(Channel.BUFFERED)
     val events: Flow<StringResource> = eventChannel.receiveAsFlow()
+
+    private val openedMangaChannel = Channel<Long>(Channel.BUFFERED)
+
+    /** The manga to open, by id, after the user picked one found on a source. */
+    val openedManga: Flow<Long> = openedMangaChannel.receiveAsFlow()
+
+    private var sourceCheckJob: Job? = null
 
     init {
         load()
@@ -634,11 +675,86 @@ class DiscoverViewModel(
 
     fun closeDetail() {
         if (openedEntries.isNotEmpty()) openedEntries.removeAt(openedEntries.lastIndex)
-        if (openedEntries.isEmpty()) detail.value = DetailState.Closed else loadDetail()
+        if (openedEntries.isEmpty()) {
+            clearSourceChecks()
+            detail.value = DetailState.Closed
+        } else {
+            loadDetail()
+        }
+    }
+
+    private fun clearSourceChecks() {
+        sourceCheckJob?.cancel()
+        sourceChecks.value = null
+    }
+
+    /**
+     * Looks for the open manga on every enabled source, the pinned ones first and a few at a time. Each answer shows
+     * as it comes, so a slow or broken source only holds up itself.
+     */
+    fun checkSources() {
+        val opened = (detail.value as? DetailState.Ready)?.detail ?: return
+        val mediaId = opened.item.mediaId
+        val names = opened.names.ifEmpty { listOf(opened.item.title) }
+        clearSourceChecks()
+        sourceCheckJob = viewModelScope.launch(Dispatchers.IO) {
+            val sources = enabledOnlineSources()
+            if (sources.isEmpty()) {
+                eventChannel.send(MR.strings.discover_sources_none)
+                return@launch
+            }
+
+            val waiting = sources.map {
+                CheckedSource(it.id, it.getNameForMangaInfo(sourcePreferences), SourceCheck.Searching)
+            }
+            // This job is cancelled before another entry's checks start, but may only notice at its next suspension
+            ensureActive()
+            sourceChecks.value = SourceChecks(mediaId, waiting)
+
+            val permits = Semaphore(SOURCES_AT_ONCE)
+            sources.forEach { source ->
+                launch {
+                    val check = permits.withPermit {
+                        checkSource(names, SOURCE_TIMEOUT) { query ->
+                            source.getSearchManga(1, query, source.getFilterList()).mangas
+                        }
+                    }
+                    sourceChecks.update { current ->
+                        if (current?.mediaId == mediaId) current.with(source.id, check) else current
+                    }
+                }
+            }
+        }
+    }
+
+    private suspend fun enabledOnlineSources(): List<HttpSource> {
+        val languages = sourcePreferences.enabledLanguages.get()
+        val disabled = sourcePreferences.disabledSources.get()
+        val pinned = sourcePreferences.pinnedSources.get()
+        return sourceManager.getOnlineSources()
+            .filter { it.legacyLang in languages && "${it.id}" !in disabled }
+            .sortedWith(compareBy({ "${it.id}" !in pinned }, { it.name.lowercase() }))
+    }
+
+    /** Opens the manga found on [source], which is not added to the library. */
+    fun openMatch(source: CheckedSource) {
+        val match = source.check as? SourceCheck.Found ?: return
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val local = networkToLocalManga(match.manga.toDomainManga(source.sourceId))
+                openedMangaChannel.send(local.id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logcat(LogPriority.ERROR, e) { "Could not open ${match.manga.title} from ${source.name}" }
+                eventChannel.send(MR.strings.discover_sources_open_failed)
+            }
+        }
     }
 
     private fun loadDetail() {
         val mediaId = openedEntries.last()
+        clearSourceChecks()
         detail.value = DetailState.Loading
         viewModelScope.launch(Dispatchers.IO) {
             try {
