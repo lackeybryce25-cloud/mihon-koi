@@ -5,6 +5,8 @@ has to be torn up later. It is a plan only. Nothing here is built until the phas
 
 Status: draft for review. Phase 0 (testing the current pond) comes first.
 
+The order in which pond and Discover steps are built is set in docs/mihon-koi-roadmap.md.
+
 ## 1. Where the pond stands today
 
 What exists, so the plan starts from the code and not from memory.
@@ -410,6 +412,63 @@ What was built in Phase 7
   each across the whole pond), Normal (one of each per stretch, the default, identical to Light on a phone) or Lush
   (smaller copies beside the pebbles, seaweed, lily pad, coral and lantern). Slots are fixed, so nothing moves.
 
+### Phase 7b: pond size (medium, planned December 18)
+
+Goal: you choose how much of the screen the pond takes, and the decoration cap follows the size.
+* A Pond size setting in the Nemo settings with three choices: Compact, Half and Full. It applies to the Reading
+  pond on the Library tab and to the aquariums, one choice for both, so they never disagree. The Anime tab pond
+  follows the same choice.
+* Compact is about the height of today's thin strip with fish. Half is roughly today's pond. Full is a tall pond that
+  takes most of the top of the screen, and the library list scrolls beneath it. The exact heights are set in dp and
+  scale up on a tablet.
+* The decoration cap becomes 3 in Compact, 5 in Half and 6 in Full (the cap you chose on December 4). The fish count
+  that fits each size is worked out from the pond's height, so a small pond never crowds.
+* The fold-away arrow stays for Compact and Half. For Full, the open decision below picks between the same arrow and a
+  pull-up handle.
+* The setting is one saved value. The old folded state stays as it is, so nobody's pond changes shape after the update.
+
+Tests: CI tests for the size to height mapping, the cap per size and for every size at phone and tablet widths.
+Phone check: switch between all three on the phone and the tablet, fold and unfold, scroll the library with Full open
+and confirm nothing is covered.
+Done when: each size looks intentional, the library stays usable at Full, and the cap changes with the size.
+Risk: medium. Heights touch the Library layout, so a wrong value can push the list down on a small screen.
+
+### Phase 7c: moving decorations (medium to large, built, not yet checked on a device)
+
+Goal: hold a decoration and place it where you want it, on the pond floor.
+* A long press on a decoration picks it up, and it follows your finger sideways. Floor decorations stay on the floor
+  and only move left and right. The lily pad stays near the surface. Nothing floats at an odd height.
+* Where you drop it is saved as a position across the pond width. The saved positions are one small list in
+  settings, one number per decoration.
+* The decorations are drawn with no tap handling today. Moving them needs touch handling on the decoration layer, and
+  that must never block feeding or tapping a fish. The rule: a plain tap goes to the fish and food as now, and only a
+  long press on a decoration starts a move.
+* While a decoration is held it lifts slightly. Fish do not swim around it. A Reset positions button in the
+  decorations gallery sends them all back to their fixed slots.
+* A wide pond repeats decorations in stretches (Phase 7). Each drawing moves on its own, anywhere across the pond.
+
+Tests: CI tests for the clamping (a decoration cannot leave the pond or the floor), saved position restore, reset, and
+that a tap on empty water still feeds.
+Phone check: move three decorations, restart, check they stay, feed fish with decorations near the tap, then reset.
+Done when: moving never steals a feeding tap, and positions survive a restart.
+Risk: medium to high. Touch handling is shared with feeding, so this phase needs the most care in the pond.
+
+### Phase 7d: more decoration options (small to medium, planned December 18, to be refined)
+
+Goal: more to unlock and more control over the look. You have not yet picked which kind, so both are listed.
+* More decorations to unlock, drawn the same way as the seven: a driftwood log, a treasure chest, a small fountain of
+  bubbles, a lotus, a bridge, a stone lamp cluster and a small fish statue. Each unlocks at a level, with the curve
+  extended or the new ones fitted between the current levels.
+* More control: pick a colour tint per decoration from the theme's colours, a Hide or Show choice for each (already in
+  the gallery), and presets such as Calm (few), Garden and Lush that set density and which are shown at once.
+* Theme specific sets, so Glow has lanterns and mushrooms and a later space theme has its own, using the same
+  mechanism as the species sets.
+
+Tests: CI tests for unlock levels, the preset to setting mapping and that every decoration stays inside the pond.
+Phone check: unlock list shows the right ones at your level, each draws cleanly on phone and tablet.
+Done when: each new decoration has a drawing, a level and a gallery row.
+Risk: low to medium.
+
 ### Phase 8: visitors (medium)
 
 Goal: the pond has things happen without you doing anything.
@@ -537,6 +596,10 @@ Each has a default so a phase can start without waiting.
     rest stay ideas.
 18. Do space swimmers use text faces like Glow, or drawn shapes? Default: drawn shapes, since ships and planets do not
     read well as text.
+19. Phase 7b: does Full use the fold-away arrow or a pull-up handle? Default: the same arrow, to keep one way to fold.
+20. Phase 7b: one size for the Reading pond and the aquariums, or separate choices? Default: one.
+21. Phase 7c: can a repeated decoration on a wide pond be moved on its own? Settled: yes.
+22. Phase 7d: more decorations to unlock, more control over the look, or both? Default: both, new decorations first.
 
 ## 9. Risks and how they are covered
 
