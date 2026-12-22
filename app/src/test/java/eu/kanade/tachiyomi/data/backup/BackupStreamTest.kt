@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.data.backup.models.Backup
 import eu.kanade.tachiyomi.data.backup.models.BackupCategory
 import eu.kanade.tachiyomi.data.backup.models.BackupChapter
 import eu.kanade.tachiyomi.data.backup.models.BackupExtensionStore
+import eu.kanade.tachiyomi.data.backup.models.BackupFallbackSource
 import eu.kanade.tachiyomi.data.backup.models.BackupHistory
 import eu.kanade.tachiyomi.data.backup.models.BackupManga
 import eu.kanade.tachiyomi.data.backup.models.BackupPreference
@@ -190,6 +191,7 @@ class BackupStreamTest {
                 tracking = listOf(BackupTracking(syncId = 2, libraryId = 3L, title = "First", mediaId = 7L)),
                 history = listOf(BackupHistory(url = "/chapter/1", lastRead = 1_700_000_000_000L, readDuration = 60)),
                 excludedScanlators = listOf("Group"),
+                fallbackSource = BackupFallbackSource(sourceId = 2L, url = "/other/1", title = "First!"),
             ),
             BackupManga(source = 2L, url = "/manga/2", title = "Second", favorite = false),
             BackupManga(

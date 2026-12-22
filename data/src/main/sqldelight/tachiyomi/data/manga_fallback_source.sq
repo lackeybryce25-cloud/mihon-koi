@@ -12,6 +12,11 @@ SELECT source_id, url, title
 FROM manga_fallback_source
 WHERE manga_id = :mangaId;
 
+getByMangaIds:
+SELECT manga_id, source_id, url, title
+FROM manga_fallback_source
+WHERE manga_id IN :mangaIds;
+
 upsert:
 INSERT INTO manga_fallback_source(manga_id, source_id, url, title)
 VALUES (:mangaId, :sourceId, :url, :title)

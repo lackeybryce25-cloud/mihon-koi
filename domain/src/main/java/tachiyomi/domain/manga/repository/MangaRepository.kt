@@ -53,6 +53,8 @@ interface MangaRepository {
 
     suspend fun getFallbackSource(mangaId: Long): FallbackSource?
 
+    suspend fun getFallbackSourcesByMangaIds(mangaIds: List<Long>): Map<Long, FallbackSource>
+
     fun getFallbackSourceAsFlow(mangaId: Long): Flow<FallbackSource?>
 
     /** Links [mangaId] to [fallbackSource], or removes its link when it's null. */

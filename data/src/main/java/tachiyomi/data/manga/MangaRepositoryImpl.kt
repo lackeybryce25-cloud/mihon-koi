@@ -166,6 +166,13 @@ class MangaRepositoryImpl(
             .awaitAsOneOrNull()
     }
 
+    override suspend fun getFallbackSourcesByMangaIds(mangaIds: List<Long>): Map<Long, FallbackSource> {
+        return database.manga_fallback_sourceQueries
+            .getByMangaIds(mangaIds)
+            .awaitAsList()
+            .associate { it.manga_id to FallbackSource(it.source_id, it.url, it.title) }
+    }
+
     override fun getFallbackSourceAsFlow(mangaId: Long): Flow<FallbackSource?> {
         return database.manga_fallback_sourceQueries
             .getByMangaId(mangaId, ::FallbackSource)

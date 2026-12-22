@@ -1,6 +1,7 @@
 package tachiyomi.domain.backup.model
 
 import tachiyomi.domain.chapter.model.Chapter
+import tachiyomi.domain.manga.model.FallbackSource
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.track.model.Track
 import kotlin.time.Instant
@@ -12,6 +13,7 @@ data class RestoredManga(
     val history: List<RestoredHistory>,
     val tracks: List<Track>,
     val excludedScanlators: List<String>,
+    val fallbackSource: FallbackSource?,
 )
 
 data class RestoredHistory(

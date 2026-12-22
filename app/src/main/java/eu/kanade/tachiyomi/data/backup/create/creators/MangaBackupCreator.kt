@@ -7,6 +7,7 @@ import eu.kanade.tachiyomi.data.backup.models.BackupExtraInfo
 import eu.kanade.tachiyomi.data.backup.models.BackupHistory
 import eu.kanade.tachiyomi.data.backup.models.BackupManga
 import eu.kanade.tachiyomi.data.backup.models.toBackupChapter
+import eu.kanade.tachiyomi.data.backup.models.toBackupFallbackSource
 import eu.kanade.tachiyomi.data.backup.models.toBackupTracking
 import eu.kanade.tachiyomi.ui.reader.setting.ReadingMode
 import kotlinx.coroutines.flow.Flow
@@ -42,6 +43,7 @@ class MangaBackupCreator(
         val mangaIds = mangas.map { it.id }
 
         val excludedScanlatorsByMangaId = mangaRepository.getExcludedScanlatorsByMangaIds(mangaIds)
+        val fallbackSourcesByMangaId = mangaRepository.getFallbackSourcesByMangaIds(mangaIds)
         // History is backed up by chapter URL, so it needs the chapters too
         val chaptersByMangaId = if (options.chapters || options.history) {
             chapterRepository.getChaptersByMangaIds(mangaIds)
@@ -61,6 +63,7 @@ class MangaBackupCreator(
             val chapters = chaptersByMangaId[manga.id].orEmpty()
 
             mangaObject.excludedScanlators = excludedScanlatorsByMangaId[manga.id].orEmpty()
+            mangaObject.fallbackSource = fallbackSourcesByMangaId[manga.id]?.toBackupFallbackSource()
 
             if (options.chapters) {
                 mangaObject.chapters = chapters.map { it.toBackupChapter() }

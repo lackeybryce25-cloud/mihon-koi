@@ -17,6 +17,7 @@ import tachiyomi.domain.backup.repository.RestoreRepository
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.chapter.model.ContentAccess
 import tachiyomi.domain.chapter.repository.ChapterRepository
+import tachiyomi.domain.manga.model.FallbackSource
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.manga.model.MangaUpdate
 import tachiyomi.domain.manga.repository.MangaRepository
@@ -60,6 +61,7 @@ class RestoreRepositoryImpl(
         restoreTracking(manga, entry.tracks)
         restoreHistory(manga, entry.history)
         restoreExcludedScanlators(manga, entry.excludedScanlators)
+        restoreFallbackSource(manga, entry.fallbackSource)
         return manga
     }
 
@@ -331,5 +333,10 @@ class RestoreRepositoryImpl(
 
     private suspend fun restoreExcludedScanlators(manga: Manga, excludedScanlators: List<String>) {
         excludedScanlators.forEach { database.excluded_scanlatorQueries.insert(manga.id, it) }
+    }
+
+    private suspend fun restoreFallbackSource(manga: Manga, fallbackSource: FallbackSource?) {
+        if (fallbackSource == null || mangaRepository.getFallbackSource(manga.id) != null) return
+        mangaRepository.setFallbackSource(manga.id, fallbackSource)
     }
 }
