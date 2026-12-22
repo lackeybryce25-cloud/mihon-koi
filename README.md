@@ -102,7 +102,9 @@ Hidden until you turn on Settings, Nemo, Show anime features, because it is stil
 | What | Where |
 | --- | --- |
 | Tracker sync, AniList library sync, auto long strip | Settings, Nemo |
-| Living pond, easter eggs | Settings, Nemo, Library pond |
+| Living pond, easter eggs, decorations | Settings, Nemo, Library pond |
+| Discover shelves and hidden titles | Menu at the top of Discover |
+| Export finished titles | Menu at the top of Statistics |
 | Offline companion | Settings, Nemo |
 | Anime tab, streaming sites, new episode alerts | Settings, Nemo |
 | Themes and theme decorations | Settings, Appearance |

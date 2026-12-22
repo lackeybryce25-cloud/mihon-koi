@@ -245,6 +245,9 @@
     <string name="finished_title">You finished %1$s</string>
     <string name="finished_message">What score do you give it on AniList?</string>
     <string name="finished_diary">Diary line, if you like</string>
+    <string name="finished_export">Export finished titles</string>
+    <string name="finished_export_done">Finished titles exported</string>
+    <string name="finished_export_failed">Could not save the file</string>
     <string name="finished_skip">Not now</string>
     <string name="diary_tab_notes">Notes</string>
     <string name="diary_tab_diary">Diary</string>

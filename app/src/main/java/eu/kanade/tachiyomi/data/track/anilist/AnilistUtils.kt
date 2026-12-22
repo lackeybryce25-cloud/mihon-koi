@@ -196,6 +196,8 @@ internal fun AniListGetYearEntriesQuery.Entry.toYearEntry(isAnime: Boolean): Ani
         episodes = media?.episodes,
         duration = media?.duration,
         genres = media?.genres.orEmpty().filterNotNull(),
+        title = media?.title?.userPreferred.orEmpty(),
+        isCompleted = status == MediaListStatus.COMPLETED,
     )
 }
 

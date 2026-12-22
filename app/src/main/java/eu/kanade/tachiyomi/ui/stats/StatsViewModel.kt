@@ -1,9 +1,12 @@
 package eu.kanade.tachiyomi.ui.stats
 
+import android.content.Context
+import android.net.Uri
 import androidx.compose.ui.util.fastDistinctBy
 import androidx.compose.ui.util.fastFilter
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
@@ -16,13 +19,18 @@ import eu.kanade.presentation.more.stats.data.AnilistStats
 import eu.kanade.presentation.more.stats.data.ReadingActivity
 import eu.kanade.presentation.more.stats.data.StatsData
 import eu.kanade.presentation.more.stats.data.YearInReview
+import eu.kanade.presentation.more.stats.data.toFinishedTitlesCsv
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.track.TrackerManager
+import eu.kanade.tachiyomi.data.track.anilist.AnilistYearEntry
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
@@ -41,6 +49,7 @@ import tachiyomi.domain.manga.interactor.GetLibraryManga
 import tachiyomi.domain.manga.model.MangaStatus
 import tachiyomi.domain.track.interactor.GetTracksPerManga
 import tachiyomi.domain.track.model.Track
+import tachiyomi.i18n.MR
 import tachiyomi.source.local.isLocal
 import kotlin.time.Clock
 
@@ -48,6 +57,7 @@ import kotlin.time.Clock
 @ViewModelKey
 @ContributesIntoMap(AppScope::class, binding = binding<ViewModel>())
 class StatsViewModel(
+    private val context: Context,
     private val downloadManager: DownloadManager,
     private val getHistory: GetHistory,
     private val getLibraryManga: GetLibraryManga,
@@ -66,6 +76,13 @@ class StatsViewModel(
     /** Null until AniList has answered, or when the user is not logged in to it. */
     val anilistStats: StateFlow<AnilistStats?>
         field = MutableStateFlow<AnilistStats?>(null)
+
+    /** Every title on the user's AniList lists, for the export. Empty until AniList has answered. */
+    val anilistEntries: StateFlow<List<AnilistYearEntry>>
+        field = MutableStateFlow<List<AnilistYearEntry>>(emptyList())
+
+    private val eventChannel = Channel<StringResource>(Channel.BUFFERED)
+    val events: Flow<StringResource> = eventChannel.receiveAsFlow()
 
     private val loggedInTrackers by lazy { trackerManager.loggedInTrackers() }
 
@@ -136,6 +153,7 @@ class StatsViewModel(
                 val zone = TimeZone.currentSystemDefault()
                 val year = Clock.System.now().toLocalDateTime(zone).year
                 val entries = anilist.getYearEntries()
+                anilistEntries.value = entries
                 val review = YearInReview.from(
                     entries = entries,
                     history = getHistory.subscribe("").first(),
@@ -149,6 +167,22 @@ class StatsViewModel(
                 throw e
             } catch (e: Exception) {
                 logcat(LogPriority.ERROR, e) { "Could not load the AniList numbers" }
+            }
+        }
+    }
+
+    /** Writes the finished titles to [uri] as a table. */
+    fun exportFinishedTitles(uri: Uri) {
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val output = context.contentResolver.openOutputStream(uri, "wt") ?: error("Could not open $uri")
+                output.use { it.write(anilistEntries.value.toFinishedTitlesCsv().toByteArray()) }
+                eventChannel.send(MR.strings.finished_export_done)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logcat(LogPriority.ERROR, e) { "Could not export the finished titles" }
+                eventChannel.send(MR.strings.finished_export_failed)
             }
         }
     }

@@ -17,8 +17,12 @@ visitor reaction and Check my sources. The fork is 5 commits behind upstream.
 Built outside the numbered steps: a backup source for a title, which chapters are read from when its own source fails.
 It covers chapters already in the list. Also adding a manga to the library from Discover, to Planning or Reading.
 
-Being thought over: syncing the phone and the tablet. Suggested and not decided: an optimized build, a source health
-screen, picks from Planning for what to read next, a recap for titles left for months, and faster episode alerts.
+Built from the review of what the app has too much and too little of: shorter Nemo settings, adding to Reading from
+Discover in one tap, a score prompt when a title is finished and an export of finished titles.
+
+Being thought over: syncing the phone and the tablet. Suggested and not decided: a notice when a whole source is down,
+a recap for titles left for months, a random pick from Planning that knows your taste, faster episode alerts and an
+optimized build.
 
 ## 2. The route
 
@@ -45,6 +49,11 @@ One release per step. Each release goes through CI (build, format check, unit te
 
 Phase 9 (taste profile, more themes, real art files and the idea bank) stays parked. Anything from it moves into the
 route only when you pick it.
+
+### Keeping it small
+
+A new feature fits in a screen that is already there, works without a new setting, and helps with reading or picking
+something. Pond extras are built when asked for.
 
 ### When to switch models
 

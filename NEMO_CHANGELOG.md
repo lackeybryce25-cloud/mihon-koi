@@ -5,6 +5,7 @@ Changes made in this fork on top of Mihon. Upstream changes are in [CHANGELOG.md
 ## [Unreleased]
 
 ### Added
+- Export finished titles in the menu of Statistics saves every anime and manga you finished on AniList as a table for Google Sheets or Excel, with scores, dates and genres
 - When you finish a manga, or count the last episode of a show, a box asks for your AniList score and an optional diary line. Not now skips it
 - Add to Reading on a manga's page in Discover adds it to your library in one tap from your default source, the one set for the AniList library sync. If that source doesn't have it, or none is set, your sources are checked so you can pick one
 - New fish nods for Goodbye, Eri, which holds up a phone that is filming and has an explosion go off behind it, and for Look Back, which has a pencil and four panel strips and turns to look behind it
