@@ -282,6 +282,28 @@ class Anilist(
 
     suspend fun getDiscoverDetail(mediaId: Long): AnilistDiscoverDetail = api.getDiscoverDetail(mediaId)
 
+    /**
+     * Adds a manga with [status]. One that is on the list already keeps its progress and status, except that a planned
+     * one can be started.
+     */
+    suspend fun addOrKeep(track: Track, status: Long): Track {
+        if (!api.isOnList(track.remote_id)) {
+            track.status = status
+            return add(track)
+        }
+
+        val listed = api.findLibManga(track, getUsername().toInt())
+            ?: throw Exception("Could not read the AniList entry")
+        track.copyPersonalFrom(listed)
+        track.library_id = listed.library_id
+        track.title = listed.title
+        track.total_chapters = listed.total_chapters
+        if (track.status != PLAN_TO_READ || status != READING) return track
+
+        track.status = READING
+        return api.updateLibManga(track)
+    }
+
     /** Adds a title as Planning. False when it is on the list already, which is left as it is. */
     suspend fun addToPlanning(mediaId: Long): Boolean {
         if (api.isOnList(mediaId)) return false

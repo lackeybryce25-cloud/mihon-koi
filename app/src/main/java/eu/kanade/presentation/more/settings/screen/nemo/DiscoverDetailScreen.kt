@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -21,6 +22,11 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -28,6 +34,7 @@ import eu.kanade.domain.nemo.CheckedSource
 import eu.kanade.domain.nemo.SourceCheck
 import eu.kanade.domain.nemo.SourceChecks
 import eu.kanade.domain.nemo.discoverMarkerFor
+import eu.kanade.domain.track.model.AnilistListStatus
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.manga.components.MangaCover
 import eu.kanade.tachiyomi.data.track.anilist.AnilistDiscoverDetail
@@ -51,6 +58,8 @@ fun DiscoverDetailScreen(
     sourceChecks: SourceChecks?,
     onCheckSources: () -> Unit,
     onOpenMatch: (CheckedSource) -> Unit,
+    adding: Boolean,
+    onAddMatch: (CheckedSource, AnilistListStatus) -> Unit,
 ) {
     BackHandler(onBack = onBack)
 
@@ -80,6 +89,8 @@ fun DiscoverDetailScreen(
                     sourceChecks = sourceChecks,
                     onCheckSources = onCheckSources,
                     onOpenMatch = onOpenMatch,
+                    adding = adding,
+                    onAddMatch = onAddMatch,
                 )
             }
         }
@@ -97,6 +108,8 @@ private fun DetailContent(
     sourceChecks: SourceChecks?,
     onCheckSources: () -> Unit,
     onOpenMatch: (CheckedSource) -> Unit,
+    adding: Boolean,
+    onAddMatch: (CheckedSource, AnilistListStatus) -> Unit,
 ) {
     val item = detail.item
     val marker = discoverMarkerFor(item.mediaId, libraryIds, item.onList, item.planning)
@@ -111,6 +124,18 @@ private fun DetailContent(
         detail.year?.toString(),
         item.averageScore?.let { stringResource(MR.strings.discover_score, it) },
     )
+
+    var choosing by remember(item.mediaId) { mutableStateOf<CheckedSource?>(null) }
+    choosing?.let { source ->
+        AddMatchDialog(
+            source = source,
+            onAdd = { status ->
+                choosing = null
+                onAddMatch(source, status)
+            },
+            onDismiss = { choosing = null },
+        )
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxWidth(),
@@ -154,7 +179,13 @@ private fun DetailContent(
         }
         if (!detail.isAnime) {
             item {
-                SourceCheckSection(checks = sourceChecks, onCheck = onCheckSources, onOpen = onOpenMatch)
+                SourceCheckSection(
+                    checks = sourceChecks,
+                    canAdd = item.mediaId !in libraryIds && !adding,
+                    onCheck = onCheckSources,
+                    onOpen = onOpenMatch,
+                    onAdd = { choosing = it },
+                )
             }
         }
         item {
@@ -211,7 +242,13 @@ private fun DetailContent(
 
 /** A button that looks for the manga on the user's sources, then the ones that have it as they answer. */
 @Composable
-private fun SourceCheckSection(checks: SourceChecks?, onCheck: () -> Unit, onOpen: (CheckedSource) -> Unit) {
+private fun SourceCheckSection(
+    checks: SourceChecks?,
+    canAdd: Boolean,
+    onCheck: () -> Unit,
+    onOpen: (CheckedSource) -> Unit,
+    onAdd: (CheckedSource) -> Unit,
+) {
     if (checks == null) {
         OutlinedButton(onClick = onCheck, modifier = Modifier.padding(horizontal = 16.dp)) {
             Text(text = stringResource(MR.strings.discover_sources_check))
@@ -237,22 +274,25 @@ private fun SourceCheckSection(checks: SourceChecks?, onCheck: () -> Unit, onOpe
         )
         found.forEach { source ->
             val match = source.check as? SourceCheck.Found ?: return@forEach
-            Column(
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable { onOpen(source) }
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(text = source.name, style = MaterialTheme.typography.bodyLarge)
-                Text(
-                    text = if (match.certain) {
-                        match.manga.title
-                    } else {
-                        stringResource(MR.strings.discover_sources_possible, match.manga.title)
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(text = source.name, style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        text = match.label(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                TextButton(onClick = { onAdd(source) }, enabled = canAdd) {
+                    Text(text = stringResource(MR.strings.action_add))
+                }
             }
         }
         checks.unanswered.forEach { source ->
@@ -274,6 +314,32 @@ private fun SourceCheckSection(checks: SourceChecks?, onCheck: () -> Unit, onOpe
             }
         }
     }
+}
+
+@Composable
+private fun SourceCheck.Found.label(): String {
+    return if (certain) manga.title else stringResource(MR.strings.discover_sources_possible, manga.title)
+}
+
+/** Asks whether the manga found on [source] goes to Planning or to Reading. */
+@Composable
+private fun AddMatchDialog(source: CheckedSource, onAdd: (AnilistListStatus) -> Unit, onDismiss: () -> Unit) {
+    val match = source.check as? SourceCheck.Found ?: return
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(text = stringResource(MR.strings.discover_add_library_title)) },
+        text = { Text(text = stringResource(MR.strings.discover_add_library_message, match.label(), source.name)) },
+        confirmButton = {
+            TextButton(onClick = { onAdd(AnilistListStatus.READING) }) {
+                Text(text = stringResource(MR.strings.reading))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { onAdd(AnilistListStatus.PLANNING) }) {
+                Text(text = stringResource(MR.strings.discover_add_library_planning))
+            }
+        },
+    )
 }
 
 /** AniList names like TV_SHORT or FINISHED, in words. */

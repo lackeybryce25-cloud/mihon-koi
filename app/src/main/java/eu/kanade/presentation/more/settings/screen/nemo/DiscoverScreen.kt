@@ -61,6 +61,8 @@ import eu.kanade.domain.nemo.rankBecauseYou
 import eu.kanade.domain.nemo.shelvesFor
 import eu.kanade.domain.nemo.withHiddenDiscover
 import eu.kanade.domain.source.service.SourcePreferences
+import eu.kanade.domain.track.interactor.AddFoundManga
+import eu.kanade.domain.track.model.AnilistListStatus
 import eu.kanade.presentation.components.AppBarTitle
 import eu.kanade.presentation.components.SearchToolbar
 import eu.kanade.presentation.manga.components.MangaCover
@@ -71,6 +73,7 @@ import eu.kanade.tachiyomi.source.getNameForMangaInfo
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -88,6 +91,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import logcat.LogPriority
 import mihon.app.di.appGraph
+import mihon.core.metro.AppCoroutineScope
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaRoute
 import mihon.domain.manga.model.toDomainManga
@@ -128,6 +132,7 @@ fun DiscoverScreen() {
     val season by viewModel.season.collectAsState()
     val detail by viewModel.detail.collectAsState()
     val sourceChecks by viewModel.sourceChecks.collectAsState()
+    val adding by viewModel.adding.collectAsState()
     val libraryIds by viewModel.libraryIds.collectAsState()
     val shelf by viewModel.shelf.collectAsState()
     val filters by viewModel.filters.collectAsState()
@@ -173,6 +178,8 @@ fun DiscoverScreen() {
             sourceChecks = sourceChecks,
             onCheckSources = viewModel::checkSources,
             onOpenMatch = viewModel::openMatch,
+            adding = adding,
+            onAddMatch = viewModel::addMatch,
         )
         return
     }
@@ -532,6 +539,8 @@ class DiscoverViewModel(
     private val sourceManager: SourceManager,
     private val sourcePreferences: SourcePreferences,
     private val networkToLocalManga: NetworkToLocalManga,
+    private val addFoundManga: AddFoundManga,
+    @AppCoroutineScope private val appScope: CoroutineScope,
 ) : ViewModel() {
 
     private val anilist get() = trackerManager.aniList
@@ -560,6 +569,10 @@ class DiscoverViewModel(
     /** Which sources have the open manga, once the user asked. Null before that. */
     val sourceChecks: StateFlow<SourceChecks?>
         field = MutableStateFlow<SourceChecks?>(null)
+
+    /** Whether a manga found on a source is being added to the library. */
+    val adding: StateFlow<Boolean>
+        field = MutableStateFlow(false)
 
     /** The AniList ids of the library titles, to mark what you already have. */
     val libraryIds: StateFlow<Set<Long>>
@@ -737,6 +750,37 @@ class DiscoverViewModel(
         return sourceManager.getOnlineSources()
             .filter { it.legacyLang in languages && "${it.id}" !in disabled }
             .sortedWith(compareBy({ "${it.id}" !in pinned }, { it.name.lowercase() }))
+    }
+
+    /** Adds the open manga to the library from [source], as [status] on AniList and in the library. */
+    fun addMatch(source: CheckedSource, status: AnilistListStatus) {
+        val match = source.check as? SourceCheck.Found ?: return
+        val mediaId = (detail.value as? DetailState.Ready)?.detail?.item?.mediaId ?: return
+        if (!adding.compareAndSet(expect = false, update = true)) return
+
+        // Finishes even if Discover is left, or a title could be on AniList and not in the library
+        appScope.launch(Dispatchers.IO) {
+            try {
+                val now = addFoundManga.await(match.manga, source.sourceId, mediaId, status)
+                koiLog { "Discover: added ${match.manga.title} from ${source.name}, now $now" }
+                markOnList(mediaId, planning = now == AnilistListStatus.PLANNING)
+                loadLibraryIds()
+                eventChannel.send(
+                    when {
+                        now != status -> MR.strings.discover_added_library_kept
+                        now == AnilistListStatus.READING -> MR.strings.discover_added_library_reading
+                        else -> MR.strings.discover_added_library_planning
+                    },
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                logcat(LogPriority.ERROR, e) { "Could not add ${match.manga.title} from ${source.name}" }
+                eventChannel.send(MR.strings.discover_add_library_failed)
+            } finally {
+                adding.value = false
+            }
+        }
     }
 
     /** Opens the manga found on [source], which is not added to the library. */

@@ -77,11 +77,13 @@ Changes made in this fork on top of Mihon. Upstream changes are in [CHANGELOG.md
 - Discover shelves: each tab now has chips for more lists. Anime has Popular this season, Airing now, Top rated, Hidden gems and Upcoming, and manga has Trending, Top rated and Hidden gems. Settings, Nemo, Discover, Shelves lets you reorder them and switch them off
 - Pond visitors in the Reading pond and the Anime pond: a turtle crosses on weekends, jellyfish drift through at night (10 pm to 5 am) and a golden koi swims by on one day each month. Only one visitor comes at a time, and they can be switched off in Settings, Nemo
 - Discover filters: a Filters button opens a sheet to narrow the lists by genre, format, status, minimum score and the year a title started, and to sort by popularity, score or newest. Results load more as you scroll, the last filters are remembered for each tab, and Clear brings back the usual shelves
-- Backup source for a title (title menu, Backup source): pick the same title on another source, and when the title's own source is down or its extension is missing, chapters already in your list are read from the backup source instead, without migrating. Your progress, history and tracking stay on the title. A note says when it happens. Backups of the app don't keep the backup source yet
+- Backup source for a title (title menu, Backup source): pick the same title on another source, and when the title's own source is down or its extension is missing, chapters already in your list are read from the backup source instead, without migrating. Your progress, history and tracking stay on the title. A note says when it happens.
 - Because you read and Because you watched shelves in Discover, with picks like your highest scored titles on AniList and the ones you read or watched lately. Each pick says which title it is like, and titles you already have or have on a list are left out. Turn them off or move them in Settings, Nemo, Discover, Shelves. New picks swaps in other titles to go by
 - Move pond decorations: hold one in a pond to pick it up, then drag it where you want it. On a wide pond each one moves on its own. Settings, Nemo, Choose decorations has a button that puts them all back
 - Tap a pond visitor and it answers with a heart. It costs no food
 - Check my sources on a manga's page in Discover: see which of your turned on sources have it, and tap one to open it there. A title that is only close is marked as a possible match
+- Add a manga to your library straight from Discover: after Check my sources, press Add beside a source and pick Planning or Reading. It is added from that source, linked to AniList and put in the right category in one go
+- Eggs in the pond: a manga you add to Reading from Discover waits on the pond floor as an egg in its cover's colors, and hatches into its fish when you read the first chapter
 
 ### Changed
 - App renamed to Mihon Koi with a new clownfish logo. Your downloads, backups and saved pages stay in the same folder.
@@ -92,6 +94,11 @@ Changes made in this fork on top of Mihon. Upstream changes are in [CHANGELOG.md
 - Fish in the living pond each swim at their own pace and along their own path, instead of all moving the same way.
 
 ### Fixed
+- Fix Add to Planning in Discover resetting your progress and status on AniList when the title was already on your list
+- Restoring a backup no longer mixes up which AniList status each title last had, and it turns episode alerts and the Offline companion back on for real
+- Backup sources are now kept in backups
+- No more alert for an episode that was postponed
+- Discover notices titles you added to your library since the app was opened
 - Fix the Anime and Discover lists jumping back to the top after you open a show and come back
 - Fix the Anime tab jumping back to Watching after you open a show from another status
 - Fix the glow behind Glow's pond faces staying in place instead of swimming with them
