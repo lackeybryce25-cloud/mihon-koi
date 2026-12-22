@@ -11,12 +11,15 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.PathParser
+import eu.kanade.domain.nemo.PondEyeStyle
 import eu.kanade.domain.nemo.PondPatterns
 import eu.kanade.domain.nemo.PondSpec
 import eu.kanade.domain.nemo.PondStage
@@ -24,6 +27,7 @@ import eu.kanade.domain.nemo.PondTraits
 import eu.kanade.domain.nemo.pondFraction
 import logcat.LogPriority
 import tachiyomi.core.common.util.system.logcat
+import kotlin.math.ceil
 
 /**
  * A fish ready to draw at its life [stage]: its species, where its parts go and its parsed shapes, worked out once per
@@ -51,9 +55,10 @@ internal class PondFishLayout(spec: PondSpec, val stage: PondStage) {
     val tail = parsePath(geometry.tail)
     val backFins = art.fins.filterNot { it.front }.map { it to parsePath(it.path) }
     val frontFins = art.fins.filter { it.front }.map { it to parsePath(it.path) }
+    val details = art.details.map { it to parsePath(it.path) }
 }
 
-private fun parsePath(path: String): Path = PathParser().parsePathString(path).toPath()
+internal fun parsePath(path: String): Path = PathParser().parsePathString(path).toPath()
 
 /** Two whiskers curling down from [mouth]. */
 internal fun whiskersAt(mouth: PondAnchor): List<String> {
@@ -79,6 +84,7 @@ internal fun PondFishBody(
     caughtUp: Boolean,
     modifier: Modifier = Modifier,
     ghost: Boolean = false,
+    eyeStyle: PondEyeStyle? = null,
 ) {
     val art = layout.art
     val geometry = layout.geometry
@@ -126,10 +132,18 @@ internal fun PondFishBody(
                             }
                             layout.pattern.forEach { shape ->
                                 val color = if (shape.light) bellyColor else stripeColor
-                                if (shape.oval) {
-                                    drawOval(color, topLeft = shape.topLeft, size = shape.size)
-                                } else {
-                                    drawRect(color, topLeft = shape.topLeft, size = shape.size)
+                                when (shape.kind) {
+                                    PondPatternKind.OVAL -> drawOval(color, shape.topLeft, shape.size)
+                                    PondPatternKind.RECT -> drawRect(color, shape.topLeft, shape.size)
+                                    PondPatternKind.SCALE -> drawArc(
+                                        color = color,
+                                        startAngle = 90f,
+                                        sweepAngle = 180f,
+                                        useCenter = false,
+                                        topLeft = shape.topLeft,
+                                        size = shape.size,
+                                        style = ScaleStroke,
+                                    )
                                 }
                             }
                         }
@@ -138,11 +152,20 @@ internal fun PondFishBody(
                                 drawPath(path, frontFinColor)
                             }
                         }
-                        drawCircle(
-                            color = eyeColor,
-                            radius = art.eyeRadius * traits.eyeSize,
-                            center = Offset(art.eye.x, art.eye.y),
-                        )
+                        layout.details.forEach { (detail, path) ->
+                            val color = when (detail.tone) {
+                                PondDetailTone.INK -> eyeColor
+                                PondDetailTone.TOOTH -> Color.White
+                                PondDetailTone.BLUSH -> Blush
+                            }
+                            val style = detail.line?.let { Stroke(width = it, cap = StrokeCap.Round) } ?: Fill
+                            drawPath(path, color, style = style)
+                        }
+                        eye(eyeStyle, Offset(art.eye.x, art.eye.y), art.eyeRadius * traits.eyeSize, eyeColor)
+                        art.light?.let { light ->
+                            drawCircle(LureGlow, radius = LIGHT_REACH, center = Offset(light.x, light.y))
+                            drawCircle(Lure, radius = LIGHT_REACH / 2f, center = Offset(light.x, light.y))
+                        }
                         layout.whiskers.forEach { whisker ->
                             drawPath(whisker, eyeColor, style = WhiskerStroke)
                         }
@@ -150,6 +173,38 @@ internal fun PondFishBody(
                 }
             }
         }
+    }
+}
+
+/** An eye of [radius] at [center], with the look a title gives it. */
+private fun DrawScope.eye(style: PondEyeStyle?, center: Offset, radius: Float, ink: Color) {
+    when (style) {
+        PondEyeStyle.SHADED -> {
+            val lid = radius * 2f
+            drawArc(
+                color = EyeShadow,
+                startAngle = 165f,
+                sweepAngle = 210f,
+                useCenter = true,
+                topLeft = Offset(center.x - lid, center.y - lid),
+                size = Size(lid * 2f, lid * 2f),
+            )
+            drawCircle(ink, radius = radius, center = center)
+        }
+        PondEyeStyle.EMBER -> {
+            drawCircle(EmberGlow, radius = radius * 2.1f, center = center)
+            drawCircle(Ember, radius = radius * 1.3f, center = center)
+            drawCircle(EmberCore, radius = radius * 0.6f, center = center)
+        }
+        PondEyeStyle.SLIT -> {
+            drawCircle(SlitRed, radius = radius * 1.4f, center = center)
+            drawOval(
+                color = ink,
+                topLeft = Offset(center.x - radius * 0.35f, center.y - radius * 1.15f),
+                size = Size(radius * 0.7f, radius * 2.3f),
+            )
+        }
+        null -> drawCircle(ink, radius = radius, center = center)
     }
 }
 
@@ -177,6 +232,10 @@ internal class PondFishGeometry(
     init {
         var covered = stretch(pathBounds(art.body))
         extras.forEach { extra -> covered = covered.union(stretch(pathBounds(extra))) }
+        art.details.forEach { detail -> covered = covered.union(stretch(pathBounds(detail.path))) }
+        art.light?.let { light ->
+            covered = covered.union(stretch(Rect(Offset(light.x, light.y), LIGHT_REACH)))
+        }
         art.fins.forEach { fin ->
             val grown = pathBounds(fin.path).scaledAround(fin.pivot.x, fin.pivot.y, traits.finSize, traits.finSize)
             covered = covered.union(stretch(grown))
@@ -242,8 +301,15 @@ internal fun pathBounds(path: String): Rect {
 
 private val PathNumber = Regex("""-?\d+(?:\.\d+)?""")
 
-/** A patch, speckle or band of a pattern, in the units of the species' drawing. [light] ones use a paler body color. */
-internal data class PondPatternShape(val oval: Boolean, val topLeft: Offset, val size: Size, val light: Boolean = false)
+internal enum class PondPatternKind { OVAL, RECT, SCALE }
+
+/** A patch, scale or band of a pattern, in the units of the species' drawing. [light] ones use a paler body color. */
+internal data class PondPatternShape(
+    val kind: PondPatternKind,
+    val topLeft: Offset,
+    val size: Size,
+    val light: Boolean = false,
+)
 
 /** The shapes of [pattern] on [art], placed by [seed] so the same fish always gets the same patches. */
 internal fun patternShapes(pattern: String, seed: Long, art: PondSpeciesArt): List<PondPatternShape> {
@@ -254,12 +320,12 @@ internal fun patternShapes(pattern: String, seed: Long, art: PondSpeciesArt): Li
     val height = bounds.height
     fun fraction(shape: Int, part: Int) = pondFraction(seed, (shape * PART_SALT + part).toLong())
     fun oval(centerX: Float, centerY: Float, radiusX: Float, radiusY: Float) = PondPatternShape(
-        oval = true,
+        kind = PondPatternKind.OVAL,
         topLeft = Offset(centerX - radiusX, centerY - radiusY),
         size = Size(radiusX * 2f, radiusY * 2f),
     )
     fun rect(x: Float, y: Float, rectWidth: Float, rectHeight: Float, light: Boolean = false) = PondPatternShape(
-        oval = false,
+        kind = PondPatternKind.RECT,
         topLeft = Offset(x, y),
         size = Size(rectWidth, rectHeight),
         light = light,
@@ -292,6 +358,22 @@ internal fun patternShapes(pattern: String, seed: Long, art: PondSpeciesArt): Li
         PondPatterns.BANDS -> listOf(0.36f, 0.62f).map { at -> rect(left + width * at, top, width * 0.08f, height) }
         PondPatterns.SADDLE -> listOf(rect(left, top, width, height * 0.36f))
         PondPatterns.BELLY -> listOf(rect(left, top + height * 0.62f, width, height * 0.38f, light = true))
+        PondPatterns.SCALES -> {
+            // The head stays bare, and every other row is moved half a scale so they overlap like roof tiles
+            val start = left + width * 0.28f
+            val rows = ceil(height / SCALE_ROW).toInt()
+            val columns = ceil((bounds.right - start) / SCALE_COLUMN).toInt()
+            List(rows * columns) { index ->
+                val row = index / columns
+                val shift = if (row % 2 == 0) 0f else SCALE_COLUMN / 2f
+                PondPatternShape(
+                    kind = PondPatternKind.SCALE,
+                    topLeft = Offset(start + (index % columns) * SCALE_COLUMN + shift, top + row * SCALE_ROW),
+                    size = Size(SCALE_SIZE, SCALE_SIZE),
+                )
+            }
+        }
+        PondPatterns.RACING_STRIPE -> listOf(rect(left, top + height * 0.36f, width, height * 0.13f))
         else -> emptyList()
     }
 }
@@ -301,6 +383,15 @@ private val StretchCenter = Offset(POND_FISH_WIDTH / 2f, POND_FISH_HEIGHT / 2f)
 
 private val Gold = Color(0xFFF4C430)
 private val Silver = Color(0xFFC9CED6)
+private val Blush = Color(0xFFF78C9E)
+private val Lure = Color(0xFFFFF28C)
+private val LureGlow = Color(0x59FFF28C)
+private val EyeShadow = Color(0xFF3E7FD6)
+private val Ember = Color(0xFFFF7A1A)
+private val EmberGlow = Color(0x66FF7A1A)
+private val EmberCore = Color(0xFFFFE9A8)
+private val SlitRed = Color(0xFFE2312B)
+private val ScaleStroke = Stroke(width = 1.1f)
 private val WhiskerStroke = Stroke(width = 1.2f, cap = StrokeCap.Round)
 private val GhostLine = Color(0xFFE6DBFF)
 private val GhostStroke = Stroke(width = 2.4f)
@@ -308,6 +399,10 @@ private val GhostStroke = Stroke(width = 2.4f)
 private const val FIT_MARGIN = 2f
 private const val FRONT_FIN_SHADE = 0.12f
 private const val BELLY_LIGHT = 0.55f
+private const val LIGHT_REACH = 7f
+private const val SCALE_ROW = 5f
+private const val SCALE_COLUMN = 7f
+private const val SCALE_SIZE = 7.2f
 private const val PART_SALT = 31
 private const val PATCHES = 3
 private const val SPECKLES = 9

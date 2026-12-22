@@ -38,9 +38,23 @@ class PondSpecTest {
     @Test
     fun `picks the same species as before for known titles`() {
         // Pinned, so a change that would turn existing fish into other species fails here
-        pondSpecFor(1L).species shouldBe PondSpecies.GOLDFISH
-        pondSpecFor(2L).species shouldBe PondSpecies.BETTA
+        pondSpecFor(1L).species shouldBe PondSpecies.SWORDFISH
+        pondSpecFor(2L).species shouldBe PondSpecies.SHARK
         pondSpecFor(42L).species shouldBe PondSpecies.KOI
+    }
+
+    @Test
+    fun `fish of the first six species keep the patterns they had`() {
+        // Pinned, because the pick goes by place in the list
+        PondSpecies.patternsOf(PondSpecies.KOI) shouldBe listOf(
+            PondPatterns.PATCHES,
+            PondPatterns.SPECKLES,
+            PondPatterns.HEAD_DOT,
+            PondPatterns.SPLIT,
+            PondPatterns.BANDS,
+            PondPatterns.SADDLE,
+            PondPatterns.BELLY,
+        )
     }
 
     @Test
@@ -54,7 +68,7 @@ class PondSpecTest {
     fun `gives every species a fair share of a library`() {
         val counts = (1L..600L).groupingBy { pondSpecFor(it).species }.eachCount()
 
-        PondSpecies.all.forEach { species -> (counts.getValue(species) > 60) shouldBe true }
+        PondSpecies.all.forEach { species -> (counts.getValue(species) > 30) shouldBe true }
     }
 
     @Test

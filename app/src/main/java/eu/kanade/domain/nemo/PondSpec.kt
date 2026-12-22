@@ -8,8 +8,27 @@ object PondSpecies {
     const val ANGELFISH = "body.angelfish"
     const val CLOWNFISH = "body.clownfish"
     const val BETTA = "body.betta"
+    const val SHARK = "body.shark"
+    const val ANGLERFISH = "body.anglerfish"
+    const val LIONFISH = "body.lionfish"
+    const val SWORDFISH = "body.swordfish"
+    const val AROWANA = "body.arowana"
+    const val AXOLOTL = "body.axolotl"
 
-    val all = listOf(KOI, GOLDFISH, PUFFERFISH, ANGELFISH, CLOWNFISH, BETTA)
+    val all = listOf(
+        KOI,
+        GOLDFISH,
+        PUFFERFISH,
+        ANGELFISH,
+        CLOWNFISH,
+        BETTA,
+        SHARK,
+        ANGLERFISH,
+        LIONFISH,
+        SWORDFISH,
+        AROWANA,
+        AXOLOTL,
+    )
 
     /** The tails that suit a species, so a betta never gets a stubby tail. */
     fun tailsOf(species: String): List<String> = when (species) {
@@ -19,6 +38,12 @@ object PondSpecies {
         ANGELFISH -> listOf(PondTails.FORK, PondTails.VEIL)
         CLOWNFISH -> listOf(PondTails.ROUND, PondTails.FAN)
         BETTA -> listOf(PondTails.VEIL, PondTails.FAN)
+        SHARK -> listOf(PondTails.CRESCENT)
+        ANGLERFISH -> listOf(PondTails.ROUND, PondTails.FAN)
+        LIONFISH -> listOf(PondTails.FAN, PondTails.ROUND)
+        SWORDFISH -> listOf(PondTails.CRESCENT, PondTails.FORK)
+        AROWANA -> listOf(PondTails.FAN, PondTails.ROUND)
+        AXOLOTL -> listOf(PondTails.PADDLE)
         else -> listOf(PondTails.FORK)
     }
 
@@ -30,7 +55,22 @@ object PondSpecies {
             PondPatterns.SADDLE,
             PondPatterns.BELLY,
         )
-        else -> PondPatterns.all - PondPatterns.NONE
+        SHARK -> listOf(PondPatterns.BELLY, PondPatterns.SPECKLES, PondPatterns.SADDLE, PondPatterns.BANDS)
+        ANGLERFISH -> listOf(PondPatterns.SPECKLES, PondPatterns.PATCHES, PondPatterns.BELLY)
+        LIONFISH -> listOf(PondPatterns.SPECKLES, PondPatterns.SADDLE, PondPatterns.BELLY)
+        SWORDFISH -> listOf(PondPatterns.BELLY, PondPatterns.SADDLE, PondPatterns.RACING_STRIPE)
+        AROWANA -> listOf(PondPatterns.SCALES, PondPatterns.RACING_STRIPE, PondPatterns.SPLIT)
+        AXOLOTL -> listOf(PondPatterns.SPECKLES, PondPatterns.PATCHES, PondPatterns.BELLY)
+        // The pick goes by place in the list, so adding a pattern here would change the fish people already have
+        else -> listOf(
+            PondPatterns.PATCHES,
+            PondPatterns.SPECKLES,
+            PondPatterns.HEAD_DOT,
+            PondPatterns.SPLIT,
+            PondPatterns.BANDS,
+            PondPatterns.SADDLE,
+            PondPatterns.BELLY,
+        )
     }
 }
 
@@ -40,8 +80,10 @@ object PondTails {
     const val FAN = "tail.fan"
     const val ROUND = "tail.round"
     const val VEIL = "tail.veil"
+    const val CRESCENT = "tail.crescent"
+    const val PADDLE = "tail.paddle"
 
-    val all = listOf(FORK, FAN, ROUND, VEIL)
+    val all = listOf(FORK, FAN, ROUND, VEIL, CRESCENT, PADDLE)
 }
 
 /** The part ids of the patterns drawn over a body in the cover's second color. */
@@ -54,8 +96,10 @@ object PondPatterns {
     const val BANDS = "pattern.bands"
     const val SADDLE = "pattern.saddle"
     const val BELLY = "pattern.belly"
+    const val SCALES = "pattern.scales"
+    const val RACING_STRIPE = "pattern.racing_stripe"
 
-    val all = listOf(NONE, PATCHES, SPECKLES, HEAD_DOT, SPLIT, BANDS, SADDLE, BELLY)
+    val all = listOf(NONE, PATCHES, SPECKLES, HEAD_DOT, SPLIT, BANDS, SADDLE, BELLY, SCALES, RACING_STRIPE)
 }
 
 /** How a fish differs from the others of its species, each a factor on the species' own drawing. */

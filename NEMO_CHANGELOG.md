@@ -5,6 +5,7 @@ Changes made in this fork on top of Mihon. Upstream changes are in [CHANGELOG.md
 ## [Unreleased]
 
 ### Added
+- Six new kinds of fish in the pond: shark, anglerfish with a glowing lure, lionfish, swordfish, arowana with scales, and axolotl. About half of your titles change to one of them, and the rest keep the fish they had
 - Nemo section in settings, marked with a fish, that holds the extra features of this fork.
 - Two-way tracker sync: chapters are marked as read when a tracker reports more progress than the app has (Settings, Nemo, Two-way tracker sync).
 - Manual AniList library sync (Settings, Nemo): preview and apply changes that mirror your AniList list statuses as library categories, set a default source for new titles, search your sources yourself for titles with no match, and send categories you moved back to AniList. Categories are kept in the order Reading, Planning, Paused, Completed, Dropped.
