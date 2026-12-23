@@ -64,7 +64,6 @@ import kotlinx.coroutines.launch
 import mihon.app.di.appGraph
 import mihon.core.navigation.LocalNavigator
 import mihon.icons.materialsymbols.MaterialSymbols
-import mihon.icons.materialsymbols.Rounded
 import mihon.icons.materialsymbols.rounded.Add
 import mihon.icons.materialsymbols.rounded.Delete
 import tachiyomi.i18n.MR
