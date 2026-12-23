@@ -72,8 +72,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import dev.icerock.moko.resources.StringResource
+import eu.kanade.domain.nemo.CustomEggs
 import eu.kanade.domain.nemo.POND_PELLET_CAP
-import eu.kanade.domain.nemo.PondEgg
 import eu.kanade.domain.nemo.PondFish
 import eu.kanade.domain.nemo.PondMoment
 import eu.kanade.domain.nemo.PondSchool
@@ -82,6 +82,7 @@ import eu.kanade.domain.nemo.PondSwim
 import eu.kanade.domain.nemo.PondTempo
 import eu.kanade.domain.nemo.asFinished
 import eu.kanade.domain.nemo.claimPellets
+import eu.kanade.domain.nemo.decodePondPacks
 import eu.kanade.domain.nemo.fishForFood
 import eu.kanade.domain.nemo.foodHeightAt
 import eu.kanade.domain.nemo.isLivingPondCategory
@@ -283,13 +284,16 @@ internal fun rememberPondMoment(withStreak: Boolean): PondMoment {
     }
 }
 
-/** The user's own easter eggs, read again when they change. */
+/** The easter eggs and nod packs of the user, read again when they change. */
 @Composable
-internal fun rememberCustomEggs(): List<Pair<String, PondEgg>> {
+internal fun rememberCustomEggs(): CustomEggs {
     val context = LocalContext.current
     val preferences = remember { context.appGraph.nemoPreferences }
     val eggsText by preferences.pondEggs.collectAsState()
-    return remember(eggsText) { parseCustomEggs(eggsText) }
+    val packsText by preferences.pondPacks.collectAsState()
+    return remember(eggsText, packsText) {
+        CustomEggs(own = parseCustomEggs(eggsText), packs = decodePondPacks(packsText))
+    }
 }
 
 @Composable

@@ -4,8 +4,13 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.Month
 
-/** Something a fish wears or carries. */
-enum class PondAccessory {
+/** Something a fish wears or carries: one the app draws, or one a pack does. */
+sealed interface PondItem {
+    val name: String
+}
+
+/** The items the app draws. */
+enum class PondAccessory : PondItem {
     STRAW_HAT,
     EYEPATCH,
     HEADBAND,
@@ -267,12 +272,17 @@ enum class PondQuirk {
 data class PondEgg(
     /** The id of the kind of fish it is, for the few titles that have a fish of their own. */
     val species: String? = null,
-    val accessory: PondAccessory? = null,
+    /** How a pack draws [species], or null for one the app draws. */
+    val drawing: PackFish? = null,
+    val accessory: PondItem? = null,
     val aura: PondAura? = null,
     val ghost: Boolean = false,
     val eye: PondEyeStyle? = null,
     val quirk: PondQuirk? = null,
 )
+
+/** The nods the user added: their own `keyword = name` pairs, and [packs] with the newest last. */
+class CustomEggs(val own: List<Pair<String, PondEgg>> = emptyList(), val packs: List<PondPack> = emptyList())
 
 /** When the pond is being looked at, for the eggs that depend on the day. */
 data class PondMoment(val today: LocalDate, val hour: Int, val streak: Int)
@@ -551,10 +561,12 @@ private val WholeTitles = setOf(
 )
 
 private fun titleRegex(keyword: String): Regex {
-    return if (keyword in WholeTitles) Regex("^${Regex.escape(keyword)}$") else keywordRegex(keyword)
+    return if (keyword in WholeTitles) wholeTitleRegex(keyword) else keywordRegex(keyword)
 }
 
-private fun keywordRegex(keyword: String) = Regex("(?<![\\p{L}\\p{N}])${Regex.escape(keyword)}(?![\\p{L}\\p{N}])")
+internal fun wholeTitleRegex(title: String) = Regex("^${Regex.escape(title)}$")
+
+internal fun keywordRegex(keyword: String) = Regex("(?<![\\p{L}\\p{N}])${Regex.escape(keyword)}(?![\\p{L}\\p{N}])")
 
 private val TitleRegexes = TitleEggs.map { (keywords, egg) -> keywords.map(::titleRegex) to egg }
 
@@ -566,7 +578,7 @@ fun parseCustomEggs(text: String): List<Pair<String, PondEgg>> {
     return text.split(',', '\n', ';')
         .mapNotNull { pair ->
             val keyword = pair.substringBefore('=', "").trim().lowercase()
-            val name = pair.substringAfter('=', "").trim().uppercase().replace(' ', '_').replace('-', '_')
+            val name = pair.substringAfter('=', "").let(::partName)
             if (keyword.isEmpty() || name.isEmpty()) return@mapNotNull null
             val egg = when (name) {
                 "GHOST" -> PondEgg(ghost = true)
@@ -579,6 +591,9 @@ fun parseCustomEggs(text: String): List<Pair<String, PondEgg>> {
             egg?.let { keyword to it }
         }
 }
+
+/** The name of a part the way the app writes it, from how a user or a pack does. */
+internal fun partName(text: String): String = text.trim().uppercase().replace(' ', '_').replace('-', '_')
 
 /** Every built in nod with the name to show it by, for checking one on a sample fish. */
 val PondNods: List<Pair<String, PondEgg>> = TitleEggs
@@ -604,7 +619,8 @@ val PondEggNames: List<String> =
 
 /**
  * The look of a fish for a title. The user's own eggs win, then the title, then the day, then the genres. Each
- * part can come from a different place, so a dragon title still gets a hat in December.
+ * part can come from a different place, so a dragon title still gets a hat in December. A title that a pack has a nod
+ * for only gets that one, so a pack can also take a part away from a built in nod.
  */
 fun pondEggFor(
     title: String,
@@ -612,23 +628,31 @@ fun pondEggFor(
     readCount: Long,
     addedOn: LocalDate?,
     moment: PondMoment,
-    customEggs: List<Pair<String, PondEgg>>,
+    customEggs: CustomEggs,
 ): PondEgg {
     val lowerTitle = title.lowercase()
     val lowerGenres = genres.map { it.trim().lowercase() }
 
-    val custom = customEggs
+    val custom = customEggs.own
         .filter { (keyword, _) -> keywordRegex(keyword).containsMatchIn(lowerTitle) }
         .map { it.second }
-    val fromTitle = TitleRegexes
-        .filter { (regexes, _) -> regexes.any { it.containsMatchIn(lowerTitle) } }
-        .map { it.second }
+    val fromPack = customEggs.packs.asReversed()
+        .firstNotNullOfOrNull { pack -> pack.nods.firstOrNull { it.matches(lowerTitle) } }
+    val fromTitle = if (fromPack != null) {
+        listOf(fromPack.egg)
+    } else {
+        TitleRegexes
+            .filter { (regexes, _) -> regexes.any { it.containsMatchIn(lowerTitle) } }
+            .map { it.second }
+    }
     val fromGenres = GenreEggs.filter { (genre, _) -> genre in lowerGenres }.map { it.second }
     val fromDay = dayEggs(readCount, addedOn, moment)
 
     val ordered = custom + fromTitle + fromDay + fromGenres
+    val withFish = ordered.firstOrNull { it.species != null }
     return PondEgg(
-        species = ordered.firstNotNullOfOrNull { it.species },
+        species = withFish?.species,
+        drawing = withFish?.drawing,
         accessory = ordered.firstNotNullOfOrNull { it.accessory },
         aura = ordered.firstNotNullOfOrNull { it.aura },
         ghost = ordered.any { it.ghost } || moment.isFridayThe13th,

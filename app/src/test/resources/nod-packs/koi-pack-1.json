@@ -1,0 +1,71 @@
+{
+  "format": 1,
+  "id": "koi-pack-1",
+  "name": "Koi pack 1",
+  "fish": {
+    "train fish": {
+      "body": "M8,44 C8,34 12,28 20,27 L62,27 L64,16 L92,16 L94,29 C99,32 103,36 106,39 L106,44 C102,54 94,61 84,62 L22,62 C13,61 8,54 8,44 Z",
+      "fins": [
+        {"path": "M50,58 C54,68 62,74 72,76 C72,68 70,62 66,58 Z", "pivot": {"x": 58, "y": 59}, "front": false}
+      ],
+      "eye": {"x": 24, "y": 40},
+      "eyeRadius": 3,
+      "headTop": {"x": 44, "y": 26},
+      "back": {"x": 28, "y": 6},
+      "spine": {"x": 28, "y": 10},
+      "tailRoot": {"x": 104, "y": 42},
+      "mouth": {"x": 9, "y": 48},
+      "tailScale": 0.95,
+      "tails": ["fan", "fork"],
+      "patterns": [],
+      "details": [
+        {"path": "M22,28 L24,14 L20,8 L36,8 L32,14 L34,28 Z", "color": "#3A3F4B"},
+        {"path": "M19,8 L37,8", "color": "#F4C430", "line": 2.6},
+        {"path": "M46,28 C46,20 58,20 58,28 Z", "color": "#F4C430"},
+        {"path": "M69,21 L87,21 L88,34 L69,34 Z", "color": "#FFE27A"},
+        {"path": "M78,21 L78,34", "color": "shade", "line": 1.8},
+        {"path": "M61,15.6 L95,15.6", "color": "#3A3F4B", "line": 3.4},
+        {"path": "M38,28 L38,61 M52,28 L52,61 M64,28 L64,61", "color": "shade", "line": 1.8},
+        {"path": "M12,58 L96,58", "color": "#3A3F4B", "line": 3},
+        {"path": "M30,64 L30.1,64", "color": "#3A3F4B", "line": 14},
+        {"path": "M50,64 L50.1,64", "color": "#3A3F4B", "line": 14},
+        {"path": "M80,62 L80.1,62", "color": "#3A3F4B", "line": 18},
+        {"path": "M30,64 L30.1,64", "color": "#D23B34", "line": 6},
+        {"path": "M50,64 L50.1,64", "color": "#D23B34", "line": 6},
+        {"path": "M80,62 L80.1,62", "color": "#D23B34", "line": 8},
+        {"path": "M30,64 L80,64", "color": "#D3D9E1", "line": 2.2},
+        {"path": "M9.5,38 L9.6,38", "color": "#FFE27A", "line": 6.8},
+        {"path": "M12,49 Q20,54 30,51", "color": "#222222", "line": 1.6},
+        {"path": "M6,54 L-3,66 L14,64 L16,56 Z", "color": "#D23B34"}
+      ]
+    }
+  },
+  "items": {
+    "volleyball": {
+      "anchor": "head top",
+      "parts": [
+        {"path": "M30,5 L30.1,5", "color": "#F3E9D0", "line": 24},
+        {"path": "M18.6,1.4 C24,4 28,9 29,16.8 C22,16.4 17.6,10 18.6,1.4 Z", "color": "#4FB0F5"},
+        {"path": "M41.4,1.4 C38,-5 33,-7.4 27,-6.6 C32,-2 37,1 41.4,1.4 Z", "color": "#F4C430"},
+        {"path": "M22,-3.6 C29,0 34,6 36,15 M29,16.8 C28,9 24,4 18.6,1.4", "color": "#8A93A1", "line": 1.2}
+      ]
+    },
+    "paint brush": {
+      "anchor": "head top",
+      "parts": [
+        {"path": "M38,16 L62,-10", "color": "#8A5630", "line": 4.4},
+        {"path": "M34,20 L39,15", "color": "#D3D9E1", "line": 6},
+        {"path": "M37,22 C35,29 28,30 22,31 C25,27 25,20 31,16 Z", "color": "#2E4A9E"},
+        {"path": "M22,31 C24,28.4 25,26 25.6,23.6 L30,28.4 C27,30 25,30.6 22,31 Z", "color": "#4FB0F5"},
+        {"path": "M41,11 L59,-8.6", "color": "#C98A5A", "line": 1.2}
+      ]
+    }
+  },
+  "nods": [
+    {"titles": ["Galaxy Express 999", "Ginga Tetsudou 999"], "fish": "train fish", "aura": "stars", "quirk": "steam"},
+    {"titles": ["Haikyuu", "Haikyu", "Haikyuu!!", "Haikyu!!"], "item": "volleyball", "quirk": "stomp"},
+    {"titles": ["Blue Period"], "whole": true, "item": "paint brush", "aura": "sparkles", "quirk": "splat"},
+    {"titles": ["Naruto"], "item": "headband", "aura": "leaves", "quirk": "spiral"},
+    {"titles": ["Spy x Family", "Spy×Family"], "item": "top hat", "aura": "hearts", "quirk": "cloak"}
+  ]
+}

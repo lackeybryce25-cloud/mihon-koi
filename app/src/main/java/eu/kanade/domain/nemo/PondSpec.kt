@@ -227,13 +227,16 @@ data class PondSpec(
     /** Where the pattern's patches and speckles fall. */
     val patternSeed: Long,
     val traits: PondTraits,
+    /** How a pack draws [species], or null for one the app draws. */
+    val drawing: PackFish? = null,
 )
 
 /**
  * The fish of the title with [titleId], which is the same in every build and on every launch. A title whose nod gives
- * it a fish of its own is [ownSpecies], and still gets its own build and pattern.
+ * it a fish of its own is [ownSpecies], drawn as [drawing] when it comes from a pack, and still gets its own build and
+ * pattern.
  */
-fun pondSpecFor(titleId: Long, ownSpecies: String? = null): PondSpec {
+fun pondSpecFor(titleId: Long, ownSpecies: String? = null, drawing: PackFish? = null): PondSpec {
     val seed = pondSeed(titleId)
     val species = ownSpecies ?: pickSpecies(seed, PondSpecies.all)
 
@@ -244,11 +247,11 @@ fun pondSpecFor(titleId: Long, ownSpecies: String? = null): PondSpec {
     val pattern = if (fraction("pattern.none") < PLAIN_FISH_CHANCE) {
         PondPatterns.NONE
     } else {
-        PondSpecies.patternsOf(species).pickBy(fraction("pattern.kind"))
+        (drawing?.patternIds ?: PondSpecies.patternsOf(species)).pickBy(fraction("pattern.kind"))
     }
     return PondSpec(
         species = species,
-        tail = PondSpecies.tailsOf(species).pickBy(fraction("trait.tail")),
+        tail = (drawing?.tailIds ?: PondSpecies.tailsOf(species)).pickBy(fraction("trait.tail")),
         pattern = pattern,
         patternSeed = pondSeed(seed xor stableHash("pattern.place")),
         traits = PondTraits(
@@ -258,6 +261,7 @@ fun pondSpecFor(titleId: Long, ownSpecies: String? = null): PondSpec {
             tailLength = PondTraits.TAIL_LENGTH.pick("trait.tailLen"),
             finSize = PondTraits.FIN_SIZE.pick("trait.fins"),
         ),
+        drawing = drawing,
     )
 }
 

@@ -4,6 +4,7 @@ import eu.kanade.domain.nemo.PondPatterns
 import eu.kanade.domain.nemo.PondSpecies
 import eu.kanade.domain.nemo.PondStage
 import eu.kanade.domain.nemo.PondTails
+import eu.kanade.domain.nemo.parsePondPack
 import eu.kanade.domain.nemo.pondSpecFor
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
@@ -33,9 +34,13 @@ class PondCatalogTest {
     fun `keeps every fish inside its box at every stage`() {
         val byChance = (1L..300L).map { id -> pondSpecFor(id) }
         val byNod = PondSpecies.special.flatMap { species -> (1L..50L).map { id -> pondSpecFor(id, species) } }
-        val fish = (byChance + byNod).flatMap { spec -> PondStage.entries.map { stage -> spec to stage } }
+        val packText = checkNotNull(javaClass.getResource("/nod-packs/koi-pack-1.json")).readText()
+        val byPack = parsePondPack(packText).file.fish.flatMap { (name, drawing) ->
+            (1L..50L).map { id -> pondSpecFor(id, name, drawing) }
+        }
+        val fish = (byChance + byNod + byPack).flatMap { spec -> PondStage.entries.map { stage -> spec to stage } }
         fish.forEach { (spec, stage) ->
-            val art = PondCatalog.artFor(spec.species)
+            val art = spec.drawing?.toArt() ?: PondCatalog.artFor(spec.species)
             val geometry = PondFishGeometry(
                 art = art,
                 traits = spec.traits.at(stage),

@@ -51,7 +51,7 @@ data class PondSchool(
 fun List<LibraryManga>.toPondSchool(
     moment: PondMoment,
     zone: ZoneId,
-    customEggs: List<Pair<String, PondEgg>>,
+    customEggs: CustomEggs,
     limit: Int = LIVING_POND_LIMIT,
     unhatched: Set<Long> = emptySet(),
 ): PondSchool {
@@ -74,7 +74,7 @@ fun List<LibraryManga>.toPondSchool(
 fun eggPlace(titleId: Long): Float = (titleId * GOLDEN_SHARE).mod(1.0).toFloat()
 
 /** The fish of a title in the library, which is the fish it is in every pond. */
-fun LibraryManga.toPondFish(moment: PondMoment, zone: ZoneId, customEggs: List<Pair<String, PondEgg>>): PondFish {
+fun LibraryManga.toPondFish(moment: PondMoment, zone: ZoneId, customEggs: CustomEggs): PondFish {
     val total = totalChapters
     val newestUpload = latestUpload
     val lastReadAt = lastRead
@@ -95,7 +95,7 @@ fun LibraryManga.toPondFish(moment: PondMoment, zone: ZoneId, customEggs: List<P
             newestUpload != null &&
             (lastReadAt == null || newestUpload > lastReadAt),
         caughtUp = total > 0 && unreadCount == 0L,
-        spec = pondSpecFor(id, egg.species),
+        spec = pondSpecFor(id, egg.species, egg.drawing),
         stage = pondStageFor(readCount, total),
         egg = egg,
         resting = resting,
@@ -116,7 +116,7 @@ private const val REST_AFTER_DAYS = 90L
  */
 fun List<AnilistAnimeEntry>.toAnimePondSchool(
     moment: PondMoment,
-    customEggs: List<Pair<String, PondEgg>>,
+    customEggs: CustomEggs,
     limit: Int = LIVING_POND_LIMIT,
 ): PondSchool {
     val soonestFirst = compareBy<AnilistAnimeEntry> { it.nextEpisode?.airsAt?.toEpochMilliseconds() ?: Long.MAX_VALUE }
@@ -129,7 +129,7 @@ fun List<AnilistAnimeEntry>.toAnimePondSchool(
 }
 
 /** The fish of an anime on the AniList list, which is the fish it is in every pond. */
-fun AnilistAnimeEntry.toPondFish(moment: PondMoment, customEggs: List<Pair<String, PondEgg>>): PondFish {
+fun AnilistAnimeEntry.toPondFish(moment: PondMoment, customEggs: CustomEggs): PondFish {
     val total = episodes
     val finished = status == Anilist.COMPLETED
     // The episodes out so far: those before the next to air, or all of them once the show has aired
@@ -152,7 +152,7 @@ fun AnilistAnimeEntry.toPondFish(moment: PondMoment, customEggs: List<Pair<Strin
         },
         hasNewChapters = aired != null && progress < aired,
         caughtUp = finished || (aired != null && aired > 0 && progress >= aired),
-        spec = pondSpecFor(libraryId, egg.species),
+        spec = pondSpecFor(libraryId, egg.species, egg.drawing),
         stage = pondStageFor(progress.toLong(), total?.toLong() ?: 0L),
         egg = egg,
     )

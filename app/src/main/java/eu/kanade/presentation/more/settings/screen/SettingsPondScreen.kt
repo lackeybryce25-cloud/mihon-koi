@@ -89,7 +89,7 @@ data object SettingsPondScreen : SearchableSettings {
                 title = stringResource(MR.strings.pref_nemo_pond_nods),
                 subtitle = stringResource(MR.strings.pref_nemo_pond_nods_summary),
                 visible = livingPond,
-                onClick = { navigator.push(PondNodsRoute) },
+                onClick = { navigator.push(PondNodsRoute()) },
             ),
         )
     }

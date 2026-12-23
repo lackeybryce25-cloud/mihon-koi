@@ -187,8 +187,8 @@ fun EntryProviderScope<NavKey>.appEntries() {
     entry<DiscoverShelvesRoute> {
         DiscoverShelvesScreen()
     }
-    entry<PondNodsRoute> {
-        PondNodsScreen()
+    entry<PondNodsRoute> { route ->
+        PondNodsScreen(route.packUri)
     }
     entry<SaveStreamingLinkRoute> { route ->
         SaveStreamingLinkScreen(route.address)

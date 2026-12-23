@@ -24,7 +24,7 @@ class PondEggsOnFloorTest {
     )
 
     private fun List<LibraryManga>.school(unhatched: Set<Long>, limit: Int = LIVING_POND_LIMIT) =
-        toPondSchool(moment, ZoneOffset.UTC, emptyList(), limit, unhatched)
+        toPondSchool(moment, ZoneOffset.UTC, CustomEggs(), limit, unhatched)
 
     @Test
     fun `only the titles waiting as eggs are eggs`() {

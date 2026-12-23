@@ -1,5 +1,6 @@
 package eu.kanade.presentation.theme
 
+import androidx.compose.ui.graphics.Color
 import eu.kanade.domain.nemo.PondSpecies
 import eu.kanade.domain.nemo.PondTails
 import logcat.LogPriority
@@ -36,7 +37,13 @@ internal enum class PondDetailTone {
 }
 
 /** A small mark over the body, such as gills or teeth: a line [line] thick, or filled in when that is null. */
-internal class PondDetailArt(val path: String, val tone: PondDetailTone, val line: Float?)
+internal class PondDetailArt(
+    val path: String,
+    val tone: PondDetailTone,
+    val line: Float?,
+    /** A color of its own instead of [tone], which the drawings of a pack have. */
+    val color: Color? = null,
+)
 
 /**
  * How one species is drawn, in the same 120 by 80 units. Paths only use absolute M, L, C, Q and Z commands, so their

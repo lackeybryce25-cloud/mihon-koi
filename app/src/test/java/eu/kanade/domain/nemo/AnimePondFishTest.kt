@@ -37,7 +37,7 @@ class AnimePondFishTest {
     )
 
     private fun List<AnilistAnimeEntry>.school(limit: Int = LIVING_POND_LIMIT) =
-        toAnimePondSchool(moment, emptyList(), limit)
+        toAnimePondSchool(moment, CustomEggs(), limit)
 
     @Test
     fun `puts the soonest airing first, then the most recently started`() {

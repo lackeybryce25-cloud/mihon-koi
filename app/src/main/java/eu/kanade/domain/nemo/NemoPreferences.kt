@@ -91,6 +91,9 @@ class NemoPreferences(
     /** The user's own pond easter eggs, as `keyword = name` pairs. */
     val pondEggs: Preference<String> = preferenceStore.getString("pref_nemo_pond_eggs", "")
 
+    /** The nod packs the user imported, as [encodePondPacks] writes them. */
+    val pondPacks: Preference<String> = preferenceStore.getString("pref_nemo_pond_packs", "")
+
     /** Where the user dragged each fish of the living pond, as `id|x|y` with x and y from 0 to 1. Not in backups. */
     val pondPositions: Preference<Set<String>> = preferenceStore.getStringSet(
         Preference.appStateKey("pref_nemo_pond_positions"),

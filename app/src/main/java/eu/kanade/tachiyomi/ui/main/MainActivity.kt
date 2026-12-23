@@ -125,6 +125,7 @@ import mihon.core.navigation.Navigator
 import mihon.core.navigation.NavigatorDisplay
 import mihon.core.navigation.NewUpdateRoute
 import mihon.core.navigation.OnboardingRoute
+import mihon.core.navigation.PondNodsRoute
 import mihon.core.navigation.RestoreBackupRoute
 import mihon.core.navigation.SaveStreamingLinkRoute
 import mihon.core.navigation.SupportUsRoute
@@ -720,6 +721,10 @@ class MainActivity : BaseActivity() {
                 if (intent.data.toString().endsWith(".tachibk")) {
                     navigator.replaceAll(RestoreBackupRoute(intent.data.toString()))
                 }
+                // Nod packs, which come as plain JSON files
+                else if (intent.type == NOD_PACK_TYPE) {
+                    intent.data?.let { navigator.push(PondNodsRoute(it.toString())) }
+                }
                 // Deep link to add extension store
                 else if (intent.isAddExtensionStoreIntent()) {
                     intent.data?.getQueryParameter("url")?.let { repoUrl ->
@@ -762,6 +767,7 @@ class MainActivity : BaseActivity() {
         const val INTENT_SEARCH_QUERY = "query"
         const val INTENT_SEARCH_FILTER = "filter"
         const val INTENT_SAVE_STREAMING_LINK = "eu.kanade.tachiyomi.SAVE_STREAMING_LINK"
+        private const val NOD_PACK_TYPE = "application/json"
     }
 }
 

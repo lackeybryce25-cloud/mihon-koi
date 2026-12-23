@@ -15,7 +15,7 @@ class PondEggsTest {
         addedOn: LocalDate? = null,
         moment: PondMoment = ordinaryDay,
         custom: String = "",
-    ) = pondEggFor(title, genres, readCount, addedOn, moment, parseCustomEggs(custom))
+    ) = pondEggFor(title, genres, readCount, addedOn, moment, CustomEggs(own = parseCustomEggs(custom)))
 
     @Test
     fun `gives one piece its straw hat`() {

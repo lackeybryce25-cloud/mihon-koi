@@ -34,7 +34,7 @@ import kotlin.math.ceil
  * fish.
  */
 internal class PondFishLayout(spec: PondSpec, val stage: PondStage) {
-    val art = PondCatalog.artFor(spec.species)
+    val art = spec.drawing?.toArt() ?: PondCatalog.artFor(spec.species)
     private val whiskerPaths = if (stage == PondStage.ELDER) whiskersAt(art.mouth) else emptyList()
     val geometry = PondFishGeometry(
         art = art,
@@ -153,7 +153,7 @@ internal fun PondFishBody(
                             }
                         }
                         layout.details.forEach { (detail, path) ->
-                            val color = detailColor(detail.tone, bodyColor, eyeColor)
+                            val color = detail.color ?: detailColor(detail.tone, bodyColor, eyeColor)
                             val style = detail.line?.let { Stroke(width = it, cap = StrokeCap.Round) } ?: Fill
                             drawPath(path, color, style = style)
                         }

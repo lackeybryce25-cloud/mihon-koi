@@ -82,6 +82,16 @@
                 <data android:host="extension-store" />
             </intent-filter>
 
+            <!-- Open nod packs -->
+            <intent-filter android:label="@string/pond_pack_import">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:scheme="content" />
+                <data android:mimeType="application/json" />
+            </intent-filter>
+
             <!-- Open backup files -->
             <intent-filter android:label="@string/pref_restore_backup">
                 <action android:name="android.intent.action.VIEW" />

@@ -30,7 +30,7 @@ class PondFishTest {
     )
 
     private fun List<LibraryManga>.school(limit: Int = LIVING_POND_LIMIT) =
-        toPondSchool(moment, ZoneOffset.UTC, emptyList(), limit)
+        toPondSchool(moment, ZoneOffset.UTC, CustomEggs(), limit)
 
     @Test
     fun `puts the most recently read first and counts the rest`() {
@@ -111,7 +111,7 @@ class PondFishTest {
     fun `a title is the same fish in an aquarium as in the pond`() {
         val library = title(5, read = 3, total = 10, latestUpload = "2026-06-08T10:00:00Z")
 
-        library.toPondFish(moment, ZoneOffset.UTC, emptyList()) shouldBe listOf(library).school().fish.single()
+        library.toPondFish(moment, ZoneOffset.UTC, CustomEggs()) shouldBe listOf(library).school().fish.single()
     }
 
     @Test

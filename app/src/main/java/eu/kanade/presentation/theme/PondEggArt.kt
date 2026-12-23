@@ -3,6 +3,7 @@ package eu.kanade.presentation.theme
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -41,7 +42,7 @@ internal fun PondEggCanvas(
         }
     }
     egg.accessory?.let { worn ->
-        val item = PondItemArt.getValue(worn)
+        val item = remember(worn) { worn.art() }
         // In a layer of its own, so the moving parts don't have it drawn anew each frame
         Canvas(modifier = modifier.graphicsLayer()) {
             inFishUnits { attached(layout, item.anchor) { drawParts(item.parts, bodyColor) } }

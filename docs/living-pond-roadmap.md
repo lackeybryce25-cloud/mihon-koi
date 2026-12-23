@@ -73,7 +73,7 @@ A part catalog maps each part id to the code that draws it. Adding a species or 
 Deliberately not built now:
 * A renderer interface for art files. Large scale art is unlikely, so this waits. The catalog ids are the seam: if art
   ever comes, the catalog entry is the only thing that changes.
-* Downloadable or user made packs, a species picker setting, or any new setting beyond what a phase needs.
+* A species picker setting, or any new setting beyond what a phase needs.
 
 ## 5. Phases
 
@@ -210,6 +210,8 @@ What was built in Phase 2b, batch 1
 * Batch 7: a species, an item and a quirk of their own for the seven titles in Reading: Gon (new), Centuria, MAD, One
   Piece, Plinivs, The Color of the End and VERSUS. MAD and VERSUS now only match as the whole title, since they change
   the species. Alien Headbutt lost the flash in front of its face.
+* Nod packs: nods, fish and items can also come from a file, described in [nod-packs.md](./nod-packs.md), so a batch
+  that needs no new quirk doesn't need an update. This replaces the earlier choice not to have packs.
 * Quirks run on a slow timer, one fish at a time, and never on a tap, because a tap opens the title. Resting fish and
   Glow's faces have none.
 * Six new species: shark, anglerfish, lionfish, swordfish, arowana and axolotl, with two new tails (crescent and
