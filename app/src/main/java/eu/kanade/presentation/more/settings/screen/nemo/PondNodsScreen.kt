@@ -13,25 +13,29 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import eu.kanade.domain.nemo.PondEgg
+import eu.kanade.domain.nemo.PondEggNames
 import eu.kanade.domain.nemo.PondFish
 import eu.kanade.domain.nemo.PondNods
 import eu.kanade.domain.nemo.PondStage
 import eu.kanade.domain.nemo.pondSpecFor
+import eu.kanade.domain.nemo.pondSpeciesName
 import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.theme.AURA_MILLIS
 import eu.kanade.presentation.theme.PondFishWithTitle
 import eu.kanade.presentation.theme.koiFor
-import eu.kanade.presentation.theme.pondFishWidth
 import eu.kanade.presentation.theme.rememberQuirkTurns
 import mihon.core.navigation.LocalNavigator
 import tachiyomi.i18n.MR
@@ -51,7 +55,12 @@ fun PondNodsScreen() {
     )
 
     val samples = remember { PondNods.mapIndexed { index, (name, egg) -> sampleFish(index, name, egg) } }
-    val quirks = rememberQuirkTurns(samples, gapMillis = SAMPLE_QUIRK_GAP_MILLIS)
+    val listState = rememberLazyListState()
+    // Only the nods on screen take turns, or each would wait minutes for its own
+    val onScreen by remember {
+        derivedStateOf { listState.layoutInfo.visibleItemsInfo.mapNotNull { samples.getOrNull(it.index) } }
+    }
+    val quirks = rememberQuirkTurns(onScreen, gapMillis = SAMPLE_QUIRK_GAP_MILLIS)
 
     Scaffold(
         topBar = { scrollBehavior ->
@@ -62,7 +71,7 @@ fun PondNodsScreen() {
             )
         },
     ) { contentPadding ->
-        LazyColumn(contentPadding = contentPadding) {
+        LazyColumn(state = listState, contentPadding = contentPadding) {
             itemsIndexed(samples, key = { _, fish -> fish.title }) { index, fish ->
                 val koi = palette[index % palette.size]
                 Row(
@@ -75,11 +84,12 @@ fun PondNodsScreen() {
                     Column(
                         modifier = Modifier
                             .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(12.dp))
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                            // What a fish wears stands out above it
+                            .padding(start = 20.dp, top = 30.dp, end = 20.dp, bottom = 12.dp),
                     ) {
                         PondFishWithTitle(
                             fish = fish,
-                            width = pondFishWidth(SAMPLE_PROGRESS),
+                            width = SAMPLE_WIDTH,
                             body = koi.body,
                             stripes = koi.stripes,
                             face = null,
@@ -100,6 +110,14 @@ fun PondNodsScreen() {
                     }
                 }
             }
+            item {
+                Text(
+                    text = stringResource(MR.strings.pond_nods_names, PondEggNames.joinToString()),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(16.dp),
+                )
+            }
         }
     }
 }
@@ -112,7 +130,7 @@ private fun sampleFish(index: Int, name: String, egg: PondEgg): PondFish {
         progress = SAMPLE_PROGRESS,
         hasNewChapters = false,
         caughtUp = false,
-        spec = pondSpecFor(id),
+        spec = pondSpecFor(id, egg.species),
         stage = PondStage.ADULT,
         egg = egg,
     )
@@ -120,6 +138,7 @@ private fun sampleFish(index: Int, name: String, egg: PondEgg): PondFish {
 
 private fun partsOf(egg: PondEgg): String {
     val parts = listOfNotNull(
+        egg.species?.let(::pondSpeciesName),
         egg.accessory?.name,
         egg.aura?.name,
         egg.eye?.name,
@@ -129,5 +148,6 @@ private fun partsOf(egg: PondEgg): String {
     return parts.joinToString(", ") { it.lowercase().replace('_', ' ') }
 }
 
+private val SAMPLE_WIDTH = 72.dp
 private const val SAMPLE_PROGRESS = 0.6f
 private const val SAMPLE_QUIRK_GAP_MILLIS = 1_000L

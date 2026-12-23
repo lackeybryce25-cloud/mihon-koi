@@ -8,7 +8,6 @@ import androidx.compose.ui.platform.LocalContext
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.domain.nemo.PondDecorationDensity
 import eu.kanade.domain.nemo.PondDecorationTint
-import eu.kanade.domain.nemo.PondEggNames
 import eu.kanade.domain.nemo.PondSize
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.theme.AQUARIUM_MAX_FISH
@@ -53,7 +52,7 @@ data object SettingsPondScreen : SearchableSettings {
             Preference.PreferenceItem.EditTextPreference(
                 preference = nemoPreferences.pondEggs,
                 title = stringResource(MR.strings.pref_nemo_pond_eggs),
-                subtitle = stringResource(MR.strings.pref_nemo_pond_eggs_summary, PondEggNames.joinToString()),
+                subtitle = stringResource(MR.strings.pref_nemo_pond_eggs_summary),
                 visible = livingPond,
             ),
             Preference.PreferenceItem.ListPreference(
