@@ -600,8 +600,8 @@ internal object PondSpecialFish {
     )
 
     val ruinfish = PondSpeciesArt(
-        body = "M10,42 C13,31 24,26 38,26 L88,28 C96,31 102,35 106,39 L106,43 C96,55 78,62 56,62 C32,62 14,55 10,42 Z" +
-,
+        body = "M10,42 C13,31 24,26 38,26 L88,28 C96,31 102,35 106,39 L106,43 C96,55 78,62 56,62 " +
+            "C32,62 14,55 10,42 Z",
         fins = listOf(
             PondFinArt("M46,46 C56,46 63,53 65,61 C56,61 49,56 46,46 Z", pivot = PondAnchor(49f, 48f), front = true),
         ),
