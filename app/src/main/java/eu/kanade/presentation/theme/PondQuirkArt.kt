@@ -87,9 +87,6 @@ internal fun DrawScope.quirkInFront(quirk: PondQuirk, layout: PondFishLayout, ti
         PondQuirk.FANFARE -> fanfare(layout, time)
         PondQuirk.DEFLECT -> sparks(snout, time, bursts = 3)
         PondQuirk.REV -> sparks(snout, time, bursts = 6)
-        PondQuirk.HEADBUTT -> ageOf(time, start = 0.46f, length = 0.5f)?.let { age ->
-            impact(snout + Offset(-20f, -8f), age, reach = 26f)
-        }
         PondQuirk.PUNCH -> listOf(0.12f, 0.6f).forEachIndexed { hit, start ->
             ageOf(time, start, length = 0.34f)?.let { age ->
                 impact(snout + Offset(-14f, -14f + hit * 24f), age, reach = 20f)
