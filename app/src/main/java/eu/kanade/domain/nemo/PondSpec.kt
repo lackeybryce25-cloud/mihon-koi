@@ -15,6 +15,20 @@ object PondSpecies {
     const val AROWANA = "body.arowana"
     const val AXOLOTL = "body.axolotl"
 
+    // The ones only a title's own nod gives
+    const val APEFISH = "body.apefish"
+    const val SAWFISH = "body.sawfish"
+    const val COWFISH = "body.cowfish"
+    const val BATFISH = "body.batfish"
+    const val FLYING_FISH = "body.flying_fish"
+    const val APARTMENT = "body.apartment"
+    const val GAR = "body.gar"
+    const val MORAY = "body.moray"
+    const val BUMPHEAD = "body.bumphead"
+    const val PINEAPPLEFISH = "body.pineapplefish"
+    const val GEMFISH = "body.gemfish"
+
+    /** The species a title can get by chance. */
     val all = listOf(
         KOI,
         GOLDFISH,
@@ -28,6 +42,21 @@ object PondSpecies {
         SWORDFISH,
         AROWANA,
         AXOLOTL,
+    )
+
+    /** The species only a nod gives, which are kept out of [all] so no other title turns into one. */
+    val special = listOf(
+        APEFISH,
+        SAWFISH,
+        COWFISH,
+        BATFISH,
+        FLYING_FISH,
+        APARTMENT,
+        GAR,
+        MORAY,
+        BUMPHEAD,
+        PINEAPPLEFISH,
+        GEMFISH,
     )
 
     /** The tails that suit a species, so a betta never gets a stubby tail. */
@@ -44,6 +73,13 @@ object PondSpecies {
         SWORDFISH -> listOf(PondTails.CRESCENT, PondTails.FORK)
         AROWANA -> listOf(PondTails.FAN, PondTails.ROUND)
         AXOLOTL -> listOf(PondTails.PADDLE)
+        APEFISH -> listOf(PondTails.ROUND, PondTails.FAN)
+        SAWFISH -> listOf(PondTails.CRESCENT, PondTails.FORK)
+        COWFISH -> listOf(PondTails.ROUND, PondTails.FORK)
+        BATFISH, FLYING_FISH, GEMFISH -> listOf(PondTails.FORK, PondTails.CRESCENT)
+        APARTMENT, BUMPHEAD, PINEAPPLEFISH -> listOf(PondTails.FAN, PondTails.ROUND)
+        GAR -> listOf(PondTails.PADDLE)
+        MORAY -> listOf(PondTails.PADDLE, PondTails.ROUND)
         else -> listOf(PondTails.FORK)
     }
 
@@ -61,6 +97,16 @@ object PondSpecies {
         SWORDFISH -> listOf(PondPatterns.BELLY, PondPatterns.SADDLE, PondPatterns.RACING_STRIPE)
         AROWANA -> listOf(PondPatterns.SCALES, PondPatterns.RACING_STRIPE, PondPatterns.SPLIT)
         AXOLOTL -> listOf(PondPatterns.SPECKLES, PondPatterns.PATCHES, PondPatterns.BELLY)
+        APEFISH -> listOf(PondPatterns.SADDLE, PondPatterns.BELLY)
+        SAWFISH -> listOf(PondPatterns.BELLY, PondPatterns.SADDLE, PondPatterns.SPECKLES)
+        COWFISH -> listOf(PondPatterns.SADDLE, PondPatterns.BELLY, PondPatterns.BANDS)
+        BATFISH, BUMPHEAD -> listOf(PondPatterns.BELLY, PondPatterns.SPECKLES, PondPatterns.SADDLE)
+        FLYING_FISH -> listOf(PondPatterns.BELLY, PondPatterns.RACING_STRIPE)
+        APARTMENT -> listOf(PondPatterns.BANDS, PondPatterns.BELLY)
+        GAR -> listOf(PondPatterns.BELLY, PondPatterns.BANDS, PondPatterns.SCALES)
+        MORAY -> listOf(PondPatterns.SPECKLES, PondPatterns.BANDS, PondPatterns.BELLY)
+        // Their whole body is covered already
+        PINEAPPLEFISH, GEMFISH -> listOf(PondPatterns.NONE)
         // The pick goes by place in the list, so adding a pattern here would change the fish people already have
         else -> listOf(
             PondPatterns.PATCHES,
@@ -162,10 +208,13 @@ data class PondSpec(
     val traits: PondTraits,
 )
 
-/** The fish of the title with [titleId], which is the same in every build and on every launch. */
-fun pondSpecFor(titleId: Long): PondSpec {
+/**
+ * The fish of the title with [titleId], which is the same in every build and on every launch. A title whose nod gives
+ * it a fish of its own is [ownSpecies], and still gets its own build and pattern.
+ */
+fun pondSpecFor(titleId: Long, ownSpecies: String? = null): PondSpec {
     val seed = pondSeed(titleId)
-    val species = pickSpecies(seed, PondSpecies.all)
+    val species = ownSpecies ?: pickSpecies(seed, PondSpecies.all)
 
     // Each choice is salted with its own name, so changing how one is made leaves the others alone
     fun fraction(name: String) = pondFraction(seed, stableHash(name))

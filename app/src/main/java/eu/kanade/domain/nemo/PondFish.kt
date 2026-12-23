@@ -95,7 +95,7 @@ fun LibraryManga.toPondFish(moment: PondMoment, zone: ZoneId, customEggs: List<P
             newestUpload != null &&
             (lastReadAt == null || newestUpload > lastReadAt),
         caughtUp = total > 0 && unreadCount == 0L,
-        spec = pondSpecFor(id),
+        spec = pondSpecFor(id, egg.species),
         stage = pondStageFor(readCount, total),
         egg = egg,
         resting = resting,
@@ -134,6 +134,14 @@ fun AnilistAnimeEntry.toPondFish(moment: PondMoment, customEggs: List<Pair<Strin
     val finished = status == Anilist.COMPLETED
     // The episodes out so far: those before the next to air, or all of them once the show has aired
     val aired = nextEpisode?.let { it.number - 1 } ?: total
+    val egg = pondEggFor(
+        title = title,
+        genres = genres,
+        readCount = progress.toLong(),
+        addedOn = startedAt?.toJavaLocalDate(),
+        moment = moment,
+        customEggs = customEggs,
+    )
     return PondFish(
         titleId = libraryId,
         title = title,
@@ -144,16 +152,9 @@ fun AnilistAnimeEntry.toPondFish(moment: PondMoment, customEggs: List<Pair<Strin
         },
         hasNewChapters = aired != null && progress < aired,
         caughtUp = finished || (aired != null && aired > 0 && progress >= aired),
-        spec = pondSpecFor(libraryId),
+        spec = pondSpecFor(libraryId, egg.species),
         stage = pondStageFor(progress.toLong(), total?.toLong() ?: 0L),
-        egg = pondEggFor(
-            title = title,
-            genres = genres,
-            readCount = progress.toLong(),
-            addedOn = startedAt?.toJavaLocalDate(),
-            moment = moment,
-            customEggs = customEggs,
-        ),
+        egg = egg,
     )
 }
 

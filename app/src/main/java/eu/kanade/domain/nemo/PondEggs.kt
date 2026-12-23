@@ -4,7 +4,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.Month
 
-/** Something a fish wears on its head. */
+/** Something a fish wears or carries. */
 enum class PondAccessory {
     STRAW_HAT,
     EYEPATCH,
@@ -47,6 +47,52 @@ enum class PondAccessory {
     SHINOBI_SCARF,
     PHONE,
     PENCIL,
+    ALIEN_ANTENNAE,
+    ROSE,
+    ONI_MASK,
+    BUTTERFLY_BOW,
+    PULL_CORD,
+    GLASSES,
+    KEYS,
+    SHOCK_SPEAR,
+    SWORD_CAMERA,
+    POMPADOUR,
+    KATANA,
+    GUITAR,
+    PAPER_MASK,
+    FEDORA,
+    AMPHORA,
+    JUDO_BELT,
+    TENNIS_RACKET,
+    LEAF_CROWN,
+    GOGGLES,
+    BERET,
+    PEN_NIB,
+    ASTRONAUT_HELMET,
+    TISSUES,
+    POLICE_CAP,
+    NOODLES,
+    GREATSWORD,
+    MEDICINE_BOX,
+    SPROUT,
+    CABLES,
+    MAGE_STAFF,
+    SPRAY_CAN,
+    TOP_HAT,
+    HERO_CAPE,
+    CHECKLIST,
+    BELLHOP_CAP,
+    BAMBOO,
+    RED_SCARF,
+    POCKET_WATCH,
+    CAPSULE,
+    RED_TENDRILS,
+    EYE_STALKS,
+    SNAIL_SHELL,
+    FISHING_ROD,
+    COOK_POT,
+    DAGGERS,
+    LAMP_HELMET,
 }
 
 /** Something that floats around a fish. */
@@ -70,6 +116,19 @@ enum class PondAura {
     CLOUDS,
     PETALS,
     PANELS,
+    BASKETBALL,
+    TENNIS_BALL,
+    APPLE,
+    SAUCER,
+    WISPS,
+    BUTTERFLIES,
+    LEAVES,
+    SMOKE,
+    MUSHI,
+    CHAT,
+    FLOWERS,
+    RED_MOON,
+    CONFETTI,
 }
 
 /** A look for the eye of a fish. */
@@ -101,10 +160,93 @@ enum class PondQuirk {
 
     /** The fish turns round, looks behind it for a moment and turns back. */
     LOOK_BACK,
+
+    /** Light glints off the fish. */
+    SHINE,
+
+    /** The fish throws two punches. */
+    PUNCH,
+
+    /** Pages come loose and blow away. */
+    PAGES,
+
+    /** The fish shakes like a motor and sparks fly off its snout. */
+    REV,
+
+    /** A clock runs up to its last second behind the fish. */
+    CLOCK,
+
+    /** Two jets light up at the tail. */
+    JET,
+
+    /** Eyes open in the dark around the fish. */
+    EYES,
+
+    /** The fish is filmed live, with hearts coming in. */
+    ON_AIR,
+
+    /** The fish is pulled back through where it was. */
+    REWIND,
+
+    /** Two strokes of a blade cross the fish. */
+    SLASH,
+
+    /** The fish backs up and rams what is in front of it. */
+    HEADBUTT,
+
+    /** The fish hangs upside down for a moment. */
+    HANG,
+
+    /** The fish is thrown head over tail. */
+    THROW,
+
+    /** The fish sways and hops. */
+    DANCE,
+
+    /** The fish draws back and sneezes. */
+    SNEEZE,
+
+    /** A golden picture frame closes around the fish. */
+    FRAME,
+
+    /** The lines of a manga panel point at the fish. */
+    FOCUS_LINES,
+
+    /** The fish stretches like rubber. */
+    STRETCH,
+
+    /** The fish shoots forward and leaves a trail. */
+    DASH,
+
+    /** The fish turns almost invisible. */
+    CLOAK,
+
+    /** Flowers open all over the fish. */
+    BLOOM,
+
+    /** Paint splashes over the fish. */
+    SPLAT,
+
+    /** A red and a blue light meet and turn purple. */
+    HOLLOW,
+
+    /** A spiral winds up behind the fish. */
+    SPIRAL,
+
+    /** A magic circle turns behind the fish. */
+    TRANSMUTE,
+
+    /** The fish fires one long beam and is knocked back. */
+    RAIL,
+
+    /** Steam bursts out around the fish. */
+    STEAM,
 }
 
 /** The look a title gives its fish. */
 data class PondEgg(
+    /** The id of the kind of fish it is, for the few titles that have a fish of their own. */
+    val species: String? = null,
     val accessory: PondAccessory? = null,
     val aura: PondAura? = null,
     val ghost: Boolean = false,
@@ -117,65 +259,180 @@ data class PondMoment(val today: LocalDate, val hour: Int, val streak: Int)
 
 private val TitleEggs: List<Pair<List<String>, PondEgg>> = listOf(
     // Nods to particular titles come first so they win over the general words below. No word is in two entries.
-    listOf("one piece") to PondEgg(accessory = PondAccessory.STRAW_HAT),
+    listOf("one piece") to PondEgg(accessory = PondAccessory.STRAW_HAT, quirk = PondQuirk.STRETCH),
     listOf("mad") to PondEgg(accessory = PondAccessory.HORNS, aura = PondAura.SIGNAL),
-    listOf("versus") to PondEgg(accessory = PondAccessory.CROSSED_SWORDS, aura = PondAura.SPARKLES),
-    listOf("centuria") to PondEgg(accessory = PondAccessory.SHACKLE, aura = PondAura.BUBBLES),
-    listOf("plinivs", "plinius") to PondEgg(accessory = PondAccessory.LAUREL, aura = PondAura.ASH),
-    listOf("skeleton soldier") to PondEgg(accessory = PondAccessory.SKULL_HELM),
+    listOf("versus") to
+        PondEgg(accessory = PondAccessory.CROSSED_SWORDS, aura = PondAura.PORTAL, quirk = PondQuirk.DEFLECT),
+    listOf("centuria") to PondEgg(accessory = PondAccessory.SHACKLE, aura = PondAura.WISPS),
+    listOf("plinivs", "plinius") to
+        PondEgg(accessory = PondAccessory.LAUREL, aura = PondAura.ASH, quirk = PondQuirk.EXPLOSION),
+    listOf("skeleton soldier") to PondEgg(accessory = PondAccessory.SKULL_HELM, quirk = PondQuirk.REWIND),
     listOf("estate developer") to PondEgg(accessory = PondAccessory.HARD_HAT, aura = PondAura.COINS),
     listOf("color of the end") to PondEgg(accessory = PondAccessory.GAS_MASK, aura = PondAura.ASH),
-    listOf("slam dunk") to PondEgg(aura = PondAura.BALL),
-    listOf("eyeshield") to PondEgg(accessory = PondAccessory.FOOTBALL_HELMET),
-    listOf("berserk") to PondEgg(accessory = PondAccessory.SWORD, aura = PondAura.FLAMES),
-    listOf("vagabond") to PondEgg(accessory = PondAccessory.SWORD),
-    listOf("dorohedoro") to PondEgg(accessory = PondAccessory.MUSHROOM, aura = PondAura.SPORES),
-    listOf("mushishi") to PondEgg(aura = PondAura.SPORES),
+    listOf("slam dunk") to PondEgg(aura = PondAura.BASKETBALL),
+    listOf("eyeshield") to PondEgg(accessory = PondAccessory.FOOTBALL_HELMET, quirk = PondQuirk.DASH),
+    listOf("berserk") to PondEgg(accessory = PondAccessory.GREATSWORD, aura = PondAura.FLAMES, quirk = PondQuirk.EYES),
+    listOf("vagabond") to PondEgg(accessory = PondAccessory.KATANA, aura = PondAura.LEAVES, quirk = PondQuirk.SLASH),
+    listOf("dorohedoro") to
+        PondEgg(species = PondSpecies.GAR, accessory = PondAccessory.MUSHROOM, aura = PondAura.SMOKE),
+    listOf("mushishi") to PondEgg(accessory = PondAccessory.MEDICINE_BOX, aura = PondAura.MUSHI),
     listOf("gantz") to PondEgg(accessory = PondAccessory.BLACK_ORB, quirk = PondQuirk.BEAM_IN),
-    listOf("kamuy") to PondEgg(accessory = PondAccessory.GOLD_NUGGET, aura = PondAura.COINS),
-    listOf("lustrous", "houseki no kuni") to PondEgg(accessory = PondAccessory.CRYSTALS),
-    listOf("chainsaw man") to PondEgg(accessory = PondAccessory.BLADE_RING),
-    listOf("death note") to PondEgg(accessory = PondAccessory.NOTEBOOK),
-    listOf("ranking of kings", "ousama ranking") to PondEgg(accessory = PondAccessory.CROWN, aura = PondAura.SPARKLES),
-    listOf("fool night") to PondEgg(aura = PondAura.MOON, ghost = true),
-    listOf("ghost in the shell") to PondEgg(accessory = PondAccessory.ANTENNA, ghost = true),
-    listOf("frieren") to PondEgg(accessory = PondAccessory.WITCH_HAT, aura = PondAura.STARS),
-    listOf("gachiakuta") to PondEgg(aura = PondAura.ASH),
-    listOf("lord of mysteries") to PondEgg(accessory = PondAccessory.MAGNIFIER, aura = PondAura.MOON),
-    listOf("dandadan", "dan da dan") to PondEgg(aura = PondAura.STARS, ghost = true),
-    listOf("to be hero x") to PondEgg(aura = PondAura.SIGNAL),
-    listOf("zom 100") to PondEgg(aura = PondAura.ASH),
-    listOf("jujutsu kaisen", "jjk") to PondEgg(accessory = PondAccessory.SUNGLASSES, aura = PondAura.SIGNAL),
-    listOf("darwin incident") to PondEgg(accessory = PondAccessory.GRAD_CAP),
-    listOf("hellper") to PondEgg(accessory = PondAccessory.HORNS, aura = PondAura.FLAMES),
-    listOf("apocalypse hotel") to PondEgg(accessory = PondAccessory.ANTENNA, aura = PondAura.ASH),
-    listOf("clevatess") to PondEgg(accessory = PondAccessory.CROWN, aura = PondAura.FLAMES),
-    listOf("lazarus") to PondEgg(accessory = PondAccessory.HALO, aura = PondAura.NOTES),
-    listOf("porco rosso") to PondEgg(accessory = PondAccessory.SUNGLASSES),
-    listOf("kaguya") to PondEgg(accessory = PondAccessory.BOW, aura = PondAura.MOON),
+    listOf("kamuy") to PondEgg(accessory = PondAccessory.GOLD_NUGGET, aura = PondAura.SNOW, quirk = PondQuirk.SHINE),
+    listOf("lustrous", "houseki no kuni") to
+        PondEgg(species = PondSpecies.GEMFISH, accessory = PondAccessory.CRYSTALS, quirk = PondQuirk.SHINE),
+    listOf("chainsaw man") to
+        PondEgg(species = PondSpecies.SAWFISH, accessory = PondAccessory.PULL_CORD, quirk = PondQuirk.REV),
+    listOf("death note") to PondEgg(accessory = PondAccessory.NOTEBOOK, aura = PondAura.APPLE, quirk = PondQuirk.CLOCK),
+    listOf("ranking of kings", "ousama ranking") to
+        PondEgg(accessory = PondAccessory.CROWN, aura = PondAura.SPARKLES, quirk = PondQuirk.LOOM),
+    listOf("fool night") to PondEgg(accessory = PondAccessory.SPROUT, aura = PondAura.MOON, quirk = PondQuirk.BLOOM),
+    listOf("ghost in the shell", "koukaku kidoutai") to
+        PondEgg(accessory = PondAccessory.CABLES, ghost = true, quirk = PondQuirk.CLOAK),
+    listOf("frieren") to
+        PondEgg(accessory = PondAccessory.MAGE_STAFF, aura = PondAura.FLOWERS, quirk = PondQuirk.BLOOM),
+    listOf("gachiakuta") to PondEgg(accessory = PondAccessory.SPRAY_CAN, aura = PondAura.ASH, quirk = PondQuirk.SPLAT),
+    listOf("lord of mysteries") to
+        PondEgg(accessory = PondAccessory.TOP_HAT, aura = PondAura.RED_MOON, quirk = PondQuirk.EYES),
+    listOf("dandadan", "dan da dan") to
+        PondEgg(accessory = PondAccessory.GLASSES, aura = PondAura.SAUCER, ghost = true),
+    listOf("to be hero x") to
+        PondEgg(accessory = PondAccessory.HERO_CAPE, aura = PondAura.SPARKLES, quirk = PondQuirk.SHINE),
+    listOf("zom 100") to
+        PondEgg(accessory = PondAccessory.CHECKLIST, aura = PondAura.CONFETTI, quirk = PondQuirk.SPLAT),
+    listOf("jujutsu kaisen", "jjk") to PondEgg(accessory = PondAccessory.SUNGLASSES, quirk = PondQuirk.HOLLOW),
+    listOf("darwin incident") to
+        PondEgg(species = PondSpecies.APEFISH, accessory = PondAccessory.GRAD_CAP, aura = PondAura.LEAVES),
+    listOf("hellper") to PondEgg(accessory = PondAccessory.HORNS, aura = PondAura.FLAMES, quirk = PondQuirk.PUNCH),
+    listOf("apocalypse hotel") to PondEgg(accessory = PondAccessory.BELLHOP_CAP, aura = PondAura.LEAVES),
+    listOf("clevatess") to PondEgg(
+        accessory = PondAccessory.CROWN,
+        aura = PondAura.FLAMES,
+        eye = PondEyeStyle.SLIT,
+        quirk = PondQuirk.LOOM,
+    ),
+    listOf("lazarus") to PondEgg(accessory = PondAccessory.HALO, aura = PondAura.NOTES, quirk = PondQuirk.PULSE),
+    listOf("porco rosso", "kurenai no buta") to
+        PondEgg(species = PondSpecies.FLYING_FISH, accessory = PondAccessory.SUNGLASSES, aura = PondAura.CLOUDS),
+    listOf("kaguya-sama", "kaguya sama") to PondEgg(accessory = PondAccessory.BOW, aura = PondAura.HEARTS),
+    listOf("princess kaguya", "kaguya-hime", "kaguyahime") to
+        PondEgg(accessory = PondAccessory.BAMBOO, aura = PondAura.MOON, quirk = PondQuirk.SHINE),
     listOf("ergo proxy") to
         PondEgg(accessory = PondAccessory.BUNNY_EARS, eye = PondEyeStyle.SHADED, quirk = PondQuirk.PULSE),
     listOf("life in mongol", "life in mongolia", "witch in mongolia", "jaadugar", "jadugar", "jādūgar") to
         PondEgg(accessory = PondAccessory.OPEN_BOOK, aura = PondAura.STARS),
     listOf("blood wing hunter", "chiyoku no karyuudo") to
         PondEgg(accessory = PondAccessory.BLOOD_WINGS, aura = PondAura.FLAMES, eye = PondEyeStyle.SLIT),
-    listOf("drifting dragons", "kuutei dragons") to
-        PondEgg(accessory = PondAccessory.HARPOON, aura = PondAura.CLOUDS),
-    listOf("fire punch") to PondEgg(aura = PondAura.BLAZE, eye = PondEyeStyle.EMBER),
-    listOf(MONSTER, "naoki urasawa's monster") to
-        PondEgg(accessory = PondAccessory.SURGEON_CAP, quirk = PondQuirk.LOOM),
+    listOf("drifting dragons", "kuutei dragons") to PondEgg(accessory = PondAccessory.HARPOON, aura = PondAura.CLOUDS),
+    listOf("fire punch") to PondEgg(aura = PondAura.BLAZE, eye = PondEyeStyle.EMBER, quirk = PondQuirk.PUNCH),
     listOf("bugle call", "sensou kyoushitsu") to
         PondEgg(accessory = PondAccessory.BUGLE, aura = PondAura.NOTES, quirk = PondQuirk.FANFARE),
     listOf("sekiro") to
         PondEgg(accessory = PondAccessory.SHINOBI_SCARF, aura = PondAura.PETALS, quirk = PondQuirk.DEFLECT),
     listOf("goodbye, eri", "goodbye eri", "sayonara eri") to
         PondEgg(accessory = PondAccessory.PHONE, quirk = PondQuirk.EXPLOSION),
-    listOf(LOOK_BACK) to
+    listOf("look back") to
         PondEgg(accessory = PondAccessory.PENCIL, aura = PondAura.PANELS, quirk = PondQuirk.LOOK_BACK),
+    listOf("alien headbutt") to PondEgg(
+        species = PondSpecies.BUMPHEAD,
+        accessory = PondAccessory.ALIEN_ANTENNAE,
+        aura = PondAura.SAUCER,
+        quirk = PondQuirk.HEADBUTT,
+    ),
+    listOf("attractive gorilla", "ikemen sugiru gorilla") to PondEgg(
+        species = PondSpecies.APEFISH,
+        accessory = PondAccessory.ROSE,
+        aura = PondAura.SPARKLES,
+        quirk = PondQuirk.SHINE,
+    ),
+    listOf("ayashimon") to PondEgg(accessory = PondAccessory.ONI_MASK, aura = PondAura.WISPS, quirk = PondQuirk.PUNCH),
+    listOf("bibliomania") to PondEgg(
+        species = PondSpecies.MORAY,
+        accessory = PondAccessory.BUTTERFLY_BOW,
+        aura = PondAura.BUTTERFLIES,
+        quirk = PondQuirk.PAGES,
+    ),
+    listOf("inuyashiki") to PondEgg(accessory = PondAccessory.GLASSES, quirk = PondQuirk.JET),
+    listOf("man-eating apartment") to
+        PondEgg(species = PondSpecies.APARTMENT, accessory = PondAccessory.KEYS, quirk = PondQuirk.CLOCK),
+    listOf("sweet home") to PondEgg(accessory = PondAccessory.SHOCK_SPEAR, quirk = PondQuirk.EYES),
+    listOf("brave-tuber", "brave tuber") to
+        PondEgg(accessory = PondAccessory.SWORD_CAMERA, aura = PondAura.CHAT, quirk = PondQuirk.ON_AIR),
+    listOf("tokyo revengers", "tokyo卍revengers") to
+        PondEgg(accessory = PondAccessory.POMPADOUR, quirk = PondQuirk.REWIND),
+    // Everything by Naoki Urasawa
+    listOf("monster", "naoki urasawa's monster", "another monster", "mou hitotsu no monster") to
+        PondEgg(accessory = PondAccessory.SURGEON_CAP, quirk = PondQuirk.LOOM),
+    listOf("20th century boys", "20 seiki shounen") to
+        PondEgg(accessory = PondAccessory.GUITAR, aura = PondAura.NOTES, quirk = PondQuirk.FANFARE),
+    listOf("21st century boys", "21 seiki shounen") to
+        PondEgg(accessory = PondAccessory.PAPER_MASK, aura = PondAura.NOTES, quirk = PondQuirk.LOOM),
+    listOf("pluto", "pluto: urasawa") to PondEgg(
+        species = PondSpecies.COWFISH,
+        accessory = PondAccessory.ANTENNA,
+        aura = PondAura.FLOWERS,
+        quirk = PondQuirk.BLOOM,
+    ),
+    listOf("billy bat") to PondEgg(
+        species = PondSpecies.BATFISH,
+        accessory = PondAccessory.FEDORA,
+        aura = PondAura.MOON,
+        quirk = PondQuirk.HANG,
+    ),
+    listOf("master keaton", "keaton") to PondEgg(accessory = PondAccessory.AMPHORA, quirk = PondQuirk.SHINE),
+    listOf("yawara") to PondEgg(accessory = PondAccessory.JUDO_BELT, aura = PondAura.PETALS, quirk = PondQuirk.THROW),
+    listOf("jigoro") to PondEgg(accessory = PondAccessory.JUDO_BELT, quirk = PondQuirk.THROW),
+    listOf("happy!") to
+        PondEgg(accessory = PondAccessory.TENNIS_RACKET, aura = PondAura.TENNIS_BALL, quirk = PondQuirk.DASH),
+    listOf("pineapple army") to
+        PondEgg(species = PondSpecies.PINEAPPLEFISH, accessory = PondAccessory.LEAF_CROWN, quirk = PondQuirk.EXPLOSION),
+    listOf("asadora") to PondEgg(
+        species = PondSpecies.FLYING_FISH,
+        accessory = PondAccessory.GOGGLES,
+        aura = PondAura.CLOUDS,
+        quirk = PondQuirk.LOOM,
+    ),
+    listOf("mujirushi", "sign of dreams") to
+        PondEgg(accessory = PondAccessory.BERET, aura = PondAura.STARS, quirk = PondQuirk.FRAME),
+    listOf("final manga classroom", "last manga classroom", "saigo no manga kyoushitsu") to
+        PondEgg(accessory = PondAccessory.PEN_NIB, aura = PondAura.PANELS, quirk = PondQuirk.FOCUS_LINES),
+    listOf("nasa") to PondEgg(accessory = PondAccessory.ASTRONAUT_HELMET, aura = PondAura.STARS, quirk = PondQuirk.JET),
+    listOf("sneeze", "sneeze: naoki urasawa", "kushami") to
+        PondEgg(accessory = PondAccessory.TISSUES, quirk = PondQuirk.SNEEZE),
+    listOf("dancing policeman", "odoru keikan") to
+        PondEgg(accessory = PondAccessory.POLICE_CAP, aura = PondAura.NOTES, quirk = PondQuirk.DANCE),
+    listOf("rock 'n roll band", "rock n roll band") to
+        PondEgg(accessory = PondAccessory.GUITAR, aura = PondAura.NOTES, quirk = PondQuirk.DANCE),
+    listOf("late night hunger") to PondEgg(accessory = PondAccessory.NOODLES, aura = PondAura.MOON),
+    listOf("with love from the major", "shousa yori ai wo komete") to
+        PondEgg(accessory = PondAccessory.BUGLE, aura = PondAura.HEARTS),
+    listOf("early urasawa", "shoki no urasawa") to PondEgg(accessory = PondAccessory.PENCIL, aura = PondAura.PANELS),
+    listOf("tensai-tachi no kyouen", "tensaitachi no kyouen") to
+        PondEgg(accessory = PondAccessory.PEN_NIB, aura = PondAura.SPARKLES),
+    listOf("afterschool connection") to PondEgg(accessory = PondAccessory.GRAD_CAP, aura = PondAura.HEARTS),
+    // More well known titles
+    listOf("attack on titan", "shingeki no kyojin") to
+        PondEgg(accessory = PondAccessory.RED_SCARF, quirk = PondQuirk.STEAM),
+    listOf("fullmetal alchemist", "hagane no renkinjutsushi") to
+        PondEgg(accessory = PondAccessory.POCKET_WATCH, quirk = PondQuirk.TRANSMUTE),
+    listOf("akira") to PondEgg(accessory = PondAccessory.CAPSULE, quirk = PondQuirk.DASH),
+    listOf("tokyo ghoul") to PondEgg(accessory = PondAccessory.RED_TENDRILS, eye = PondEyeStyle.EMBER),
+    listOf("parasyte", "kiseijuu") to PondEgg(accessory = PondAccessory.EYE_STALKS, quirk = PondQuirk.EYES),
+    listOf("blame!", "blame") to
+        PondEgg(accessory = PondAccessory.ANTENNA, aura = PondAura.SIGNAL, quirk = PondQuirk.RAIL),
+    listOf("uzumaki") to PondEgg(accessory = PondAccessory.SNAIL_SHELL, quirk = PondQuirk.SPIRAL),
+    listOf("hunter x hunter", "hunter×hunter", "hunterxhunter") to
+        PondEgg(accessory = PondAccessory.FISHING_ROD, aura = PondAura.WISPS),
+    listOf("delicious in dungeon", "dungeon meshi") to
+        PondEgg(accessory = PondAccessory.COOK_POT, quirk = PondQuirk.STEAM),
+    listOf("vinland saga") to PondEgg(accessory = PondAccessory.DAGGERS, aura = PondAura.SNOW, quirk = PondQuirk.SLASH),
+    listOf("made in abyss") to PondEgg(accessory = PondAccessory.LAMP_HELMET, aura = PondAura.FLOWERS),
+    listOf("witch hat atelier", "tongari boushi") to
+        PondEgg(accessory = PondAccessory.WITCH_HAT, aura = PondAura.STARS, quirk = PondQuirk.TRANSMUTE),
     // The general words
     listOf("pirate", "pirates") to PondEgg(accessory = PondAccessory.EYEPATCH),
     listOf("ninja", "shinobi") to PondEgg(accessory = PondAccessory.HEADBAND),
-    listOf("sword", "swords", "blade", "samurai", "swordsman") to PondEgg(accessory = PondAccessory.SWORD),
+    listOf("sword", "swords", "blade", "swordsman") to PondEgg(accessory = PondAccessory.SWORD),
+    listOf("samurai", "ronin") to PondEgg(accessory = PondAccessory.KATANA),
     listOf("cat", "cats", "neko", "kitten") to PondEgg(accessory = PondAccessory.CAT_EARS),
     listOf("bunny", "rabbit", "usagi") to PondEgg(accessory = PondAccessory.BUNNY_EARS),
     listOf("king", "queen", "prince", "princess", "emperor", "empress") to PondEgg(accessory = PondAccessory.CROWN),
@@ -194,7 +451,9 @@ private val TitleEggs: List<Pair<List<String>, PondEgg>> = listOf(
     listOf("love", "romance", "kiss", "heart", "hearts", "crush") to PondEgg(aura = PondAura.HEARTS),
     listOf("ice", "frozen", "snow", "winter", "frost") to PondEgg(aura = PondAura.SNOW),
     listOf("gold", "treasure", "money", "rich", "fortune") to PondEgg(aura = PondAura.COINS),
-    listOf("soccer", "football", "basketball", "volleyball", "baseball", "tennis") to PondEgg(aura = PondAura.BALL),
+    listOf("soccer", "football", "volleyball", "baseball") to PondEgg(aura = PondAura.BALL),
+    listOf("basketball") to PondEgg(aura = PondAura.BASKETBALL),
+    listOf("tennis") to PondEgg(accessory = PondAccessory.TENNIS_RACKET, aura = PondAura.TENNIS_BALL),
     listOf("moon", "lunar", "night", "midnight") to PondEgg(aura = PondAura.MOON),
     listOf("koi", "fish", "aquarium", "mermaid", "ocean") to PondEgg(aura = PondAura.BUBBLES),
     listOf("isekai", "reincarnated", "reincarnation", "another world") to PondEgg(aura = PondAura.PORTAL),
@@ -220,11 +479,22 @@ private const val STREAK_SPARKLES = 7
 private const val NIGHT_END_HOUR = 5
 
 // Too common to look for inside other titles, so each has to be the whole title
-private const val MONSTER = "monster"
-private const val LOOK_BACK = "look back"
+private val WholeTitles = setOf(
+    "monster",
+    "look back",
+    "sweet home",
+    "pluto",
+    "happy!",
+    "nasa",
+    "sneeze",
+    "kushami",
+    "akira",
+    "blame!",
+    "blame",
+)
 
 private fun titleRegex(keyword: String): Regex {
-    return if (keyword == MONSTER || keyword == LOOK_BACK) Regex("^$keyword$") else keywordRegex(keyword)
+    return if (keyword in WholeTitles) Regex("^${Regex.escape(keyword)}$") else keywordRegex(keyword)
 }
 
 private fun keywordRegex(keyword: String) = Regex("(?<![\\p{L}\\p{N}])${Regex.escape(keyword)}(?![\\p{L}\\p{N}])")
@@ -233,7 +503,7 @@ private val TitleRegexes = TitleEggs.map { (keywords, egg) -> keywords.map(::tit
 
 /**
  * Reads the user's own eggs, written as `keyword = name` pairs separated by commas or new lines, where the name is
- * an accessory, an aura, an eye, a quirk or "ghost". Pairs that don't read are skipped.
+ * an accessory, an aura, an eye, a quirk, one of the fish only nods give or "ghost". Pairs that don't read are skipped.
  */
 fun parseCustomEggs(text: String): List<Pair<String, PondEgg>> {
     return text.split(',', '\n', ';')
@@ -247,6 +517,7 @@ fun parseCustomEggs(text: String): List<Pair<String, PondEgg>> {
                     ?: PondAura.entries.firstOrNull { it.name == name }?.let { PondEgg(aura = it) }
                     ?: PondEyeStyle.entries.firstOrNull { it.name == name }?.let { PondEgg(eye = it) }
                     ?: PondQuirk.entries.firstOrNull { it.name == name }?.let { PondEgg(quirk = it) }
+                    ?: PondSpecies.special.firstOrNull { pondSpeciesName(it) == name }?.let { PondEgg(species = it) }
             }
             egg?.let { keyword to it }
         }
@@ -261,12 +532,16 @@ private fun capitalizedWords(text: String): String {
     return text.split(' ').joinToString(" ") { word -> word.replaceFirstChar(Char::uppercase) }
 }
 
+/** The name of the species with [id], written like the names of the other parts. */
+fun pondSpeciesName(id: String): String = id.substringAfter('.').uppercase()
+
 /** The names the user can give their own eggs, as they would type them. */
 val PondEggNames: List<String> =
     PondAccessory.entries.map { it.name }
         .plus(PondAura.entries.map { it.name })
         .plus(PondEyeStyle.entries.map { it.name })
         .plus(PondQuirk.entries.map { it.name })
+        .plus(PondSpecies.special.map(::pondSpeciesName))
         .plus("GHOST")
         .map { it.lowercase().replace('_', ' ') }
 
@@ -296,6 +571,7 @@ fun pondEggFor(
 
     val ordered = custom + fromTitle + fromDay + fromGenres
     return PondEgg(
+        species = ordered.firstNotNullOfOrNull { it.species },
         accessory = ordered.firstNotNullOfOrNull { it.accessory },
         aura = ordered.firstNotNullOfOrNull { it.aura },
         ghost = ordered.any { it.ghost } || moment.isFridayThe13th,

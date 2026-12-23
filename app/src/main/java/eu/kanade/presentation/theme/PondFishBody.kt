@@ -153,11 +153,7 @@ internal fun PondFishBody(
                             }
                         }
                         layout.details.forEach { (detail, path) ->
-                            val color = when (detail.tone) {
-                                PondDetailTone.INK -> eyeColor
-                                PondDetailTone.TOOTH -> Color.White
-                                PondDetailTone.BLUSH -> Blush
-                            }
+                            val color = detailColor(detail.tone, bodyColor, eyeColor)
                             val style = detail.line?.let { Stroke(width = it, cap = StrokeCap.Round) } ?: Fill
                             drawPath(path, color, style = style)
                         }
@@ -174,6 +170,20 @@ internal fun PondFishBody(
             }
         }
     }
+}
+
+private fun detailColor(tone: PondDetailTone, body: Color, ink: Color): Color = when (tone) {
+    PondDetailTone.INK -> ink
+    PondDetailTone.TOOTH -> Color.White
+    PondDetailTone.BLUSH -> Blush
+    PondDetailTone.STEEL -> Steel
+    PondDetailTone.GOLD -> Gold
+    PondDetailTone.RED -> Crimson
+    PondDetailTone.BONE -> Bone
+    PondDetailTone.LIT -> WindowLight
+    PondDetailTone.SHADE -> lerp(body, Color.Black, 0.28f)
+    PondDetailTone.LIGHT -> lerp(body, Color.White, 0.32f)
+    PondDetailTone.GLINT -> lerp(body, Color.White, 0.6f)
 }
 
 /** The outline of a fish in one [color], where [PondFishBody] draws it. */
@@ -398,6 +408,10 @@ private val StretchCenter = Offset(POND_FISH_WIDTH / 2f, POND_FISH_HEIGHT / 2f)
 private val Gold = Color(0xFFF4C430)
 private val Silver = Color(0xFFC9CED6)
 private val Blush = Color(0xFFF78C9E)
+private val Steel = Color(0xFFAEB6C2)
+private val Crimson = Color(0xFFD23B34)
+private val Bone = Color(0xFFF0E6CF)
+private val WindowLight = Color(0xFFFFE27A)
 private val Lure = Color(0xFFFFF28C)
 private val LureGlow = Color(0x59FFF28C)
 private val EyeShadow = Color(0xFF3E7FD6)

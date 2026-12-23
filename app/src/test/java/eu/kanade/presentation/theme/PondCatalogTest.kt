@@ -12,10 +12,10 @@ class PondCatalogTest {
 
     @Test
     fun `has a drawing for every species, tail and pattern a fish can have`() {
-        PondSpecies.all.forEach { species ->
+        (PondSpecies.all + PondSpecies.special).forEach { species ->
             PondCatalog.hasSpecies(species) shouldBe true
             PondSpecies.tailsOf(species).forEach { tail -> PondCatalog.hasTail(tail) shouldBe true }
-            PondSpecies.patternsOf(species).forEach { pattern ->
+            PondSpecies.patternsOf(species).filterNot { it == PondPatterns.NONE }.forEach { pattern ->
                 patternShapes(pattern, seed = 7L, art = PondCatalog.artFor(species)).isNotEmpty() shouldBe true
             }
         }
@@ -31,7 +31,9 @@ class PondCatalogTest {
 
     @Test
     fun `keeps every fish inside its box at every stage`() {
-        val fish = (1L..300L).map(::pondSpecFor).flatMap { spec -> PondStage.entries.map { stage -> spec to stage } }
+        val byChance = (1L..300L).map { id -> pondSpecFor(id) }
+        val byNod = PondSpecies.special.flatMap { species -> (1L..50L).map { id -> pondSpecFor(id, species) } }
+        val fish = (byChance + byNod).flatMap { spec -> PondStage.entries.map { stage -> spec to stage } }
         fish.forEach { (spec, stage) ->
             val art = PondCatalog.artFor(spec.species)
             val geometry = PondFishGeometry(

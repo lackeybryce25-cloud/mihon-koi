@@ -169,8 +169,8 @@ What was built in Phase 2
 
 Goal: every fish feels like its title, through small recognizable nods.
 * The callback catalog in section 14 is built in batches of about ten. Each batch is one commit with its tests.
-* Callbacks add an item, an aura, a pattern, an eye style or a small quirk. They never change the species, so the
-  silhouette stays the fish's own and the two layers combine instead of clashing.
+* Callbacks add an item, an aura, a pattern, an eye style or a small quirk. Most leave the species
+  alone, so the silhouette stays the fish's own. A few titles have a fish of their own (batch 6).
 * A callback gallery in Settings, Library pond shows every callback on a sample fish with its name. It is how you
   check a batch without owning every title, and later it can double as the list of things to discover.
 * Before a batch goes to your phone, its new shapes are drawn as an image sheet and checked by eye (section 11,
@@ -202,6 +202,11 @@ What was built in Phase 2b, batch 1
   Call and Sekiro, and a quirk for Gantz. It adds six items, three auras, three eye styles and five quirks. Monster
   only matches as the whole title, since the word is in many others.
 * Batch 5: Goodbye, Eri (phone, explosion) and Look Back (pencil, panel strips, looks back).
+* Batch 6: every item and aura redrawn with shading and one dark outline (`PondItemArt.kt`), the older nods brought
+  closer to their stories, and 43 new nods: the titles in Completed that had none, all of Naoki Urasawa's works, and
+  twelve well known titles. It adds 27 quirks (`PondQuirkArt.kt`) and eleven species only a nod gives
+  (`PondSpecialFish.kt`). Those are kept out of the list titles pick from, so no other fish changed. Titles that are
+  one common word, such as Akira and Pluto, only match as the whole title.
 * Quirks run on a slow timer, one fish at a time, and never on a tap, because a tap opens the title. Resting fish and
   Glow's faces have none.
 * Six new species: shark, anglerfish, lionfish, swordfish, arowana and axolotl, with two new tails (crescent and
@@ -752,8 +757,9 @@ Sub types that need no new silhouette
 Aquatic friends, as visitors only (Phase 8, not fish): turtle, jellyfish, axolotl, small whale, narwhal.
 
 Rules for using species
-* The species comes from the seed, with genres only leaning it (section 8). No title is tied to a species.
-* Callbacks (section 14) never change the species, so any callback works on any fish.
+* The species comes from the seed, with genres only leaning it (section 8). A few titles are tied to a species of
+  their own, which no other title can get.
+* Any callback (section 14) works on any fish, since items attach to the anchors.
 * Every species names its anchors (head top, eye, mouth, back, tail root, belly) so items attach automatically. A
   species that lacks one, such as a flounder with no top of head, names the closest and is checked in the gallery.
 * Add a species only when it looks right in the preview sheet and in the gallery, one at a time.

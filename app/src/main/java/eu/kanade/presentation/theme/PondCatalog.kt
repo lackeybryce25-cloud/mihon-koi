@@ -9,13 +9,13 @@ import tachiyomi.core.common.util.system.logcat
 internal data class PondAnchor(val x: Float, val y: Float)
 
 /** The spots accessories and auras are attached to. */
-internal enum class PondAnchorPoint { HEAD_TOP, EYE, BACK, SPINE }
+internal enum class PondAnchorPoint { HEAD_TOP, EYE, BACK, SPINE, MOUTH }
 
 /** A fin, drawn behind the body unless it is [front], and grown or shrunk around its [pivot]. */
 internal class PondFinArt(val path: String, val pivot: PondAnchor, val front: Boolean)
 
-/** What a [PondDetailArt] is made of, which sets its color. */
-internal enum class PondDetailTone { INK, TOOTH, BLUSH }
+/** What a [PondDetailArt] is made of, which sets its color. The last three are shades of the body's own color. */
+internal enum class PondDetailTone { INK, TOOTH, BLUSH, STEEL, GOLD, RED, BONE, LIT, SHADE, LIGHT, GLINT }
 
 /** A small mark over the body, such as gills or teeth: a line [line] thick, or filled in when that is null. */
 internal class PondDetailArt(val path: String, val tone: PondDetailTone, val line: Float?)
@@ -52,6 +52,7 @@ internal class PondSpeciesArt(
         PondAnchorPoint.EYE -> eye
         PondAnchorPoint.BACK -> back
         PondAnchorPoint.SPINE -> spine
+        PondAnchorPoint.MOUTH -> mouth
     }
 }
 
@@ -352,6 +353,17 @@ internal object PondCatalog {
         PondSpecies.SWORDFISH to swordfish,
         PondSpecies.AROWANA to arowana,
         PondSpecies.AXOLOTL to axolotl,
+        PondSpecies.APEFISH to PondSpecialFish.apefish,
+        PondSpecies.SAWFISH to PondSpecialFish.sawfish,
+        PondSpecies.COWFISH to PondSpecialFish.cowfish,
+        PondSpecies.BATFISH to PondSpecialFish.batfish,
+        PondSpecies.FLYING_FISH to PondSpecialFish.flyingFish,
+        PondSpecies.APARTMENT to PondSpecialFish.apartment,
+        PondSpecies.GAR to PondSpecialFish.gar,
+        PondSpecies.MORAY to PondSpecialFish.moray,
+        PondSpecies.BUMPHEAD to PondSpecialFish.bumphead,
+        PondSpecies.PINEAPPLEFISH to PondSpecialFish.pineapplefish,
+        PondSpecies.GEMFISH to PondSpecialFish.gemfish,
     )
 
     /** Each tail starts at the tail root and points away from the head, at the size of a koi's. */

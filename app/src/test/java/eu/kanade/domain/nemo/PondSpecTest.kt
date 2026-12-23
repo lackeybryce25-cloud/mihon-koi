@@ -44,6 +44,17 @@ class PondSpecTest {
     }
 
     @Test
+    fun `a nod changes the species and leaves the build alone`() {
+        val chance = pondSpecFor(1L)
+        val own = pondSpecFor(1L, PondSpecies.SAWFISH)
+
+        own.species shouldBe PondSpecies.SAWFISH
+        own.traits shouldBe chance.traits
+        PondSpecies.tailsOf(own.species) shouldContain own.tail
+        PondSpecies.all.none { it in PondSpecies.special } shouldBe true
+    }
+
+    @Test
     fun `fish of the first six species keep the patterns they had`() {
         // Pinned, because the pick goes by place in the list
         PondSpecies.patternsOf(PondSpecies.KOI) shouldBe listOf(
@@ -73,7 +84,7 @@ class PondSpecTest {
 
     @Test
     fun `keeps every trait in its range and every part suited to its species`() {
-        (1L..1_000L).map(::pondSpecFor).forEach { spec ->
+        (1L..1_000L).map { id -> pondSpecFor(id) }.forEach { spec ->
             val traits = spec.traits
             (traits.length in PondTraits.LENGTH) shouldBe true
             (traits.fatness in PondTraits.FATNESS) shouldBe true

@@ -5,6 +5,9 @@ Changes made in this fork on top of Mihon. Upstream changes are in [CHANGELOG.md
 ## [Unreleased]
 
 ### Added
+- Eleven kinds of fish that only certain titles get: Chainsaw Man is a chainsaw-nosed sawfish, Dorohedoro a gar, An Extremely Attractive Gorilla and The Darwin Incident an ape fish, Bibliomania a moray eel, Maison and the Man-Eating Apartment an apartment building with teeth, Alien Headbutt a wrestling bumphead, Land of the Lustrous a gem fish, Pluto a horned robot cowfish, Billy Bat a bat fish, Pineapple Army a pineapplefish, and Asadora! and Porco Rosso a flying fish with a propeller
+- New fish nods for Alien Headbutt, An Extremely Attractive Gorilla, Ayashimon, Bibliomania, Inuyashiki, Maison and the Man-Eating Apartment, Sweet Home, The Brave-Tuber and Tokyo Revengers, for everything by Naoki Urasawa, and for Attack on Titan, Fullmetal Alchemist, Akira, Tokyo Ghoul, Parasyte, Blame!, Uzumaki, Hunter x Hunter, Delicious in Dungeon, Vinland Saga, Made in Abyss and Witch Hat Atelier
+- 27 new quirks that act out the story, such as a rewind for Tokyo Revengers, a clock on its last second for Death Note, a golden picture frame for Mujirushi and a headbutt for Alien Headbutt
 - Export finished titles in the menu of Statistics saves every anime and manga you finished on AniList as a table for Google Sheets or Excel, with scores, dates and genres
 - When you finish a manga, or count the last episode of a show, a box asks for your AniList score and an optional diary line. Not now skips it
 - Add to Reading on a manga's page in Discover adds it to your library in one tap from your default source, the one set for the AniList library sync. If that source doesn't have it, or none is set, your sources are checked so you can pick one
@@ -93,6 +96,8 @@ Changes made in this fork on top of Mihon. Upstream changes are in [CHANGELOG.md
 - Eggs in the pond: a manga you add to Reading from Discover waits on the pond floor as an egg in its cover's colors, and hatches into its fish when you read the first chapter
 
 ### Changed
+- Every item a fish can wear and everything that floats around it is redrawn with shading and an outline, so it is easier to make out, and most of the older nods fit their titles better. Snow, petals, leaves and ash now fall instead of rise
+- Pond nods shows bigger fish, plays the quirks of the ones on screen, and lists every name for your own easter eggs at the end
 - Nemo settings are shorter. The pond has a page of its own, where Pond decorations now has Off as one of its choices. Shelves and Hidden titles moved to the menu at the top of Discover. Repeat AniList syncs always reuse the matches from last time
 - Save fork settings and Restore fork settings are gone, since a normal backup keeps the same settings
 - App renamed to Mihon Koi with a new clownfish logo. Your downloads, backups and saved pages stay in the same folder.
