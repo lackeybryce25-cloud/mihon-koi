@@ -341,6 +341,7 @@ private fun partsOf(egg: PondEgg): String {
 
 private val SAMPLE_WIDTH = 72.dp
 private const val SAMPLE_PROGRESS = 0.6f
+
 /** Any file, since not every app names a JSON file as one. */
 private val PackFileTypes = arrayOf("*/*")
 private const val SAMPLE_QUIRK_GAP_MILLIS = 1_000L
