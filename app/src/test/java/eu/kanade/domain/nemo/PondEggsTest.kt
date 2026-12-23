@@ -25,17 +25,51 @@ class PondEggsTest {
     @Test
     fun `gives titles their own nods`() {
         val nods = mapOf(
-            "One Piece" to PondEgg(accessory = PondAccessory.STRAW_HAT, quirk = PondQuirk.STRETCH),
-            "MAD" to PondEgg(accessory = PondAccessory.HORNS, aura = PondAura.SIGNAL),
-            "VERSUS" to
-                PondEgg(accessory = PondAccessory.CROSSED_SWORDS, aura = PondAura.PORTAL, quirk = PondQuirk.DEFLECT),
-            "Centuria" to PondEgg(accessory = PondAccessory.SHACKLE, aura = PondAura.WISPS),
-            "PLINIVS" to PondEgg(accessory = PondAccessory.LAUREL, aura = PondAura.ASH, quirk = PondQuirk.EXPLOSION),
+            "One Piece" to PondEgg(
+                species = PondSpecies.SHIPFISH,
+                accessory = PondAccessory.STRAW_HAT,
+                aura = PondAura.COINS,
+                quirk = PondQuirk.STRETCH,
+            ),
+            "MAD" to PondEgg(
+                species = PondSpecies.INVADERFISH,
+                accessory = PondAccessory.RADIO,
+                aura = PondAura.SIGNAL,
+                quirk = PondQuirk.MUTATE,
+            ),
+            "VERSUS" to PondEgg(
+                species = PondSpecies.CHIMERA,
+                accessory = PondAccessory.CROSSED_SWORDS,
+                aura = PondAura.PORTAL,
+                quirk = PondQuirk.RIVALS,
+            ),
+            "Centuria" to PondEgg(
+                species = PondSpecies.KRAKENFISH,
+                accessory = PondAccessory.SHACKLE,
+                aura = PondAura.WISPS,
+                quirk = PondQuirk.SOULS,
+            ),
+            "PLINIVS" to PondEgg(
+                species = PondSpecies.VOLCANOFISH,
+                accessory = PondAccessory.LAUREL,
+                aura = PondAura.ASH,
+                quirk = PondQuirk.ERUPT,
+            ),
+            "Gon" to PondEgg(
+                species = PondSpecies.DINOFISH,
+                accessory = PondAccessory.MEAT,
+                aura = PondAura.LEAVES,
+                quirk = PondQuirk.STOMP,
+            ),
             "The Skeleton Soldier Failed to Defend the Dungeon" to
                 PondEgg(accessory = PondAccessory.SKULL_HELM, quirk = PondQuirk.REWIND),
             "The Greatest Estate Developer" to PondEgg(accessory = PondAccessory.HARD_HAT, aura = PondAura.COINS),
-            "The Color of the End - Mission in the Apocalypse" to
-                PondEgg(accessory = PondAccessory.GAS_MASK, aura = PondAura.ASH),
+            "The Color of the End - Mission in the Apocalypse" to PondEgg(
+                species = PondSpecies.RUINFISH,
+                accessory = PondAccessory.GAS_MASK,
+                aura = PondAura.ASH,
+                quirk = PondQuirk.RECOLOR,
+            ),
             "Slam Dunk" to PondEgg(aura = PondAura.BASKETBALL),
             "Eyeshield 21" to PondEgg(accessory = PondAccessory.FOOTBALL_HELMET, quirk = PondQuirk.DASH),
             "Berserk" to PondEgg(accessory = PondAccessory.GREATSWORD, aura = PondAura.FLAMES, quirk = PondQuirk.EYES),
@@ -229,9 +263,16 @@ class PondEggsTest {
 
     @Test
     fun `titles that are common words have to be the whole title`() {
-        listOf("Home Sweet Home", "Happy! Days", "The Blame Game", "Akira's Diary", "Pluto and Me").forEach { title ->
-            egg(title) shouldBe PondEgg()
-        }
+        val others = listOf(
+            "Home Sweet Home",
+            "Happy! Days",
+            "The Blame Game",
+            "Akira's Diary",
+            "Pluto and Me",
+            "Gon Gon",
+            "Us Versus Them",
+        )
+        others.forEach { title -> egg(title) shouldBe PondEgg() }
     }
 
     @Test
@@ -244,7 +285,7 @@ class PondEggsTest {
     @Test
     fun `a title's own nod wins over a general word in it`() {
         egg("Land of the Lustrous").accessory shouldBe PondAccessory.CRYSTALS
-        egg("Mad Princess").accessory shouldBe PondAccessory.HORNS
+        egg("Mad Princess").accessory shouldBe PondAccessory.CROWN
         egg("Madoka").accessory shouldBe null
     }
 

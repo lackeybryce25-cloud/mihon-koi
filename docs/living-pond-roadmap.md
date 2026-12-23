@@ -207,6 +207,9 @@ What was built in Phase 2b, batch 1
   twelve well known titles. It adds 27 quirks (`PondQuirkArt.kt`) and eleven species only a nod gives
   (`PondSpecialFish.kt`). Those are kept out of the list titles pick from, so no other fish changed. Titles that are
   one common word, such as Akira and Pluto, only match as the whole title.
+* Batch 7: a species, an item and a quirk of their own for the seven titles in Reading: Gon (new), Centuria, MAD, One
+  Piece, Plinivs, The Color of the End and VERSUS. MAD and VERSUS now only match as the whole title, since they change
+  the species. Alien Headbutt lost the flash in front of its face.
 * Quirks run on a slow timer, one fish at a time, and never on a tap, because a tap opens the title. Resting fish and
   Glow's faces have none.
 * Six new species: shark, anglerfish, lionfish, swordfish, arowana and axolotl, with two new tails (crescent and

@@ -1065,4 +1065,29 @@ internal val PondItemArt: Map<PondAccessory, EggItemArt> = mapOf(
             EggPart("M27,-3.4 Q36,-3 40,5", EggColors.White, line = 1.5f),
         ),
     ),
+    PondAccessory.RADIO to EggItemArt(
+        PondAnchorPoint.HEAD_TOP,
+        listOf(
+            EggPart("M43,-2 L52,-20", EggColors.Silver, line = 2f),
+            EggPart("M16,18 L13,1 L45,-4 L48,12 Z", EggColors.GreenDark),
+            EggPart("M16,18 L15.4,14.4 L47.4,8.6 L48,12 Z", EggColors.Ink),
+            EggPart("M23,8 L23.1,8", EggColors.Steel, line = 10f),
+            EggPart("M23,8 L23.1,8", EggColors.Ink, line = 5.2f),
+            EggPart("M31,2.4 L42.4,0.6 L43,4.4 L31.6,6.2 Z", EggColors.GoldLight),
+            EggPart("M36,1.8 L37,5.2", EggColors.Red, line = 1.4f),
+            EggPart("M34,10 L34.1,10", EggColors.Red, line = 3.2f),
+            EggPart("M40,9 L40.1,9", EggColors.Silver, line = 3.2f),
+        ),
+    ),
+    PondAccessory.MEAT to EggItemArt(
+        PondAnchorPoint.MOUTH,
+        listOf(
+            EggPart("M8,44 L-16,50", EggColors.Cream, line = 4.4f),
+            EggPart("M-16,47.4 L-15.9,47.4", EggColors.Cream, line = 6f),
+            EggPart("M-15,53 L-14.9,53", EggColors.Cream, line = 6f),
+            EggPart("M13,38 C6,33 -6,35 -9,42 C-12,50 -5,57 4,55 C12,53 17,45 13,38 Z", EggColors.OrangeDark),
+            EggPart("M10,39 C5,36 -3,37 -5.6,42 C-2,40 6,40 10,43 Z", EggColors.Orange),
+            EggPart("M-4,49 Q0,52 5,50", EggColors.BrownDark, line = 1.6f),
+        ),
+    ),
 )

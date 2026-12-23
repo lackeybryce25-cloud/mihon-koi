@@ -49,6 +49,11 @@ internal fun quirkMotion(quirk: PondQuirk, time: Float): QuirkMotion {
             dx = 1.6f * swell * sin(time * 60f * PI.toFloat()),
             dy = 1.1f * swell * sin(time * 44f * PI.toFloat()),
         )
+        PondQuirk.STOMP -> QuirkMotion(
+            dy = through(time, 0f to 0f, 0.36f to -30f, 0.5f to 0f, 0.62f to -6f, 0.74f to 0f, 1f to 0f),
+            scaleY = through(time, 0f to 1f, 0.45f to 1f, 0.53f to 0.82f, 0.66f to 1f, 1f to 1f),
+        )
+        PondQuirk.MUTATE, PondQuirk.ERUPT -> QuirkMotion(dx = 1.4f * swell * sin(time * 50f * PI.toFloat()))
         PondQuirk.SNEEZE -> QuirkMotion(
             dx = through(time, 0f to 0f, 0.42f to 9f, 0.5f to -13f, 1f to 0f),
             rotation = through(time, 0f to 0f, 0.42f to 12f, 0.5f to -10f, 1f to 0f),
@@ -76,6 +81,10 @@ internal fun DrawScope.quirkBehind(quirk: PondQuirk, layout: PondFishLayout, tim
         PondQuirk.SPIRAL -> spiral(time)
         PondQuirk.TRANSMUTE -> transmute(time)
         PondQuirk.STEAM -> steam(time)
+        PondQuirk.STOMP -> dust(time)
+        PondQuirk.SOULS -> souls(layout, time)
+        PondQuirk.MUTATE -> lightning(time)
+        PondQuirk.RIVALS -> rivals(layout, time)
         else -> Unit
     }
 }
@@ -102,6 +111,8 @@ internal fun DrawScope.quirkInFront(quirk: PondQuirk, layout: PondFishLayout, ti
         PondQuirk.HOLLOW -> hollow(snout, time)
         PondQuirk.RAIL -> rail(snout, time)
         PondQuirk.SNEEZE -> droplets(snout, time)
+        PondQuirk.MUTATE -> mutation(layout, time)
+        PondQuirk.ERUPT -> eruption(layout.geometry.place(layout.art.spine), time)
         else -> Unit
     }
 }
@@ -511,6 +522,96 @@ private fun DrawScope.droplets(snout: Offset, time: Float) {
     }
 }
 
+/** Dust that rolls out to both sides from where the fish lands. */
+private fun DrawScope.dust(time: Float) {
+    val age = ageOf(time, start = 0.5f, length = 0.5f) ?: return
+    repeat(8) { index ->
+        val side = if (index % 2 == 0) -1f else 1f
+        val place = index / 2
+        val reach = 18f + place * 9f + (16f + place * 7f) * easeOut(age)
+        drawCircle(
+            color = (if (place % 2 == 0) EggColors.Cream else EggColors.CreamDark).copy(alpha = 0.85f * (1f - age)),
+            radius = (9f - place) * (0.6f + 0.6f * age),
+            center = Offset(Middle.x + side * reach, 78f - (place % 2) * 5f - 6f * age),
+        )
+    }
+}
+
+/** Three rows of pale fish that swim along with it. */
+private fun DrawScope.souls(layout: PondFishLayout, time: Float) {
+    repeat(SOUL_ROWS * SOULS_IN_ROW) { index ->
+        val row = index / SOULS_IN_ROW
+        val place = index % SOULS_IN_ROW
+        val age = ageOf(time, start = place * 0.05f + row * 0.03f, length = 0.8f) ?: return@repeat
+        // The middle row is set back, so the rows don't line up
+        val x = -22f + place * 46f + (row % 2) * 14f - 14f * age
+        translate(x, -22f + row * 56f - 8f * age) {
+            scale(0.36f, pivot = Offset.Zero) {
+                silhouette(layout, EggColors.Glass.copy(alpha = 0.7f * fadeInAndOut(age)))
+            }
+        }
+    }
+}
+
+private fun DrawScope.lightning(time: Float) {
+    val strength = (fadeInAndOut(time) * 1.5f).coerceAtMost(1f)
+    val flash = (time * FLASHES).toInt()
+    LightningSpots.forEachIndexed { index, (x, y, angle) ->
+        if ((flash + index) % 3 == 0) return@forEachIndexed
+        translate(x, y) {
+            rotate(angle, pivot = Offset.Zero) {
+                scale(1.3f, pivot = Offset.Zero) { drawPath(LightningBolt, MutantViolet.copy(alpha = strength)) }
+                scale(0.8f, pivot = Offset.Zero) { drawPath(LightningBolt, EggColors.White.copy(alpha = strength)) }
+            }
+        }
+    }
+}
+
+/** The dark thing the fish turns into, with its eye glowing. */
+private fun DrawScope.mutation(layout: PondFishLayout, time: Float) {
+    val strength = fadeInAndOut(time)
+    val flicker = if ((time * FLASHES).toInt() % 4 == 1) 0.55f else 0.92f
+    drawIntoCanvas { canvas ->
+        canvas.saveLayer(FishBox, Paint().apply { alpha = (strength * 1.3f).coerceAtMost(1f) * flicker })
+        silhouette(layout, MutantShade)
+        canvas.restore()
+    }
+    val eye = layout.geometry.place(layout.art.eye)
+    drawCircle(MutantViolet.copy(alpha = 0.5f * strength), radius = 7f, center = eye)
+    drawCircle(EggColors.White.copy(alpha = strength), radius = 3.4f, center = eye)
+}
+
+/** Blobs of lava thrown up from [crater], which fall back to both sides. */
+private fun DrawScope.eruption(crater: Offset, time: Float) {
+    repeat(12) { index ->
+        val age = ageOf(time, start = 0.1f + (index % 4) * 0.1f, length = 0.55f) ?: return@repeat
+        val sideways = ((index * 7) % 12 - 5.5f) * 8f
+        val upwards = 69f + (index * 5 % 4) * 18f
+        val at = crater + Offset(sideways * age, 95f * age * age - upwards * age)
+        val alpha = ((1f - age) * 3f).coerceAtMost(1f)
+        val radius = 4.6f - (index % 3) * 0.9f
+        drawCircle(EggColors.Orange.copy(alpha = alpha), radius = radius, center = at)
+        drawCircle(EggColors.GoldLight.copy(alpha = alpha), radius = radius * 0.5f, center = at)
+    }
+}
+
+/** A red and a blue giant that ram each other behind the fish and are thrown apart. */
+private fun DrawScope.rivals(layout: PondFishLayout, time: Float) {
+    val strength = (fadeInAndOut(time) * 1.6f).coerceAtMost(1f) * 0.8f
+    val apart = through(time, 0f to 94f, 0.4f to 48f, 1f to 74f)
+    listOf(-1f to EggColors.Red, 1f to EggColors.Sky).forEach { (side, color) ->
+        drawIntoCanvas { canvas ->
+            canvas.saveLayer(RivalBox, Paint().apply { alpha = strength })
+            // The fish is drawn facing left, so the one on the left is turned round
+            translate(side * apart, -26f) {
+                scale(side * 0.85f, 0.85f, pivot = Middle) { silhouette(layout, color) }
+            }
+            canvas.restore()
+        }
+    }
+    ageOf(time, start = 0.38f, length = 0.5f)?.let { age -> impact(Offset(Middle.x, 2f), age, reach = 34f) }
+}
+
 private fun DrawScope.burst(at: Offset, reach: Float, color: Color) {
     translate(at.x, at.y) { scale(reach, pivot = Offset.Zero) { drawPath(BlastShape, color) } }
 }
@@ -549,10 +650,14 @@ private const val ECHOES = 3
 private const val CLOCK_TICKS = 8
 private const val FOCUS_LINES = 30
 private const val SPARKS = 8
+private const val SOUL_ROWS = 3
+private const val SOULS_IN_ROW = 4
+private const val FLASHES = 14
 private const val BLAST_POINTS = 11
 
 private val Middle = Offset(POND_FISH_WIDTH / 2f, POND_FISH_HEIGHT / 2f)
 private val FishBox = Rect(0f, 0f, POND_FISH_WIDTH, POND_FISH_HEIGHT)
+private val RivalBox = Rect(-120f, -40f, 240f, 80f)
 
 /** A jagged ring of points, one unit in reach. */
 private val BlastShape by lazy {
@@ -596,6 +701,14 @@ private val SplatShape by lazy {
             "C2,18 -8,18 -6,8 C-16,12 -20,0 -10,-4 Z",
     )
 }
+private val LightningBolt by lazy { parsePath("M0,0 L10,-9 L9,-16 L22,-26 L15,-13 L17,-6 Z") }
+private val LightningSpots = listOf(
+    Triple(24f, 16f, -70f),
+    Triple(70f, 8f, -20f),
+    Triple(104f, 30f, 30f),
+    Triple(88f, 66f, 100f),
+    Triple(40f, 68f, 165f),
+)
 private val EyeSpots = listOf(
     Triple(6f, -8f, 1f),
     Triple(44f, -14f, 0.75f),
@@ -629,6 +742,8 @@ private val BlastLayers = listOf(
     38f to Color(0xFFFFE9A8),
 )
 private val FanfareColors = listOf(EggColors.Gold, EggColors.Orange, Color(0xFFB07CFF))
+private val MutantShade = Color(0xFF1C1030)
+private val MutantViolet = Color(0xFFB07CFF)
 private val LoomShade = Color(0xFF0B0914)
 private val PulseBlue = Color(0xFF7FB6FF)
 private val TransmuteBlue = Color(0xFF8FE3FF)

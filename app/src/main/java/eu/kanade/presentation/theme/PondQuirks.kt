@@ -14,6 +14,8 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
@@ -74,6 +76,7 @@ internal fun Modifier.pondQuirk(
             time == null -> drawContent()
             quirk == PondQuirk.BEAM_IN -> beamIn(time)
             quirk == PondQuirk.CLOAK -> cloak(layout, time)
+            quirk == PondQuirk.RECOLOR -> recolor(time)
             else -> {
                 moved(quirkMotion(quirk, time)) {
                     inFishUnits { quirkBehind(quirk, layout, time) }
@@ -124,6 +127,25 @@ private fun ContentDrawScope.cloak(layout: PondFishLayout, time: Float) {
         canvas.restore()
     }
     inFishUnits { silhouette(layout, BeamLight.copy(alpha = 0.16f * hidden)) }
+}
+
+/** Turns the fish grey, then brings its color back from the snout to the tail. */
+private fun ContentDrawScope.recolor(time: Float) {
+    drawContent()
+    val reach = size.width
+    // While the grey sets in it covers all of the fish, and then its near edge moves back
+    val edge = if (time < 0.5f) -reach else size.width * (2.8f * time - 1.5f)
+    val grey = Paint().apply {
+        alpha = (time / 0.3f).coerceAtMost(1f)
+        colorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
+    }
+    clipRect(left = edge, top = -reach, right = size.width + reach, bottom = size.height + reach) {
+        drawIntoCanvas { canvas ->
+            canvas.saveLayer(Rect(-reach, -reach, size.width + reach, size.height + reach), grey)
+            this@recolor.drawContent()
+            canvas.restore()
+        }
+    }
 }
 
 private const val QUIRK_GAP_MILLIS = 9_000L

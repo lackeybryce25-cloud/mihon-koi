@@ -15,7 +15,25 @@ internal enum class PondAnchorPoint { HEAD_TOP, EYE, BACK, SPINE, MOUTH }
 internal class PondFinArt(val path: String, val pivot: PondAnchor, val front: Boolean)
 
 /** What a [PondDetailArt] is made of, which sets its color. The last three are shades of the body's own color. */
-internal enum class PondDetailTone { INK, TOOTH, BLUSH, STEEL, GOLD, RED, BONE, LIT, SHADE, LIGHT, GLINT }
+internal enum class PondDetailTone {
+    INK,
+    TOOTH,
+    BLUSH,
+    STEEL,
+    STONE,
+    GOLD,
+    RED,
+    BONE,
+    LIT,
+    ORANGE,
+    GREEN,
+    VIOLET,
+    MINT,
+    WOOD,
+    SHADE,
+    LIGHT,
+    GLINT,
+}
 
 /** A small mark over the body, such as gills or teeth: a line [line] thick, or filled in when that is null. */
 internal class PondDetailArt(val path: String, val tone: PondDetailTone, val line: Float?)
@@ -364,6 +382,13 @@ internal object PondCatalog {
         PondSpecies.BUMPHEAD to PondSpecialFish.bumphead,
         PondSpecies.PINEAPPLEFISH to PondSpecialFish.pineapplefish,
         PondSpecies.GEMFISH to PondSpecialFish.gemfish,
+        PondSpecies.DINOFISH to PondSpecialFish.dinofish,
+        PondSpecies.KRAKENFISH to PondSpecialFish.krakenfish,
+        PondSpecies.INVADERFISH to PondSpecialFish.invaderfish,
+        PondSpecies.SHIPFISH to PondSpecialFish.shipfish,
+        PondSpecies.VOLCANOFISH to PondSpecialFish.volcanofish,
+        PondSpecies.RUINFISH to PondSpecialFish.ruinfish,
+        PondSpecies.CHIMERA to PondSpecialFish.chimera,
     )
 
     /** Each tail starts at the tail root and points away from the head, at the size of a koi's. */

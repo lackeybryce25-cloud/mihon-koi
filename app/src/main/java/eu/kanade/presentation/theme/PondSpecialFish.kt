@@ -374,4 +374,343 @@ internal object PondSpecialFish {
             PondDetailArt("M12,44 L20,46", PondDetailTone.INK, line = 1.4f),
         ),
     )
+
+    val dinofish = PondSpeciesArt(
+        body = "M7,34 C5,18 18,8 34,9 C46,10 52,18 64,21 C82,25 96,33 106,38 L106,43 C94,54 80,62 62,63 C48,64 38,60 " +
+            "31,54 L13,53 C8,52 7,46 7,40 Z",
+        fins = listOf(
+            PondFinArt(
+                "M56,50 C68,46 80,54 78,64 L78,70 C80,72 80,75 77,75 L60,75 C57,75 57,71 60,70 L64,69 C56,64 " +
+                    "52,56 56,50 Z",
+                pivot = PondAnchor(66f, 54f),
+                front = true,
+            ),
+            PondFinArt(
+                "M39,44 C44,42 48,45 47,49 C46,53 42,54 39,56 L37,53 L34,54 L35,50 L38,49 Z",
+                pivot = PondAnchor(42f, 46f),
+                front = true,
+            ),
+        ),
+        eye = PondAnchor(27f, 24f),
+        eyeRadius = 3f,
+        stripes = emptyList(),
+        headTop = PondAnchor(24f, 9f),
+        back = PondAnchor(62f, 16f),
+        spine = PondAnchor(58f, 20f),
+        tailRoot = PondAnchor(103f, 40f),
+        mouth = PondAnchor(13f, 44f),
+        tailScale = 0.9f,
+        details = listOf(
+            PondDetailArt(
+                "M34,53 C40,47 46,50 56,54 C70,58 84,55 96,49 C86,57 76,62 62,63 C48,64 40,61 34,53 Z",
+                PondDetailTone.LIGHT,
+                line = null,
+            ),
+            PondDetailArt("M8,38 L35,38 C36,42 35,46 32,48 L11,48 C8,46 7,42 8,38 Z", PondDetailTone.INK, line = null),
+            PondDetailArt(
+                "M9,38 L12,43 L15,38 L18,43 L21,38 L24,43 L27,38 L30,43 L33,38 Z M11,48 L14,43.6 L17,48 " +
+                    "L20,43.6 L23,48 L26,43.6 L29,48 Z",
+                PondDetailTone.TOOTH,
+                line = null,
+            ),
+            PondDetailArt("M19,17 L33,22", PondDetailTone.INK, line = 3.2f),
+            PondDetailArt("M12,27 L12.1,27", PondDetailTone.INK, line = 2.8f),
+            PondDetailArt("M17,26 L17.1,26", PondDetailTone.INK, line = 2.8f),
+            PondDetailArt(
+                "M44,13 L50,9 L53,18 Z M57,19 L63,14 L67,22 Z M71,23 L78,19 L81,27 Z M85,28.6 L91,26 L94,33 Z",
+                PondDetailTone.SHADE,
+                line = null,
+            ),
+            PondDetailArt("M62,75 L62,72.6 M67,75 L67,72.6 M72,75 L72,72.6", PondDetailTone.BONE, line = 2f),
+        ),
+    )
+
+    val krakenfish = PondSpeciesArt(
+        body = "M12,38 C11,20 28,11 48,13 C70,15 90,28 104,38 L104,43 C92,52 78,57 62,59 C40,62 14,58 12,38 Z",
+        fins = listOf(
+            PondFinArt("M44,15 C42,4 52,2 50,-7 C60,-3 60,7 56,16 Z", pivot = PondAnchor(50f, 15f), front = false),
+            PondFinArt("M58,17 C60,7 70,8 71,-1 C79,5 77,15 71,22 Z", pivot = PondAnchor(65f, 18f), front = false),
+            PondFinArt("M74,23 C78,14 87,17 90,9 C96,17 92,26 86,31 Z", pivot = PondAnchor(80f, 26f), front = false),
+            PondFinArt("M16,48 C8,56 16,63 6,71 C18,73 26,64 26,54 Z", pivot = PondAnchor(21f, 52f), front = false),
+            PondFinArt("M27,54 C24,63 32,68 25,78 C37,75 41,65 38,56 Z", pivot = PondAnchor(33f, 56f), front = false),
+            PondFinArt("M40,57 C42,65 50,67 47,77 C57,72 58,63 52,56 Z", pivot = PondAnchor(46f, 57f), front = false),
+            PondFinArt("M55,57 C60,64 69,63 70,72 C77,65 74,57 66,54 Z", pivot = PondAnchor(61f, 56f), front = false),
+        ),
+        eye = PondAnchor(27f, 33f),
+        eyeRadius = 2.6f,
+        stripes = emptyList(),
+        headTop = PondAnchor(32f, 14f),
+        back = PondAnchor(70f, 4f),
+        spine = PondAnchor(60f, 16f),
+        tailRoot = PondAnchor(102f, 40f),
+        mouth = PondAnchor(12f, 45f),
+        tailScale = 0.8f,
+        details = listOf(
+            PondDetailArt("M27,33 L27.1,33", PondDetailTone.GOLD, line = 12.8f),
+            PondDetailArt("M42,26 L42.1,26", PondDetailTone.GOLD, line = 8f),
+            PondDetailArt("M42,26 L42.1,26", PondDetailTone.INK, line = 3.2f),
+            PondDetailArt("M41,39 L41.1,39", PondDetailTone.GOLD, line = 6.4f),
+            PondDetailArt("M41,39 L41.1,39", PondDetailTone.INK, line = 2.6f),
+            PondDetailArt("M54,32 L54.1,32", PondDetailTone.GOLD, line = 5.6f),
+            PondDetailArt("M54,32 L54.1,32", PondDetailTone.INK, line = 2.2f),
+            PondDetailArt("M14,64 L14.1,64", PondDetailTone.LIGHT, line = 2.8f),
+            PondDetailArt("M17,58 L17.1,58", PondDetailTone.LIGHT, line = 3.2f),
+            PondDetailArt("M31,70 L31.1,70", PondDetailTone.LIGHT, line = 2.8f),
+            PondDetailArt("M32,63 L32.1,63", PondDetailTone.LIGHT, line = 3.2f),
+            PondDetailArt("M51,70 L51.1,70", PondDetailTone.LIGHT, line = 2.8f),
+            PondDetailArt("M48.6,63.6 L48.7,63.6", PondDetailTone.LIGHT, line = 3.2f),
+            PondDetailArt("M70,66 L70.1,66", PondDetailTone.LIGHT, line = 2.8f),
+            PondDetailArt("M64,61 L64.1,61", PondDetailTone.LIGHT, line = 3.2f),
+            PondDetailArt("M53,2 L53.1,2", PondDetailTone.LIGHT, line = 2.8f),
+            PondDetailArt("M51.6,8 L51.7,8", PondDetailTone.LIGHT, line = 3.2f),
+            PondDetailArt("M72.6,7 L72.7,7", PondDetailTone.LIGHT, line = 2.8f),
+            PondDetailArt("M69,13 L69.1,13", PondDetailTone.LIGHT, line = 3.2f),
+            PondDetailArt("M14,47 Q20,51 28,48", PondDetailTone.INK, line = 1.6f),
+        ),
+    )
+
+    val invaderfish = PondSpeciesArt(
+        body = "M8,42 L22,27 C34,18 54,16 72,22 C88,26 98,33 106,38 L106,43 C92,54 74,60 54,60 C36,60 20,54 8,42 Z",
+        fins = listOf(
+            PondFinArt("M50,20 L60,-2 L64,20 Z", pivot = PondAnchor(57f, 20f), front = false),
+            PondFinArt("M65,21 L79,3 L78,26 Z", pivot = PondAnchor(72f, 23f), front = false),
+            PondFinArt("M80,25 L94,12 L91,33 Z", pivot = PondAnchor(86f, 29f), front = false),
+            PondFinArt(
+                "M44,46 C54,46 60,54 56,62 C52,68 40,70 28,78 C32,66 42,62 46,58 C47,54 46,50 44,46 Z",
+                pivot = PondAnchor(48f, 48f),
+                front = true,
+            ),
+        ),
+        eye = PondAnchor(24f, 33f),
+        eyeRadius = 2.2f,
+        stripes = emptyList(),
+        headTop = PondAnchor(36f, 14f),
+        back = PondAnchor(76f, 4f),
+        spine = PondAnchor(58f, 18f),
+        tailRoot = PondAnchor(104f, 40f),
+        mouth = PondAnchor(6f, 42f),
+        tailScale = 0.9f,
+        details = listOf(
+            PondDetailArt(
+                "M3,40 L18,21 C28,11 44,10 58,14 L50,24 L54,30 L40,33 L34,41 L22,39 L14,44 Z",
+                PondDetailTone.INK,
+                line = null,
+            ),
+            PondDetailArt("M20,24 C28,16 38,14 48,15", PondDetailTone.STEEL, line = 1.6f),
+            PondDetailArt("M16,34 C18,28 28,26 32,31 C30,37 20,39 16,34 Z", PondDetailTone.VIOLET, line = null),
+            PondDetailArt("M36,27 L36.1,27", PondDetailTone.VIOLET, line = 3.4f),
+            PondDetailArt("M42,23.6 L42.1,23.6", PondDetailTone.VIOLET, line = 2.8f),
+            PondDetailArt("M47.6,20 L47.7,20", PondDetailTone.VIOLET, line = 2.2f),
+            PondDetailArt("M8,43 L2,52 L14,47.6 Z M17,48 L14,57 L24,51.6 Z", PondDetailTone.BONE, line = null),
+            PondDetailArt(
+                "M56,33 Q52,41 56,50 M64,32 Q60,41 64,51 M72,33 Q68,41 72,50",
+                PondDetailTone.BONE,
+                line = 2.4f,
+            ),
+            PondDetailArt("M80,31 L84,37 L80,40 L86,48", PondDetailTone.VIOLET, line = 1.8f),
+        ),
+    )
+
+    val shipfish = PondSpeciesArt(
+        body = "M4,29 C12,33 22,35 32,35 L90,35 C98,34 103,36 106,39 L106,44 C97,57 80,66 58,66 C32,66 12,54 4,29 Z",
+        fins = listOf(
+            PondFinArt("M50,58 C54,68 62,74 72,76 C72,68 70,62 66,58 Z", pivot = PondAnchor(58f, 59f), front = false),
+        ),
+        eye = PondAnchor(24f, 43f),
+        eyeRadius = 3f,
+        stripes = emptyList(),
+        headTop = PondAnchor(24f, 32f),
+        back = PondAnchor(62f, -8f),
+        spine = PondAnchor(62f, 30f),
+        tailRoot = PondAnchor(104f, 41f),
+        mouth = PondAnchor(9f, 45f),
+        tailScale = 0.95f,
+        details = listOf(
+            PondDetailArt("M62,36 L62,-10 M90,36 L90,6", PondDetailTone.WOOD, line = 3.2f),
+            PondDetailArt("M6,30 L-5,20", PondDetailTone.WOOD, line = 3f),
+            PondDetailArt(
+                "M46,-4 C56,0 70,0 80,-4 C76,6 76,18 80,28 C68,32 54,32 42,28 C39,18 41,6 46,-4 Z",
+                PondDetailTone.BONE,
+                line = null,
+            ),
+            PondDetailArt(
+                "M42.4,6 C54,10 66,10 77.4,6 L76.6,14 C66,18 54,18 41,14 Z M41,22 C54,26 66,26 78,22 L80,28 " +
+                    "C68,32 54,32 42,28 Z",
+                PondDetailTone.RED,
+                line = null,
+            ),
+            PondDetailArt(
+                "M84,10 C88,12 94,12 99,10 C97,16 97,22 99,28 C94,30 88,30 83,28 C82,22 82,16 84,10 Z",
+                PondDetailTone.BONE,
+                line = null,
+            ),
+            PondDetailArt("M62,-10 L74,-14 L62,-17 Z", PondDetailTone.RED, line = null),
+            PondDetailArt("M4,29 C12,33 22,35 32,35 L90,35 C98,34 103,36 106,39", PondDetailTone.WOOD, line = 3.4f),
+            PondDetailArt(
+                "M16,51 L99,51 M26,59 L88,59 M40,36 L40,51 M64,36 L64,51 M88,36 L88,51 M52,51 L52,59 M76,51 L76,59",
+                PondDetailTone.SHADE,
+                line = 1.4f,
+            ),
+            PondDetailArt(
+                "M46,40 L55,40 L55,47.4 L46,47.4 Z M71,40 L80,40 L80,47.4 L71,47.4 Z",
+                PondDetailTone.GOLD,
+                line = null,
+            ),
+            PondDetailArt("M50.5,43.7 L50.6,43.7", PondDetailTone.INK, line = 5f),
+            PondDetailArt("M75.5,43.7 L75.6,43.7", PondDetailTone.INK, line = 5f),
+            PondDetailArt("M11,48 Q18,54 26,51", PondDetailTone.INK, line = 1.6f),
+        ),
+    )
+
+    val volcanofish = PondSpeciesArt(
+        body = "M10,44 C15,33 27,29 40,27 C48,22 52,12 55,3 L71,3 C74,13 80,24 88,30 C96,33 102,37 106,40 L106,44 " +
+            "C96,55 80,63 58,63 C34,63 16,57 10,44 Z",
+        fins = listOf(
+            PondFinArt("M42,49 C52,49 60,56 62,65 C52,65 45,59 42,49 Z", pivot = PondAnchor(45f, 51f), front = true),
+        ),
+        eye = PondAnchor(26f, 42f),
+        eyeRadius = 3f,
+        stripes = emptyList(),
+        headTop = PondAnchor(30f, 29f),
+        back = PondAnchor(63f, -2f),
+        spine = PondAnchor(63f, 4f),
+        tailRoot = PondAnchor(104f, 42f),
+        mouth = PondAnchor(11f, 46f),
+        tailScale = 0.95f,
+        details = listOf(
+            PondDetailArt(
+                "M71,3 C74,13 80,24 88,30 C80,33 72,33 68,30 C72,22 70,12 71,3 Z",
+                PondDetailTone.SHADE,
+                line = null,
+            ),
+            PondDetailArt(
+                "M52,11 C53,8 54,5 54.6,1 C60,-2 66,-2 71.4,1 C72,5 73,8 74.6,12 C74,17 70,17 70,12 C69,20 " +
+                    "70,28 66,30 C62,30 64,18 62,14 C60,18 61,23 57.6,23 C54,22 56,14 52,11 Z",
+                PondDetailTone.ORANGE,
+                line = null,
+            ),
+            PondDetailArt(
+                "M57,3 C61,1.4 66,1.4 69.6,3 L67,9 L65,17 L62.6,9 L58.6,12 Z",
+                PondDetailTone.LIT,
+                line = null,
+            ),
+            PondDetailArt("M44,38 L50,42 L48,47 M80,40 L76,45 L80,50 M62,40 L66,46", PondDetailTone.SHADE, line = 1.7f),
+            PondDetailArt("M13,49 Q20,53 28,50", PondDetailTone.INK, line = 1.5f),
+        ),
+    )
+
+    val ruinfish = PondSpeciesArt(
+        body = "M10,42 C13,31 24,26 38,26 L88,28 C96,31 102,35 106,39 L106,43 C96,55 78,62 56,62 C32,62 14,55 10,42 Z" +
+,
+        fins = listOf(
+            PondFinArt("M46,46 C56,46 63,53 65,61 C56,61 49,56 46,46 Z", pivot = PondAnchor(49f, 48f), front = true),
+        ),
+        eye = PondAnchor(24f, 38f),
+        eyeRadius = 3f,
+        stripes = emptyList(),
+        headTop = PondAnchor(26f, 27f),
+        back = PondAnchor(66f, 2f),
+        spine = PondAnchor(62f, 24f),
+        tailRoot = PondAnchor(104f, 41f),
+        mouth = PondAnchor(11f, 45f),
+        tailScale = 0.95f,
+        details = listOf(
+            PondDetailArt(
+                "M41,29 L41,7 L46,10 L49,3 L55,8 L55,29 Z M73,30 L75,1 L80,5 L84,-3 L88,3 L87,30 Z",
+                PondDetailTone.STEEL,
+                line = null,
+            ),
+            PondDetailArt("M57,29 L57,14 L62,17 L66,11 L71,15 L71,29 Z", PondDetailTone.STONE, line = null),
+            PondDetailArt(
+                "M44,13 L47,13 L47,16 L44,16 Z M49.6,13 L52.6,13 L52.6,16 L49.6,16 Z M44,19 L47,19 L47,22 " +
+                    "L44,22 Z M60,20 L63,20 L63,23 L60,23 Z M65.4,20 L68.4,20 L68.4,23 L65.4,23 Z M77,9 L80,9 " +
+                    "L80,12 L77,12 Z M82.4,9 L85.4,9 L85.4,12 L82.4,12 Z M77,21 L80,21 L80,24 L77,24 Z M82.4,15 " +
+                    "L85.4,15 L85.4,18 L82.4,18 Z",
+                PondDetailTone.INK,
+                line = null,
+            ),
+            PondDetailArt(
+                "M49.6,19 L52.6,19 L52.6,22 L49.6,22 Z M77,15 L80,15 L80,18 L77,18 Z",
+                PondDetailTone.LIT,
+                line = null,
+            ),
+            PondDetailArt(
+                "M36,31 C36,25 41,25 43,28 C45,23 51,24 52,28 C55,24 61,25 62,29 C66,25 71,26 72,30 C76,25 " +
+                    "82,26 83,30 C87,26 93,28 92,34 C74,36 54,34 36,31 Z",
+                PondDetailTone.GREEN,
+                line = null,
+            ),
+            PondDetailArt("M55,8 C58,12 53,16 56,21 M73.6,14 C71,18 75,21 72,26", PondDetailTone.GREEN, line = 2f),
+            PondDetailArt(
+                "M84,46 L87,34 L92,30 L95,37 L93,47 Z M93,47 L97,38 L101,37 L101,45 L97,50 Z",
+                PondDetailTone.MINT,
+                line = null,
+            ),
+            PondDetailArt("M88,44 L91,33", PondDetailTone.TOOTH, line = 1.4f),
+            PondDetailArt("M38,42 L44,46 L41,52 M66,42 L71,47 L68,54", PondDetailTone.SHADE, line = 1.6f),
+            PondDetailArt("M13,48 Q20,50 27,47", PondDetailTone.INK, line = 1.5f),
+        ),
+    )
+
+    val chimera = PondSpeciesArt(
+        body = "M10,42 C14,26 32,18 52,18 C74,18 92,29 104,38 L104,43 C92,54 74,62 52,62 C30,62 14,56 10,42 Z",
+        fins = listOf(
+            PondFinArt("M20,28 C10,24 6,14 9,3 C14,12 22,16 33,20 Z", pivot = PondAnchor(27f, 24f), front = false),
+            PondFinArt(
+                "M30,50 C38,48 46,52 46,60 L48,68 L43,65 L41,71 L37,66 L33,70 L33,63 C35,58 33,54 30,50 Z",
+                pivot = PondAnchor(36f, 52f),
+                front = true,
+            ),
+        ),
+        eye = PondAnchor(24f, 38f),
+        eyeRadius = 3f,
+        stripes = emptyList(),
+        headTop = PondAnchor(36f, 20f),
+        back = PondAnchor(62f, 4f),
+        spine = PondAnchor(56f, 17f),
+        tailRoot = PondAnchor(102f, 40f),
+        mouth = PondAnchor(11f, 45f),
+        tailScale = 1f,
+        details = listOf(
+            PondDetailArt(
+                "M48,19 L48,6 L56,6 L56,19 Z M58,19 L58,10 L65,10 L65,20 Z",
+                PondDetailTone.STONE,
+                line = null,
+            ),
+            PondDetailArt("M47,7 L57,7 M57,11 L66,11", PondDetailTone.STEEL, line = 2.6f),
+            PondDetailArt(
+                "M42,18.8 C52,17 62,18.2 71,21 L66,30 L72,40 L66,50 L71,59 C61,62.4 51,62.8 42,61.4 L46,50 " +
+                    "L40,40 L46,30 Z",
+                PondDetailTone.STEEL,
+                line = null,
+            ),
+            PondDetailArt(
+                "M71,21 L77,8 L82,24 L89,14 L92,30 L99,23 L101,36 L104,38 L104,43 C95,51 85,55.6 71,59 L66,50 " +
+                    "L72,40 L66,30 Z",
+                PondDetailTone.GREEN,
+                line = null,
+            ),
+            PondDetailArt(
+                "M78,31 L82,35 L86,31 M88,36 L92,40 L96,36 M78,42 L82,46 L86,42",
+                PondDetailTone.INK,
+                line = 1.4f,
+            ),
+            PondDetailArt("M56,40 L56.1,40", PondDetailTone.STONE, line = 12f),
+            PondDetailArt("M56,40 L56.1,40", PondDetailTone.ORANGE, line = 7.2f),
+            PondDetailArt("M56,40 L56.1,40", PondDetailTone.LIT, line = 3.2f),
+            PondDetailArt("M51,25 L51.1,25", PondDetailTone.STONE, line = 2.4f),
+            PondDetailArt("M62,25 L62.1,25", PondDetailTone.STONE, line = 2.4f),
+            PondDetailArt("M51,56 L51.1,56", PondDetailTone.STONE, line = 2.4f),
+            PondDetailArt("M62,56 L62.1,56", PondDetailTone.STONE, line = 2.4f),
+            PondDetailArt(
+                "M43,24 L47,26 M39.6,35 L44,36.6 M39.8,44 L44,43 M42,55 L46,53.6 M67,24 L71,27 M66,34 L71,32 " +
+                    "M67,46 L71.6,48 M66.6,55 L71,53",
+                PondDetailTone.INK,
+                line = 1.6f,
+            ),
+            PondDetailArt("M17,31 L30,34", PondDetailTone.INK, line = 2.6f),
+            PondDetailArt("M12,46 L31,46 L29,49 L15,49 Z", PondDetailTone.INK, line = null),
+            PondDetailArt("M14,46 L16,50 L18,46 Z M24,46 L26,50 L28,46 Z", PondDetailTone.TOOTH, line = null),
+        ),
+    )
 }

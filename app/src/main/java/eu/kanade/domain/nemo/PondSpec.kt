@@ -27,6 +27,13 @@ object PondSpecies {
     const val BUMPHEAD = "body.bumphead"
     const val PINEAPPLEFISH = "body.pineapplefish"
     const val GEMFISH = "body.gemfish"
+    const val DINOFISH = "body.dinofish"
+    const val KRAKENFISH = "body.krakenfish"
+    const val INVADERFISH = "body.invaderfish"
+    const val SHIPFISH = "body.shipfish"
+    const val VOLCANOFISH = "body.volcanofish"
+    const val RUINFISH = "body.ruinfish"
+    const val CHIMERA = "body.chimera"
 
     /** The species a title can get by chance. */
     val all = listOf(
@@ -57,6 +64,13 @@ object PondSpecies {
         BUMPHEAD,
         PINEAPPLEFISH,
         GEMFISH,
+        DINOFISH,
+        KRAKENFISH,
+        INVADERFISH,
+        SHIPFISH,
+        VOLCANOFISH,
+        RUINFISH,
+        CHIMERA,
     )
 
     /** The tails that suit a species, so a betta never gets a stubby tail. */
@@ -73,13 +87,16 @@ object PondSpecies {
         SWORDFISH -> listOf(PondTails.CRESCENT, PondTails.FORK)
         AROWANA -> listOf(PondTails.FAN, PondTails.ROUND)
         AXOLOTL -> listOf(PondTails.PADDLE)
-        APEFISH -> listOf(PondTails.ROUND, PondTails.FAN)
+        APEFISH, RUINFISH -> listOf(PondTails.ROUND, PondTails.FAN)
         SAWFISH -> listOf(PondTails.CRESCENT, PondTails.FORK)
         COWFISH -> listOf(PondTails.ROUND, PondTails.FORK)
-        BATFISH, FLYING_FISH, GEMFISH -> listOf(PondTails.FORK, PondTails.CRESCENT)
-        APARTMENT, BUMPHEAD, PINEAPPLEFISH -> listOf(PondTails.FAN, PondTails.ROUND)
+        BATFISH, FLYING_FISH, GEMFISH, CHIMERA -> listOf(PondTails.FORK, PondTails.CRESCENT)
+        APARTMENT, BUMPHEAD, PINEAPPLEFISH, VOLCANOFISH -> listOf(PondTails.FAN, PondTails.ROUND)
         GAR -> listOf(PondTails.PADDLE)
-        MORAY -> listOf(PondTails.PADDLE, PondTails.ROUND)
+        MORAY, DINOFISH -> listOf(PondTails.PADDLE, PondTails.ROUND)
+        KRAKENFISH -> listOf(PondTails.VEIL, PondTails.FAN)
+        INVADERFISH -> listOf(PondTails.CRESCENT)
+        SHIPFISH -> listOf(PondTails.FAN, PondTails.FORK)
         else -> listOf(PondTails.FORK)
     }
 
@@ -105,8 +122,12 @@ object PondSpecies {
         APARTMENT -> listOf(PondPatterns.BANDS, PondPatterns.BELLY)
         GAR -> listOf(PondPatterns.BELLY, PondPatterns.BANDS, PondPatterns.SCALES)
         MORAY -> listOf(PondPatterns.SPECKLES, PondPatterns.BANDS, PondPatterns.BELLY)
+        DINOFISH -> listOf(PondPatterns.SPECKLES, PondPatterns.BANDS)
+        KRAKENFISH, VOLCANOFISH, RUINFISH -> listOf(PondPatterns.SPECKLES, PondPatterns.BELLY)
+        INVADERFISH -> listOf(PondPatterns.BELLY, PondPatterns.BANDS)
+        SHIPFISH -> listOf(PondPatterns.BELLY)
         // Their whole body is covered already
-        PINEAPPLEFISH, GEMFISH -> listOf(PondPatterns.NONE)
+        PINEAPPLEFISH, GEMFISH, CHIMERA -> listOf(PondPatterns.NONE)
         // The pick goes by place in the list, so adding a pattern here would change the fish people already have
         else -> listOf(
             PondPatterns.PATCHES,

@@ -93,6 +93,8 @@ enum class PondAccessory {
     COOK_POT,
     DAGGERS,
     LAMP_HELMET,
+    RADIO,
+    MEAT,
 }
 
 /** Something that floats around a fish. */
@@ -241,6 +243,24 @@ enum class PondQuirk {
 
     /** Steam bursts out around the fish. */
     STEAM,
+
+    /** The fish jumps up and lands so hard that dust flies. */
+    STOMP,
+
+    /** A pale crew of fish swims alongside in rows. */
+    SOULS,
+
+    /** The fish turns into something dark with glowing eyes while lightning strikes around it. */
+    MUTATE,
+
+    /** Lava is thrown up from the back of the fish. */
+    ERUPT,
+
+    /** The fish loses its color, which then comes back from its snout to its tail. */
+    RECOLOR,
+
+    /** Two giant fish clash behind it. */
+    RIVALS,
 }
 
 /** The look a title gives its fish. */
@@ -259,16 +279,50 @@ data class PondMoment(val today: LocalDate, val hour: Int, val streak: Int)
 
 private val TitleEggs: List<Pair<List<String>, PondEgg>> = listOf(
     // Nods to particular titles come first so they win over the general words below. No word is in two entries.
-    listOf("one piece") to PondEgg(accessory = PondAccessory.STRAW_HAT, quirk = PondQuirk.STRETCH),
-    listOf("mad") to PondEgg(accessory = PondAccessory.HORNS, aura = PondAura.SIGNAL),
-    listOf("versus") to
-        PondEgg(accessory = PondAccessory.CROSSED_SWORDS, aura = PondAura.PORTAL, quirk = PondQuirk.DEFLECT),
-    listOf("centuria") to PondEgg(accessory = PondAccessory.SHACKLE, aura = PondAura.WISPS),
-    listOf("plinivs", "plinius") to
-        PondEgg(accessory = PondAccessory.LAUREL, aura = PondAura.ASH, quirk = PondQuirk.EXPLOSION),
+    listOf("one piece") to PondEgg(
+        species = PondSpecies.SHIPFISH,
+        accessory = PondAccessory.STRAW_HAT,
+        aura = PondAura.COINS,
+        quirk = PondQuirk.STRETCH,
+    ),
+    listOf("mad") to PondEgg(
+        species = PondSpecies.INVADERFISH,
+        accessory = PondAccessory.RADIO,
+        aura = PondAura.SIGNAL,
+        quirk = PondQuirk.MUTATE,
+    ),
+    listOf("versus") to PondEgg(
+        species = PondSpecies.CHIMERA,
+        accessory = PondAccessory.CROSSED_SWORDS,
+        aura = PondAura.PORTAL,
+        quirk = PondQuirk.RIVALS,
+    ),
+    listOf("centuria") to PondEgg(
+        species = PondSpecies.KRAKENFISH,
+        accessory = PondAccessory.SHACKLE,
+        aura = PondAura.WISPS,
+        quirk = PondQuirk.SOULS,
+    ),
+    listOf("plinivs", "plinius") to PondEgg(
+        species = PondSpecies.VOLCANOFISH,
+        accessory = PondAccessory.LAUREL,
+        aura = PondAura.ASH,
+        quirk = PondQuirk.ERUPT,
+    ),
+    listOf("gon") to PondEgg(
+        species = PondSpecies.DINOFISH,
+        accessory = PondAccessory.MEAT,
+        aura = PondAura.LEAVES,
+        quirk = PondQuirk.STOMP,
+    ),
     listOf("skeleton soldier") to PondEgg(accessory = PondAccessory.SKULL_HELM, quirk = PondQuirk.REWIND),
     listOf("estate developer") to PondEgg(accessory = PondAccessory.HARD_HAT, aura = PondAura.COINS),
-    listOf("color of the end") to PondEgg(accessory = PondAccessory.GAS_MASK, aura = PondAura.ASH),
+    listOf("color of the end", "usuzumi no hate") to PondEgg(
+        species = PondSpecies.RUINFISH,
+        accessory = PondAccessory.GAS_MASK,
+        aura = PondAura.ASH,
+        quirk = PondQuirk.RECOLOR,
+    ),
     listOf("slam dunk") to PondEgg(aura = PondAura.BASKETBALL),
     listOf("eyeshield") to PondEgg(accessory = PondAccessory.FOOTBALL_HELMET, quirk = PondQuirk.DASH),
     listOf("berserk") to PondEgg(accessory = PondAccessory.GREATSWORD, aura = PondAura.FLAMES, quirk = PondQuirk.EYES),
@@ -480,6 +534,9 @@ private const val NIGHT_END_HOUR = 5
 
 // Too common to look for inside other titles, so each has to be the whole title
 private val WholeTitles = setOf(
+    "mad",
+    "versus",
+    "gon",
     "monster",
     "look back",
     "sweet home",

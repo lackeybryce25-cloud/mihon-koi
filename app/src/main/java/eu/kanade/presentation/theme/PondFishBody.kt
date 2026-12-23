@@ -177,10 +177,16 @@ private fun detailColor(tone: PondDetailTone, body: Color, ink: Color): Color = 
     PondDetailTone.TOOTH -> Color.White
     PondDetailTone.BLUSH -> Blush
     PondDetailTone.STEEL -> Steel
+    PondDetailTone.STONE -> Stone
     PondDetailTone.GOLD -> Gold
     PondDetailTone.RED -> Crimson
     PondDetailTone.BONE -> Bone
     PondDetailTone.LIT -> WindowLight
+    PondDetailTone.ORANGE -> Lava
+    PondDetailTone.GREEN -> Moss
+    PondDetailTone.VIOLET -> Violet
+    PondDetailTone.MINT -> Crystal
+    PondDetailTone.WOOD -> Timber
     PondDetailTone.SHADE -> lerp(body, Color.Black, 0.28f)
     PondDetailTone.LIGHT -> lerp(body, Color.White, 0.32f)
     PondDetailTone.GLINT -> lerp(body, Color.White, 0.6f)
@@ -409,9 +415,15 @@ private val Gold = Color(0xFFF4C430)
 private val Silver = Color(0xFFC9CED6)
 private val Blush = Color(0xFFF78C9E)
 private val Steel = Color(0xFFAEB6C2)
+private val Stone = Color(0xFF6E7683)
 private val Crimson = Color(0xFFD23B34)
 private val Bone = Color(0xFFF0E6CF)
 private val WindowLight = Color(0xFFFFE27A)
+private val Lava = Color(0xFFF26A2C)
+private val Moss = Color(0xFF5E9E4A)
+private val Violet = Color(0xFFB07CFF)
+private val Crystal = Color(0xFF8FEBDC)
+private val Timber = Color(0xFF7A4A28)
 private val Lure = Color(0xFFFFF28C)
 private val LureGlow = Color(0x59FFF28C)
 private val EyeShadow = Color(0xFF3E7FD6)
