@@ -203,7 +203,7 @@ What was built in Phase 2b, batch 1
   only matches as the whole title, since the word is in many others.
 * Batch 5: Goodbye, Eri (phone, explosion) and Look Back (pencil, panel strips, looks back).
 * Batch 6: every item and aura redrawn with shading and one dark outline (`PondItemArt.kt`), the older nods brought
-  closer to their stories, and 43 new nods: the titles in Completed that had none, all of Naoki Urasawa's works, and
+  closer to their stories, and 42 new nods: the titles in Completed that had none, all of Naoki Urasawa's works, and
   twelve well known titles. It adds 27 quirks (`PondQuirkArt.kt`) and eleven species only a nod gives
   (`PondSpecialFish.kt`). Those are kept out of the list titles pick from, so no other fish changed. Titles that are
   one common word, such as Akira and Pluto, only match as the whole title.

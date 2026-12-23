@@ -400,7 +400,7 @@ private fun DrawScope.onAir(time: Float) {
     repeat(5) { index ->
         val age = ageOf(time, start = index * 0.1f, length = 0.55f) ?: return@repeat
         translate(104f + sin(age * 6f + index) * 7f, 70f - 74f * age) {
-            scale(1.4f, pivot = Offset.Zero) { drawPath(Heart, EggColors.HotPink.copy(alpha = 1f - age)) }
+            scale(1.4f, pivot = Offset.Zero) { drawPath(HeartShape, EggColors.HotPink.copy(alpha = 1f - age)) }
         }
     }
 }
@@ -583,7 +583,7 @@ private val JetFlame by lazy { parsePath("M0,-6 C10,-8 22,-5 34,0 C22,5 10,8 0,6
 private val EyeOpening by lazy { parsePath("M-9,0 C-5,-7 5,-7 9,0 C5,7 -5,7 -9,0 Z") }
 private val FocusLine by lazy { parsePath("M0,0 L36,-1.5 L36,1.5 Z") }
 private val Glint by lazy { parsePath("M0,-8 Q0.8,-0.8 8,0 Q0.8,0.8 0,8 Q-0.8,0.8 -8,0 Q-0.8,-0.8 0,-8 Z") }
-private val Heart by lazy { parsePath("M0,4 C-6.4,-0.8 -2.4,-5.6 0,-1.6 C2.4,-5.6 6.4,-0.8 0,4 Z") }
+private val HeartShape by lazy { parsePath("M0,4 C-6.4,-0.8 -2.4,-5.6 0,-1.6 C2.4,-5.6 6.4,-0.8 0,4 Z") }
 private val BrushStroke by lazy {
     parsePath("M0,0 C30,-10 84,-46 140,-86 C104,-44 58,-6 14,6 C8,7 2,5 0,0 Z")
 }
